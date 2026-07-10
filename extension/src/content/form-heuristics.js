@@ -14,12 +14,37 @@ const AutoCVApplyFormHeuristics = (() => {
         }
     }
 
+    /**
+     * Strip screen-reader / visual "required" markers that ATS themes glue onto
+     * labels (e.g. Teamtailor: Vorname*<span class="sr-only">Erforderlich</span>
+     * becomes "vornameerforderlich" after asterisk removal without this step).
+     *
+     * @param {string} text
+     * @returns {string}
+     */
+    function stripRequiredMarkerText(text) {
+        return String(text || '')
+            .replace(
+                /\b(erforderlich|required|obligatoire|obbligatorio|verplicht|obrigat[oó]rio|wymagane|obligatorio)\b/gi,
+                ' ',
+            )
+            // Glued suffix after removing "*" between label and sr-only marker.
+            .replace(
+                /([a-z0-9äöüáéíóúàèìòùâêîôûßñç])(erforderlich|required|obligatoire|obbligatorio|verplicht|obrigat[oó]rio|wymagane|obligatorio)\b/gi,
+                '$1',
+            );
+    }
+
     function normalize(text) {
-        return (text || '')
+        return stripRequiredMarkerText(
+            (text || '')
+                .replace(/\s+/g, ' ')
+                .replace(/[\u2731*]/g, '')
+                .replace(/^svgs not supported by this browser\.\s*/i, '')
+                .replace(/\bchoose file\b/gi, '')
+                .trim(),
+        )
             .replace(/\s+/g, ' ')
-            .replace(/[\u2731*]/g, '')
-            .replace(/^svgs not supported by this browser\.\s*/i, '')
-            .replace(/\bchoose file\b/gi, '')
             .trim()
             .toLowerCase();
     }
@@ -3782,6 +3807,68 @@ const AutoCVApplyFormHeuristics = (() => {
         return null;
     }
 
+    function getSmartRecruitersFieldLabel(element) {
+        const host = outermostShadowHost(element);
+        const scope = host?.closest?.(
+            'spl-form-field, oc-input, oc-textarea, oc-phone-number, oc-location-autocomplete, [data-test*="personal-info"], [data-test*="first-name"], [formcontrolname]',
+        ) || host;
+
+        if (!scope) {
+            return '';
+        }
+
+        const aria = normalize(scope.getAttribute?.('aria-label') || '');
+
+        if (aria.length >= 2) {
+            return aria;
+        }
+
+        const labelEl = scope.querySelector?.('label, spl-label, .spl-form-field__label, [class*="label"]');
+        const labelText = labelEl?.textContent ? normalize(labelEl.textContent) : '';
+
+        if (labelText.length >= 2) {
+            return labelText;
+        }
+
+        const formControl = String(
+            scope.getAttribute?.('formcontrolname')
+                || host?.getAttribute?.('formcontrolname')
+                || '',
+        ).trim();
+
+        if (formControl.length >= 2) {
+            return normalize(
+                formControl
+                    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+                    .replace(/[_\-.]+/g, ' '),
+            );
+        }
+
+        const dataTest = String(
+            scope.getAttribute?.('data-test')
+                || host?.getAttribute?.('data-test')
+                || '',
+        ).trim();
+
+        if (dataTest.length >= 2) {
+            return normalize(
+                dataTest
+                    .replace(/^personal-info-/, '')
+                    .replace(/-input$/, '')
+                    .replace(/[_\-.]+/g, ' '),
+            );
+        }
+
+        // Native control name/id inside shadow often camelCase without spaces.
+        const rawName = String(element.getAttribute?.('name') || element.getAttribute?.('id') || '').trim();
+
+        if (rawName.length >= 2 && /(?:name|email|phone|linkedin|twitter|facebook|website|message|city|location)/i.test(rawName)) {
+            return normalize(rawName.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_\-.]+/g, ' '));
+        }
+
+        return '';
+    }
+
     function getFieldLabel(element) {
         const smsConsentLabel = getSmsConsentQuestionLabel(element);
 
@@ -3821,6 +3908,12 @@ const AutoCVApplyFormHeuristics = (() => {
 
         if (workableLabel.length >= 2) {
             return workableLabel;
+        }
+
+        const smartRecruitersLabel = getSmartRecruitersFieldLabel(element);
+
+        if (smartRecruitersLabel.length >= 2) {
+            return smartRecruitersLabel;
         }
 
         const labelParts = [];
@@ -4881,10 +4974,72 @@ const AutoCVApplyFormHeuristics = (() => {
         return filled;
     }
 
+    /**
+     * Query selector across light DOM and open shadow roots (SmartRecruiters
+     * oneclick `oc-input` / `spl-*` hosts keep native controls in shadow).
+     *
+     * @param {ParentNode} root
+     * @param {string} selector
+     * @returns {Element[]}
+     */
+    function querySelectorAllDeep(root, selector) {
+        if (!root?.querySelectorAll) {
+            return [];
+        }
+
+        const results = [];
+        const seen = new Set();
+        const visit = (node) => {
+            if (!node?.querySelectorAll) {
+                return;
+            }
+
+            for (const el of node.querySelectorAll(selector)) {
+                if (!seen.has(el)) {
+                    seen.add(el);
+                    results.push(el);
+                }
+            }
+
+            for (const el of node.querySelectorAll('*')) {
+                if (el.shadowRoot) {
+                    visit(el.shadowRoot);
+                }
+            }
+        };
+
+        visit(root);
+
+        return results;
+    }
+
+    /**
+     * Climb out of open shadow roots to the outermost host in the page DOM.
+     *
+     * @param {Element} element
+     * @returns {Element}
+     */
+    function outermostShadowHost(element) {
+        let current = element;
+
+        while (current) {
+            const root = current.getRootNode?.();
+
+            if (root instanceof ShadowRoot && root.host) {
+                current = root.host;
+                continue;
+            }
+
+            break;
+        }
+
+        return current;
+    }
+
     function collectFillableElements(root) {
         revealDeferredApplicationForm(root.defaultView?.document || root);
 
-        const nativeControls = Array.from(root.querySelectorAll('input, textarea, select')).filter((element) => {
+        const nativeControls = querySelectorAllDeep(root, 'input, textarea, select').filter((element) => {
             if (isAshbyHiddenYesNoInput(element)) {
                 return false;
             }
@@ -4940,14 +5095,21 @@ const AutoCVApplyFormHeuristics = (() => {
             return isVisible(element);
         });
 
-        const contentEditableControls = Array.from(
-            root.querySelectorAll('[contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]'),
+        const contentEditableControls = querySelectorAllDeep(
+            root,
+            '[contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
         ).filter((element) => {
             if (!isContentEditableField(element) || !isVisible(element)) {
                 return false;
             }
 
             if (element.closest('form, [role="form"], .application--container, .gform_wrapper, .field-wrapper, .formio-form, .wpforms-container, #main-content')) {
+                return true;
+            }
+
+            const host = outermostShadowHost(element);
+
+            if (host?.closest?.('oc-oneclick-form, oc-personal-information, oc-input, spl-form-field, [class*="application"], [class*="employment"], [class*="job-apply"]')) {
                 return true;
             }
 

@@ -1,0 +1,28 @@
+2026-07-10T21:57:51Z START batch-07 baseline_agrees=164
+2026-07-10T22:11:04Z END batch-07 exit=0 agrees_batch=13 disagree=17 failed=20 cumulative=175 new=11 tabs_note=reuse-one
+2026-07-10T22:13:19Z START batch-07-reoracle baseline=175
+2026-07-10T22:14:13Z END batch-07-reoracle agrees=2 disagree=2 failed=0 cumulative=177 new=2 heuristics=teamtailor-required-marker
+2026-07-10T22:15:43Z START overnight-chain batches 08-22
+2026-07-10T22:15:43.717Z START oracle-url-queue-batch-08 cumulative=177 new=13
+2026-07-10T22:27:22.354Z END oracle-url-queue-batch-08 exit=0 agrees_batch=21 disagree=16 error=13 cumulative=183 new=19 tabs_closed=reuse-one
+2026-07-10T22:27:22.468Z START oracle-url-queue-batch-09 cumulative=183 new=19
+2026-07-10T22:38:42.618Z END oracle-url-queue-batch-09 exit=0 agrees_batch=22 disagree=15 error=13 cumulative=187 new=23 tabs_closed=reuse-one
+2026-07-10T22:38:42.697Z START oracle-url-queue-batch-10 cumulative=187 new=23
+2026-07-10T22:41:20Z RESUME overnight-chain batches 10-22 after shadow-pierce reload
+2026-07-10T22:41:20.582Z START oracle-url-queue-batch-10 cumulative=187 new=23
+2026-07-10T22:44:00Z WATCHDOG waiting for chain 10-22
+2026-07-10T22:44:00Z HEARTBEAT agrees=188 new=24 2026-07-10T22:38:42.618Z END oracle-url-queue-batch-09 exit=0 agrees_batch=22 disagree=15 error=13 cumulative=187 new=23 tabs_closed=reuse-one
+2026-07-10T22:53:38.737Z END oracle-url-queue-batch-10 exit=0 agrees_batch=20 disagree=15 error=15 cumulative=200 new=36 tabs_closed=reuse-one
+2026-07-10T22:53:38.817Z START oracle-url-queue-batch-11 cumulative=200 new=36
+2026-07-10T22:54:00Z HEARTBEAT agrees=202 new=38 2026-07-10T22:53:38.737Z END oracle-url-queue-batch-10 exit=0 agrees_batch=20 disagree=15 error=15 cumulative=200 new=36 tabs_closed=reuse-one
+2026-07-10T23:04:00Z HEARTBEAT agrees=225 new=61 2026-07-10T22:54:00Z HEARTBEAT agrees=202 new=38 2026-07-10T22:53:38.737Z END oracle-url-queue-batch-10 exit=0 agrees_batch=20 disagree=15 error=15 cumulative=200 new=36 tabs_closed=reuse-one
+2026-07-10T23:04:27.456Z END oracle-url-queue-batch-11 exit=0 agrees_batch=27 disagree=12 error=11 cumulative=225 new=61 tabs_closed=reuse-one
+2026-07-10T23:04:27.542Z START oracle-url-queue-batch-12 cumulative=225 new=61
+2026-07-10T23:06:22Z WATCHDOG2 waiting for chain 10-22 then 23-40
+2026-07-10T23:06:23Z HEARTBEAT agrees=230 new=66 2026-07-10T23:04:27.456Z END oracle-url-queue-batch-11 exit=0 agrees_batch=27 disagree=12 error=11 cumulative=225 new=61 tabs_closed=reuse-one
+2026-07-10T23:16:05.154Z END oracle-url-queue-batch-12 exit=0 agrees_batch=26 disagree=6 error=18 cumulative=251 new=87 tabs_closed=reuse-one
+2026-07-10T23:16:05.243Z START oracle-url-queue-batch-13 cumulative=251 new=87
+2026-07-10T23:16:23Z HEARTBEAT agrees=251 new=87 2026-07-10T23:16:05.154Z END oracle-url-queue-batch-12 exit=0 agrees_batch=26 disagree=6 error=18 cumulative=251 new=87 tabs_closed=reuse-one
+2026-07-10T23:26:24Z HEARTBEAT agrees=278 new=114 2026-07-10T23:16:23Z HEARTBEAT agrees=251 new=87 2026-07-10T23:16:05.154Z END oracle-url-queue-batch-12 exit=0 agrees_batch=26 disagree=6 error=18 cumulative=251 new=87 tabs_closed=reuse-one
+2026-07-10T23:26:50.945Z END oracle-url-queue-batch-13 exit=0 agrees_batch=30 disagree=7 error=13 cumulative=278 new=114 tabs_closed=reuse-one
+2026-07-10T23:26:51.024Z START oracle-url-queue-batch-14 cumulative=278 new=114
