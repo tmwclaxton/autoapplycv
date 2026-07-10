@@ -35,4 +35,17 @@ class MarketingPagesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component($component));
     }
+
+    public function test_extension_download_panel_browser_cards_use_theme_aware_surface(): void
+    {
+        $source = (string) file_get_contents(
+            resource_path('js/components/extension/ExtensionDownloadPanel.vue'),
+        );
+
+        $this->assertStringContainsString('bg-postbox-surface', $source);
+        $this->assertStringNotContainsString(
+            'border-postbox-navy/15 bg-white hover:border-postbox-navy/30',
+            $source,
+        );
+    }
 }
