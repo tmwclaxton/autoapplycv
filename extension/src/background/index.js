@@ -72,7 +72,6 @@ import {
     sendTabMessage,
     validateBlockedFieldOnTab,
 } from './form-frame-messaging.js';
-import { capturePageFromTab } from './page-capture.js';
 import {
     buildPendingFieldsFromUnfilledSnapshot,
     formatProfileSaveValue,
@@ -1832,8 +1831,6 @@ async function runDraftAll(tabId, e2eOptions = null) {
             e2eMock: Boolean(e2eOptions?.fields?.length),
         }, tabId);
 
-        void capturePageFromTab(tabId, tab);
-
         const resolved = e2eOptions?.fields?.length
             ? {
                 fields: inventoryFieldsToDraftShape(e2eOptions.fields),
@@ -2233,7 +2230,6 @@ async function quickAnswerFocused(tabId) {
     }
 
     const tab = await chrome.tabs.get(tabId);
-    void capturePageFromTab(tabId, tab);
 
     let job = {
         title: tab.title || 'Job application',

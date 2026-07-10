@@ -52,7 +52,6 @@ import {
 } from './glassdoor-platform.js';
 import { buildIndeedJobOpenUrl, isIndeedJobsSearchUrl, urlsMatchIndeedSearch } from './indeed-platform.js';
 import { buildLinkedInJobOpenUrl } from './linkedin-platform.js';
-import { capturePageFromTab, fetchPageHtmlFromTab, normalizePageCapturePayload } from './page-capture.js';
 import {
     mergePendingFields,
     pendingFieldsStorageKey,
@@ -1528,46 +1527,15 @@ async function appendUniqueJobs(tabId, session) {
     })) || session;
 }
 
-async function buildFailureCapturePayload(tabId) {
-    try {
-        const tab = await chrome.tabs.get(tabId);
-        const contentResponse = await fetchPageHtmlFromTab(tabId);
-        const payload = normalizePageCapturePayload(contentResponse, tab);
-
-        if (!payload) {
-            return {};
-        }
-
-        return {
-            failure_html: payload.html,
-            page_url: payload.url,
-            page_title: payload.page_title,
-        };
-    } catch (error) {
-        logWarn('background', 'auto-apply.capture', 'Failed to build failure page capture payload', {
-            tabId,
-            error: error instanceof Error ? error.message : error,
-        }, tabId);
-
-        return {};
-    }
-}
 
 async function recordAnalyticsEvent(session, eventType, job = null, extra = {}, tabId = null) {
     if (!session?.analyticsSessionId) {
         return;
     }
 
-    let captureFields = {};
-
-    if (eventType === 'error' && tabId) {
-        captureFields = await buildFailureCapturePayload(tabId);
-    }
-
     await recordAutoApplyAnalyticsEvent(session.analyticsSessionId, {
         event_type: eventType,
         ...buildJobAnalyticsPayload(job, extra),
-        ...captureFields,
     });
 }
 
@@ -1613,17 +1581,6 @@ async function openLinkedInJob(tabId, job) {
     return { success: true, jobId: job.jobId, tabId, navigated: true };
 }
 
-async function captureJobPage(tabId, { force = false } = {}) {
-    try {
-        const tab = await chrome.tabs.get(tabId);
-        void capturePageFromTab(tabId, tab, { force });
-    } catch (error) {
-        logWarn('background', 'auto-apply.capture', 'Failed to capture job page', {
-            tabId,
-            error: error instanceof Error ? error.message : error,
-        }, tabId);
-    }
-}
 
 function snapshotElementToDraftField(element) {
     return {
@@ -2152,8 +2109,6 @@ async function processLinkedInJob(tabId, job, runDraftAll, session, profileData 
     if (!detailReady?.success) {
         await logSession('warn', `Job detail slow to load for ${job.title} - continuing fit check.`);
     }
-
-    await captureJobPage(tabId);
 
     const fitSession = await loadAutoApplySession();
 
@@ -3026,8 +2981,6 @@ async function processIndeedJob(tabId, job, runDraftAll, session, profileData = 
             await sleep(randomDelay(AUTO_APPLY_DELAY_MS.afterNavigation, 500));
         }
 
-        await captureJobPage(tabId);
-
         const fitSession = await loadAutoApplySession();
         const fitResult = await evaluateIndeedJobFit(tabId, job, fitSession || session);
 
@@ -3078,7 +3031,6 @@ async function processIndeedJob(tabId, job, runDraftAll, session, profileData = 
         await waitForIndeedContentScript(tabId);
         await sleep(randomDelay(AUTO_APPLY_DELAY_MS.afterNavigation, 550));
         invalidateTabFrameCache(tabId);
-        await captureJobPage(tabId, { force: true });
 
     let submitted = false;
     let guard = 0;
@@ -3560,8 +3512,6 @@ async function processTotalJobsJob(tabId, job, runDraftAll, session, profileData
         await sleep(randomDelay(AUTO_APPLY_DELAY_MS.afterNavigation, 500));
     }
 
-    await captureJobPage(tabId);
-
     const fitSession = await loadAutoApplySession();
     const fitResult = await evaluateTotalJobsJobFit(tabId, job, fitSession || session);
 
@@ -3627,7 +3577,6 @@ async function processTotalJobsJob(tabId, job, runDraftAll, session, profileData
     await waitForTotalJobsContentScript(tabId);
     await sleep(randomDelay(AUTO_APPLY_DELAY_MS.afterNavigation, 550));
     invalidateTabFrameCache(tabId);
-    await captureJobPage(tabId, { force: true });
 
     const postOpenVerify = await sendTotalJobsMessage(tabId, 'TOTALJOBS_VERIFY_SUBMITTED');
 
@@ -4194,8 +4143,6 @@ async function processReedJob(tabId, job, runDraftAll, session, profileData = nu
         await sleep(randomDelay(AUTO_APPLY_DELAY_MS.afterNavigation, 500));
     }
 
-    await captureJobPage(tabId);
-
     const fitSession = await loadAutoApplySession();
     const fitResult = await evaluateReedJobFit(tabId, job, fitSession || session);
 
@@ -4261,7 +4208,6 @@ async function processReedJob(tabId, job, runDraftAll, session, profileData = nu
     await waitForReedContentScript(tabId);
     await sleep(randomDelay(AUTO_APPLY_DELAY_MS.afterNavigation, 550));
     invalidateTabFrameCache(tabId);
-    await captureJobPage(tabId, { force: true });
 
     const applyFlowReady = await waitForReedApplyFlowOpen(tabId);
 
@@ -4799,8 +4745,6 @@ async function processGlassdoorJob(tabId, job, runDraftAll, session, profileData
         await sleep(randomDelay(AUTO_APPLY_DELAY_MS.afterNavigation, 500));
     }
 
-    await captureJobPage(tabId);
-
     const health = await sendGlassdoorMessage(tabId, 'GLASSDOOR_SCAN_PAGE_HEALTH');
 
     if (health && health.ok === false) {
@@ -4892,8 +4836,6 @@ async function processGlassdoorJob(tabId, job, runDraftAll, session, profileData
 
         await sleep(500);
     }
-
-    await captureJobPage(tabId, { force: true });
 
     let submitted = false;
     let guard = 0;
@@ -6011,7 +5953,6 @@ const {
     requestAutoApplyAtsScore,
     resolveAutoApplyFitDecision,
     summarizeAtsFitReason,
-    captureJobPage,
     recordAnalyticsEvent,
     runDraftAllForStep,
     ensureStepFilledOrPaused,
@@ -6057,7 +5998,6 @@ const {
     requestAutoApplyAtsScore,
     resolveAutoApplyFitDecision,
     summarizeAtsFitReason,
-    captureJobPage,
     recordAnalyticsEvent,
     sendIndeedApplyFlowMessage,
     runDraftAllForStep,

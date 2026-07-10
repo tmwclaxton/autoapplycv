@@ -31,7 +31,6 @@ export function createSimplyHiredOrchestrator(deps) {
         requestAutoApplyAtsScore,
         resolveAutoApplyFitDecision,
         summarizeAtsFitReason,
-        captureJobPage,
         recordAnalyticsEvent,
         sendIndeedApplyFlowMessage,
         runDraftAllForStep,
@@ -462,8 +461,6 @@ export function createSimplyHiredOrchestrator(deps) {
             await sleep(randomDelay(AUTO_APPLY_DELAY_MS.afterNavigation, 500));
         }
 
-        await captureJobPage(tabId);
-
         const health = await sendSimplyHiredMessage(tabId, 'SIMPLYHIRED_SCAN_PAGE_HEALTH');
 
         if (health && health.ok === false) {
@@ -555,8 +552,6 @@ export function createSimplyHiredOrchestrator(deps) {
 
             await sleep(500);
         }
-
-        await captureJobPage(tabId, { force: true });
 
         let submitted = false;
         let guard = 0;
