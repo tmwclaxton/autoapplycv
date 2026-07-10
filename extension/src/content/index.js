@@ -1866,7 +1866,10 @@ const contentMessageListener = (message, sender, sendResponse) => {
                 return;
             }
 
-            sendResponse(await AutoCVApplyGlassdoorAutoApply.prepareJobSearch());
+            sendResponse(await AutoCVApplyGlassdoorAutoApply.prepareJobSearch({
+                expectedKeyword: message.expectedKeyword || null,
+                expectedLocation: message.expectedLocation || null,
+            }));
 
             return;
         }

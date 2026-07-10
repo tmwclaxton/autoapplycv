@@ -285,7 +285,12 @@ export function createSimplyHiredOrchestrator(deps) {
         let selectResponse = await sendSimplyHiredMessage(tabId, 'SIMPLYHIRED_SELECT_JOB', { jobId: job.jobId });
 
         if (!selectResponse?.success) {
-            const jobUrl = buildSimplyHiredJobOpenUrl(job.jobId, { path: job.path, url: job.url });
+            const jobUrl = buildSimplyHiredJobOpenUrl(job.jobId, {
+                path: job.path,
+                url: job.url,
+                filters: session.filters,
+                location: session.filters?.location,
+            });
 
             await logSession('info', `Opening ${job.title} directly on SimplyHired.`);
 
@@ -341,7 +346,12 @@ export function createSimplyHiredOrchestrator(deps) {
         }
 
         if (description.length < MIN_JOB_DESCRIPTION_LENGTH_FOR_FIT && job?.jobId) {
-            const jobUrl = buildSimplyHiredJobOpenUrl(job.jobId, { path: job.path, url: job.url });
+            const jobUrl = buildSimplyHiredJobOpenUrl(job.jobId, {
+                path: job.path,
+                url: job.url,
+                filters: session.filters,
+                location: session.filters?.location,
+            });
 
             tabId = await openUrlInAutoApplyWindow(jobUrl, tabId);
             await waitForTabLoadComplete(tabId);
