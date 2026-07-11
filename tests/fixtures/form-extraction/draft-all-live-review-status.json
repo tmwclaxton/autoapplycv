@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T12:10:00+01:00",
+  "updated_at": "2026-07-11T11:08:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -641,6 +641,40 @@
         "Resume file pending; no work-auth or EEO questions",
         "Corpus: https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application"
       ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/axon/jobs/6239197003",
+      "ats": "greenhouse",
+      "title": "Software Engineer - Axon",
+      "result": "pass_with_notes",
+      "fields_filled": 28,
+      "inventory_count": 35,
+      "reviewed_at": "2026-07-11T11:02:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-axon-jobs-6239197003",
+      "notes": [
+        "US work-auth No, sponsorship No, verification No PASS; firearms/prohibited possessor screening mostly No",
+        "Boston/Seattle relocate Yes wrong for UK/London profile; deemed export Yes questionable",
+        "Renounced US citizenship filled United Kingdom (wrong field semantics); EEO gender/race/veteran/disability empty",
+        "High-value ITAR/export + firearms questionnaire corpus edge case",
+        "Corpus: https-job-boards-greenhouse-io-axon-jobs-6239197003"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/freeformfuturecorp/jobs/7770777003",
+      "ats": "greenhouse",
+      "title": "Software Engineer (Embedded) - Freeform",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 25,
+      "reviewed_at": "2026-07-11T11:06:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-freeformfuturecorp-jobs-7770777003",
+      "notes": [
+        "16/28 DOM filled; education comboboxes school/degree/discipline PASS; UK country/phone PASS",
+        "Onsite 5 days Yes FAIL gate for London UK profile (should be No); LA relocate left empty (location_clarify OK)",
+        "Citizenship United Kingdom correct for ITAR non-US-person gate; hear-about Other without explain text",
+        "Coding language Golang; undergrad GPA First Class Honours; resume pending; EEO declines empty PASS",
+        "Corpus: https-job-boards-greenhouse-io-freeformfuturecorp-jobs-7770777003"
+      ]
     }
   ],
   "fixes": [
@@ -821,7 +855,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 31,
+    "forms_tested_count": 33,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -831,7 +865,7 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "31 forms reviewed; Litmus minimal Ashby captured; continuing Greenhouse queue.",
+    "verdict": "33 forms reviewed; Axon ITAR/firearms + Freeform LA on-site Greenhouse captured; continuing queue.",
     "queue_pending": 4208,
     "queue_tested": 29,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
@@ -859,7 +893,9 @@
         "https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply",
         "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
         "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application",
-        "https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application"
+        "https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application",
+        "https-job-boards-greenhouse-io-axon-jobs-6239197003",
+        "https-job-boards-greenhouse-io-freeformfuturecorp-jobs-7770777003"
       ]
     }
   },
