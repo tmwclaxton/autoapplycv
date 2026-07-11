@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T11:08:00+01:00",
+  "updated_at": "2026-07-11T11:15:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -675,6 +675,45 @@
         "Coding language Golang; undergrad GPA First Class Honours; resume pending; EEO declines empty PASS",
         "Corpus: https-job-boards-greenhouse-io-freeformfuturecorp-jobs-7770777003"
       ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/bridgewater89/jobs/8583680002",
+      "ats": "greenhouse",
+      "title": "Forecasting the Future Registration - Bridgewater",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 11,
+      "reviewed_at": "2026-07-11T11:10:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-bridgewater89-jobs-8583680002",
+      "notes": [
+        "Challenge registration not job apply; identity/phone UK PASS; terms+privacy I Agree PASS",
+        "Age range 20-25 LLM guess; country question United Kingdom (UK) PASS; resume optional empty OK",
+        "Corpus: https-job-boards-greenhouse-io-bridgewater89-jobs-8583680002"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/withumsmithbrown/jobs/8590298002",
+      "ats": "greenhouse",
+      "result": "skipped",
+      "notes": [
+        "Redirected to ?error=true (job closed)"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/doordashusa/jobs/6972250",
+      "ats": "greenhouse",
+      "title": "Embedded Software Engineer - DoorDash Labs",
+      "result": "pass_with_notes",
+      "fields_filled": 21,
+      "inventory_count": 29,
+      "reviewed_at": "2026-07-11T11:14:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-doordashusa-jobs-6972250",
+      "notes": [
+        "US work-auth No + now/future sponsorship No PASS; London location PASS",
+        "Embedded screening mostly honest No (8yr/bare-metal/C++); CS degree Yes; DoorDash employment not worked PASS",
+        "Job-specific textareas filled with cloud/software honesty; privacy Yes; SMS consent empty; EEO required fields left empty",
+        "Corpus: https-job-boards-greenhouse-io-doordashusa-jobs-6972250"
+      ]
     }
   ],
   "fixes": [
@@ -855,7 +894,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 33,
+    "forms_tested_count": 35,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -865,7 +904,7 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "33 forms reviewed; Axon ITAR/firearms + Freeform LA on-site Greenhouse captured; continuing queue.",
+    "verdict": "35 forms reviewed; Bridgewater challenge + DoorDash embedded Greenhouse captured; queue continuing.",
     "queue_pending": 4208,
     "queue_tested": 29,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
@@ -895,7 +934,9 @@
         "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application",
         "https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application",
         "https-job-boards-greenhouse-io-axon-jobs-6239197003",
-        "https-job-boards-greenhouse-io-freeformfuturecorp-jobs-7770777003"
+        "https-job-boards-greenhouse-io-freeformfuturecorp-jobs-7770777003",
+        "https-job-boards-greenhouse-io-bridgewater89-jobs-8583680002",
+        "https-job-boards-greenhouse-io-doordashusa-jobs-6972250"
       ]
     }
   },
