@@ -15,6 +15,7 @@ import {
     isCityLocationQuestionLabel,
     isOnSiteCommuteQuestionLabel,
     isSecurityClearanceQuestionLabel,
+    isItarEligibilityQuestionLabel,
     isVisaSponsorshipQuestionLabel,
     isEeoQuestionLabel,
     isEducationQuestionLabel,
@@ -1137,6 +1138,42 @@ assert(
 
 assert(helloRacheFilipinoRemaining.length === 0, 'Philippines residency mismatch should not reach LLM');
 
+const rocketAmsTimezoneField = {
+    ref: 'f8',
+    label: 'this role requires working with aest timezone (7am - 4pm pht) and managing tasks independently. are you comfortable with this?',
+    field_type: 'radio',
+    options: ['yes', 'no'],
+};
+
+const { pendingFields: rocketAmsTimezonePending, remainingFields: rocketAmsTimezoneRemaining } = partitionForeignTimezoneTrainingFields(
+    [rocketAmsTimezoneField],
+    ukRelocateProfile,
+);
+
+assert(
+    rocketAmsTimezonePending.length === 1 && rocketAmsTimezonePending[0].reason === 'location_clarify',
+    'RocketAMS AEST/PHT comfort question should become location_clarify for UK profile',
+);
+
+assert(rocketAmsTimezoneRemaining.length === 0, 'PHT timezone comfort should not reach LLM for UK profile');
+
+const rocketAmsFilipinoField = {
+    ref: 'f7',
+    label: 'are you a filipino citizen currently residing in the philippines and able to work as an independent contractor?',
+    field_type: 'radio',
+    options: ['yes', 'no'],
+};
+
+const { pendingFields: rocketAmsFilipinoPending } = partitionForeignTimezoneTrainingFields(
+    [rocketAmsFilipinoField],
+    ukRelocateProfile,
+);
+
+assert(
+    rocketAmsFilipinoPending.length === 1 && rocketAmsFilipinoPending[0].reason === 'location_clarify',
+    'RocketAMS Filipino residency question should become location_clarify for UK profile',
+);
+
 const leverDisabilityField = {
     ref: 'f20',
     label: 'Disability Status: Check all that apply',
@@ -1376,6 +1413,21 @@ assert(
 assert(
     isSecurityClearanceQuestionLabel('clearance eligibility'),
     'clearance eligibility must be classified as security clearance question',
+);
+
+const trueAnomalyItarPartition = partitionScreeningTrapFields(
+    [{
+        ref: 'f10',
+        label: 'the person hired will have access to information and items controlled by the international traffic in arms regulation (itar). to conform to u.s. government space technology export regulations, includi',
+        field_type: 'select',
+    }],
+    { profile: { country: 'United Kingdom', city: 'London' } },
+);
+
+assert(
+    trueAnomalyItarPartition.pendingFields.length === 1
+        && trueAnomalyItarPartition.pendingFields[0].reason === 'screening_clarify',
+    'UK profile ITAR eligibility must defer to screening_clarify',
 );
 
 const starfaceInterestField = {

@@ -466,13 +466,13 @@ function isForeignTimezoneTrainingLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
     return /(ph time|philippines time|\bpht\b)/.test(normalized)
-        && /(training|night shift|attend|shift|monday through friday)/.test(normalized);
+        && /(training|night shift|attend|shift|monday through friday|timezone|time zone|aest|comfortable with this|working with)/.test(normalized);
 }
 
 function isPhilippinesResidencyQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
-    return /filipino citizen/.test(normalized) && /(resides in|live in|living in).{0,20}philippines/.test(normalized);
+    return /filipino citizen/.test(normalized) && /(resides in|residing in|live in|living in).{0,20}philippines/.test(normalized);
 }
 
 function profileInPhilippines(profileData) {
@@ -530,6 +530,12 @@ export function isSecurityClearanceQuestionLabel(label) {
     return /(?:active\s+)?security clearance|clearance eligibility/.test(normalized);
 }
 
+export function isItarEligibilityQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /\bitar\b/.test(normalized) || /international traffic in arms/.test(normalized);
+}
+
 export function isEmployerScreeningTrapLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
@@ -546,6 +552,10 @@ export function shouldClarifyScreeningTrap(field, answer, profileData = null) {
     const label = field?.label || field?.question || '';
 
     if (isSecurityClearanceQuestionLabel(label) && profileData && !profileInUnitedStates(profileData)) {
+        return isMeaningfulAnswer(answer);
+    }
+
+    if (isItarEligibilityQuestionLabel(label) && profileData && !profileInUnitedStates(profileData)) {
         return isMeaningfulAnswer(answer);
     }
 
@@ -2487,7 +2497,8 @@ export function partitionScreeningTrapFields(fields, profileData) {
         const label = field?.label || field?.question || '';
 
         if (isEmployerScreeningTrapLabel(label)
-            || (isSecurityClearanceQuestionLabel(label) && !profileInUnitedStates(profileData))) {
+            || (isSecurityClearanceQuestionLabel(label) && !profileInUnitedStates(profileData))
+            || (isItarEligibilityQuestionLabel(label) && !profileInUnitedStates(profileData))) {
             pendingFields.push(createPendingField(
                 field,
                 resolvePendingProfileMapping(field, profileData),

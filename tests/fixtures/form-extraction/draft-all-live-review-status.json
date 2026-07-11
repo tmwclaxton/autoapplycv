@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T11:45:00+01:00",
+  "updated_at": "2026-07-11T12:20:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -835,6 +835,100 @@
         "How did you hear Other PASS; resume/portfolio file pending",
         "Corpus: https-job-boards-greenhouse-io-generalmatter-jobs-4487707008"
       ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/hark/jobs/4201692009",
+      "ats": "greenhouse",
+      "title": "Embedded Application Engineer - Hark",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 10,
+      "reviewed_at": "2026-07-11T12:05:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-hark-jobs-4201692009",
+      "notes": [
+        "Simple Greenhouse with preferred first name; identity/LinkedIn/website PASS",
+        "Resume file pending",
+        "Corpus: https-job-boards-greenhouse-io-hark-jobs-4201692009"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/gitlabcrm/jobs/8099334002",
+      "ats": "greenhouse",
+      "title": "People Expression of Interest - GitLab",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 19,
+      "reviewed_at": "2026-07-11T12:10:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-gitlabcrm-jobs-8099334002",
+      "notes": [
+        "Sponsorship No PASS; location London PASS; skills multi-select filled with tech stack (HR form mismatch)",
+        "People experience 1-2 years questionable for software profile; AI literacy Expert",
+        "Resume file pending",
+        "Corpus: https-job-boards-greenhouse-io-gitlabcrm-jobs-8099334002"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/rocketams/j/263C4A5E95/apply",
+      "ats": "workable",
+      "title": "Amazon Account Specialist (PH) - RocketAMS",
+      "result": "pass_after_fix",
+      "fields_filled": 11,
+      "inventory_count": 14,
+      "reviewed_at": "2026-07-11T12:15:00+01:00",
+      "fixture_id": "https-apply-workable-com-rocketams-j-263c4a5e95-apply",
+      "notes": [
+        "Filipino citizen No PASS; PHT/AEST timezone was wrongly Yes - fixed isForeignTimezoneTrainingLabel",
+        "Role-specific Amazon screening radios LLM Yes (pass_with_notes pattern); resume pending",
+        "Corpus: https-apply-workable-com-rocketams-j-263c4a5e95-apply"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/trueanomalyinc/jobs/5107218007",
+      "ats": "greenhouse",
+      "title": "Senior Embedded Security Engineer - True Anomaly",
+      "result": "pass_after_fix",
+      "fields_filled": 9,
+      "inventory_count": 17,
+      "reviewed_at": "2026-07-11T12:20:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-trueanomalyinc-jobs-5107218007",
+      "notes": [
+        "ITAR was wrongly U.S. citizen - fixed isItarEligibilityQuestionLabel screening_clarify for UK",
+        "US work auth No PASS; immigration sponsorship No PASS",
+        "ITAR details textarea empty; EEO eeo_clarify; resume pending",
+        "Corpus: https-job-boards-greenhouse-io-trueanomalyinc-jobs-5107218007"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/divergent/jobs/5268662008",
+      "ats": "greenhouse",
+      "title": "Divergent (closed)",
+      "result": "skipped_closed",
+      "reviewed_at": "2026-07-11T12:00:00+01:00",
+      "notes": ["Redirected to ?error=true closed job board"]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/hellbenderinc/jobs/4623701008",
+      "ats": "greenhouse",
+      "title": "HELLBENDER (closed)",
+      "result": "skipped_closed",
+      "reviewed_at": "2026-07-11T12:00:00+01:00",
+      "notes": ["Redirected to ?error=true closed job board"]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/figureai/jobs/4006360006",
+      "ats": "greenhouse",
+      "title": "Figure AI (closed)",
+      "result": "skipped_closed",
+      "reviewed_at": "2026-07-11T12:18:00+01:00",
+      "notes": ["Redirected to ?error=true closed job board"]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/phantomai/jobs/4674281006",
+      "ats": "greenhouse",
+      "title": "Phantom AI (closed)",
+      "result": "skipped_closed",
+      "reviewed_at": "2026-07-11T12:19:00+01:00",
+      "notes": ["Redirected to ?error=true closed job board"]
     }
   ],
   "fixes": [
@@ -989,6 +1083,14 @@
     {
       "id": "security-clearance-screening-clarify",
       "summary": "UK/non-US profiles defer security clearance questions to screening_clarify instead of LLM guessing active clearance"
+    },
+    {
+      "id": "pht-timezone-location-clarify",
+      "summary": "AEST/PHT timezone comfort questions defer to location_clarify for UK profiles; residing-in pattern for Filipino residency"
+    },
+    {
+      "id": "itar-screening-clarify",
+      "summary": "UK/non-US profiles defer ITAR eligibility combobox to screening_clarify instead of LLM U.S. Person answers"
     }
   ],
   "remaining_gaps": [
@@ -1030,7 +1132,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 43,
+    "forms_tested_count": 47,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1079,7 +1181,11 @@
         "https-job-boards-greenhouse-io-gitlabcrm-jobs-8096722002",
         "https-job-boards-greenhouse-io-formbio-jobs-4643361006",
         "https-job-boards-greenhouse-io-faradayfuture-jobs-7738648003",
-        "https-job-boards-greenhouse-io-generalmatter-jobs-4487707008"
+        "https-job-boards-greenhouse-io-generalmatter-jobs-4487707008",
+        "https-job-boards-greenhouse-io-hark-jobs-4201692009",
+        "https-job-boards-greenhouse-io-gitlabcrm-jobs-8099334002",
+        "https-apply-workable-com-rocketams-j-263c4a5e95-apply",
+        "https-job-boards-greenhouse-io-trueanomalyinc-jobs-5107218007"
       ]
     }
   },
