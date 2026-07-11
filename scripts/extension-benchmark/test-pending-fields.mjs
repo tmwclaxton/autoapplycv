@@ -907,6 +907,41 @@ assert(
     'Greenhouse combobox visa question should answer No without options array',
 );
 
+const givedirectlyWorkAuthField = {
+    ref: 'f13',
+    label: 'do you have work authorization in the country you selected above?',
+    field_type: 'select',
+    dom: { id: 'question_7573401005', role: 'combobox' },
+};
+const givedirectlyWorkAuthMapping = resolveProfileMappingForLabel(
+    givedirectlyWorkAuthField.label,
+    discordFullProfile,
+    givedirectlyWorkAuthField.dom,
+);
+const givedirectlyWorkAuthAnswer = resolvePreferenceProfileAnswer(
+    givedirectlyWorkAuthField,
+    discordFullProfile,
+);
+
+assert(
+    givedirectlyWorkAuthMapping?.path === 'application_settings.legally_authorized',
+    'dynamic country work authorization should map to legally_authorized, not profile country',
+);
+assert(
+    givedirectlyWorkAuthAnswer === 'Yes',
+    'UK profile legally_authorized Yes should answer work authorization question',
+);
+
+const givedirectlyCountryInterestMapping = resolveProfileMappingForLabel(
+    'in which country are you most interested in working?',
+    discordFullProfile,
+);
+
+assert(
+    givedirectlyCountryInterestMapping?.path === 'country',
+    'country interest question should still map to profile country',
+);
+
 assert(
     shouldRejectPhoneAnswerOnField(
         { label: 'disability status', field_type: 'select', dom: { id: 'disability_status' } },

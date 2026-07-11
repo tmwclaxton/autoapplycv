@@ -77992,12 +77992,12 @@
     {
       "id": "https-job-boards-greenhouse-io-givedirectly-jobs-4129255005",
       "category": "captured",
-      "source": "bridge-oracle",
-      "status": "pending",
+      "source": "bridge",
+      "status": "draft",
       "html_file": "https-job-boards-greenhouse-io-givedirectly-jobs-4129255005.html",
       "page_url": "https://job-boards.greenhouse.io/givedirectly/jobs/4129255005",
       "page_title": "Job Application for General Interest at GiveDirectly",
-      "notes": "curated dual-oracle agree",
+      "notes": "GiveDirectly general interest - Greenhouse job-boards URL stays on apply; work auth combobox poisoned with country value",
       "vet_issues": []
     },
     {
@@ -86615,7 +86615,7 @@
       "html_file": "https-job-boards-greenhouse-io-perfectserve-jobs-6104761004.html",
       "page_url": "https://job-boards.greenhouse.io/perfectserve/jobs/6104761004",
       "page_title": "Job Application for ​Website Experience and CRO Manager - US Remote at PerfectServe",
-      "notes": "",
+      "notes": "Retest post marketing block: SMS combobox poisoned with phone still; US residence/visa combobox MCP gap; salary 50000 OK; EEO eeo_clarify",
       "vet_issues": []
     }
   ]

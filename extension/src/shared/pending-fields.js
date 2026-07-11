@@ -129,7 +129,7 @@ const PROFILE_FIELD_MAPPINGS = [
     { path: 'structured_data.address_line_1', label: 'Address line 1', dashboard_tab: 'profile', dashboard_anchor: 'field-address-line-1', keywords: ['street address', 'address line 1', 'address line', 'street', 'home address', 'mailing address'], exactLabels: ['address'] },
     { path: 'country', label: 'Country', dashboard_tab: 'profile', dashboard_anchor: 'field-country', keywords: ['country', 'country of residence', 'citizenship', 'nationality', 'pays', 'land'] },
     { path: 'application_settings.years_of_experience', label: 'Years of experience', dashboard_tab: 'preferences', dashboard_anchor: 'field-years-of-experience', keywords: ['years of experience', 'years experience', 'total experience'] },
-    { path: 'application_settings.visa_sponsorship', label: 'Visa sponsorship', dashboard_tab: 'preferences', dashboard_anchor: 'field-visa-sponsorship', keywords: ['visa sponsorship', 'immigration sponsorship', 'require sponsorship', 'work authorisation', 'work authorization'] },
+    { path: 'application_settings.visa_sponsorship', label: 'Visa sponsorship', dashboard_tab: 'preferences', dashboard_anchor: 'field-visa-sponsorship', keywords: ['visa sponsorship', 'immigration sponsorship', 'require sponsorship'] },
     { path: 'application_settings.legally_authorized', label: 'Legally authorized to work', dashboard_tab: 'preferences', dashboard_anchor: 'field-legally-authorized', keywords: ['legally authorized', 'right to work', 'eligible to work', 'work permit', 'authorized to work', 'authorised to work'] },
     { path: 'application_settings.willing_to_relocate', label: 'Willing to relocate', dashboard_tab: 'preferences', dashboard_anchor: 'field-willing-to-relocate', keywords: ['willing to relocate', 'open to relocation', 'relocate'] },
     { path: 'application_settings.drivers_license', label: 'Driving licence', dashboard_tab: 'preferences', dashboard_anchor: 'field-drivers-license', keywords: ['driving licence', 'driving license', 'drivers license'] },
@@ -1310,6 +1310,10 @@ export function isProfileMappingMismatch(field, mapping) {
         return true;
     }
 
+    if (mapping?.path === 'country' && isWorkAuthorizationQuestionLabel(label)) {
+        return true;
+    }
+
     // Country-specific legally authorized must go through NanoGPT - a UK
     // "legally authorized" setting must not answer "authorized to work in the US".
     if (
@@ -1338,6 +1342,20 @@ const NAMED_WORK_AUTH_COUNTRIES = [
     ['india'],
     ['singapore'],
 ];
+
+function isWorkAuthorizationQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (!/\b(authori[sz](?:ed|ation)|eligible|right to work|work permit)\b/.test(normalized)) {
+        return false;
+    }
+
+    if (/\b(require|requiring)\b.*\bsponsorship\b/i.test(normalized)) {
+        return false;
+    }
+
+    return true;
+}
 
 function isCountrySpecificWorkAuthQuestion(label, context = '') {
     const haystack = `${label || ''} ${context || ''}`.toLowerCase();
@@ -1378,6 +1396,10 @@ export function resolveProfileMappingForLabel(label, profileData = null, dom = n
 
     if (isCityLocationQuestionLabel(label)) {
         return profileMappingByPath('city');
+    }
+
+    if (isWorkAuthorizationQuestionLabel(label)) {
+        return profileMappingByPath('application_settings.legally_authorized');
     }
 
     if (isGreenhousePhoneCountryCombobox(dom)) {
