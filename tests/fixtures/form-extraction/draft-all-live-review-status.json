@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T10:40:00+01:00",
+  "updated_at": "2026-07-11T11:05:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -131,17 +131,51 @@
       "url": "https://job-boards.greenhouse.io/perfectserve/jobs/6104761004",
       "ats": "greenhouse",
       "title": "Website Experience and CRO Manager - PerfectServe",
-      "result": "pass_with_notes_after_fix",
-      "fields_filled": 11,
-      "reviewed_at": "2026-07-11T10:25:00+01:00",
-      "commits": ["39e42667", "3f49f487"],
+      "result": "pass_after_fix",
+      "fields_filled": 10,
+      "reviewed_at": "2026-07-11T11:00:00+01:00",
+      "commits": ["5e71b406", "973fdff9"],
       "fixture_id": "https-job-boards-greenhouse-io-perfectserve-jobs-6104761004",
       "notes": [
         "job-boards URL stays on apply form (boards.greenhouse.io redirects)",
-        "Identity/LinkedIn/salary 50000 PASS; SMS marketing excluded from LLM",
-        "SMS combobox still poisoned with phone in DOM - parallel apply race",
-        "US residence/visa combobox MCP display gap; EEO eeo_clarify PASS",
+        "Identity/LinkedIn/salary 50000 PASS; US gates No PASS",
+        "SMS consent combobox empty (identity phone mapping blocked) - pending missing_answer",
+        "Greenhouse combobox MCP read shows No/United Kingdom (+44) after react-select fix",
+        "EEO eeo_clarify PASS; resume file pending",
         "Corpus: https-job-boards-greenhouse-io-perfectserve-jobs-6104761004"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/propublica/jobs/4053828006",
+      "ats": "greenhouse",
+      "title": "Freelance Pitch Form - ProPublica",
+      "result": "pass_after_fix",
+      "fields_filled": 20,
+      "inventory_count": 30,
+      "reviewed_at": "2026-07-11T10:55:00+01:00",
+      "commits": ["973fdff9"],
+      "fixture_id": "https-job-boards-greenhouse-io-propublica-jobs-4053828006",
+      "notes": [
+        "30-field batch timeout fix: all 8 pitch textareas filled (was 16/30 before)",
+        "US work auth No PASS; country United Kingdom (+44) combobox read PASS",
+        "EEO eeo_clarify; how-did-you-hear checkbox + ProPublica contact pending",
+        "Corpus: https-job-boards-greenhouse-io-propublica-jobs-4053828006"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/blip/jobs/4253389005",
+      "ats": "greenhouse",
+      "title": "Blip General Interest Form",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 17,
+      "reviewed_at": "2026-07-11T11:05:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-blip-jobs-4253389005",
+      "notes": [
+        "Identity + two career textareas PASS; LinkedIn/website PASS",
+        "Interest checkbox group empty (Product Development etc.) - pending",
+        "EEO eeo_clarify; resume file pending",
+        "Corpus: https-job-boards-greenhouse-io-blip-jobs-4253389005"
       ]
     },
     {
@@ -191,7 +225,7 @@
       "notes": [
         "13-field clean inventory; SVG context on radios only",
         "PRLM-T tech stack radio PASS (Laravel/React/Tailwind)",
-        "Devon fruit trap: screening_clarify pending but LLM guessed raspberry",
+        "Devon fruit trap: screening_clarify pending; sidebar correct (Workable draft may show stale radio)",
         "Five tailored textareas PASS (Rapid7, CineArk, GrantGunner context)",
         "Corpus: https-apply-workable-com-hospitable-j-2c9efd455d-apply"
       ]
@@ -416,8 +450,20 @@
       "summary": "Re-enabled voluntary EEO decline stage before LLM; never guess Male/White"
     },
     {
-      "id": "screening-trap-clarify",
-      "summary": "Employer trap questions (Devon fruit) route to screening_clarify; excluded from memo"
+      "id": "apply-batch-timeout-scaling",
+      "summary": "computeApplyDraftBatchTimeoutMs scales with batch size (cap 300s) for 30-field Greenhouse forms"
+    },
+    {
+      "id": "greenhouse-react-select-read",
+      "summary": "Bridge read_field_values reads .select__single-value on role=combobox elements"
+    },
+    {
+      "id": "sms-consent-identity-block",
+      "summary": "Block phone identity/preference mapping on SMS consent labels mentioning phone number"
+    },
+    {
+      "id": "screening-trap-llm-exclude",
+      "summary": "partitionScreeningTrapFields excludes employer traps from LLM stream before apply"
     },
     {
       "id": "pending-ref-label-filter",
