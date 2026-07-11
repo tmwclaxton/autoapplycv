@@ -403,43 +403,6 @@ const AutoCVApplyFormValidation = (() => {
         return [...new Set(messages)].slice(0, 12);
     }
 
-    function findValidationSubmitControl(root) {
-        const modal = root.querySelector('[data-test-modal-id="easy-apply-modal"], .jobs-easy-apply-modal');
-
-        if (modal) {
-            return null;
-        }
-
-        const scopes = [
-            root.querySelector('form[id^="gform_"]'),
-            root.querySelector('form.gform_wrapper form, .gform_wrapper form'),
-            root.querySelector('form[action*="apply"], form[action*="application"], form'),
-            root.querySelector('.ashby-application-form-container'),
-        ].filter(Boolean);
-
-        for (const scope of scopes) {
-            const candidates = scope.querySelectorAll(
-                'button[type="submit"], input[type="submit"], button.gform_button, .gform_button',
-            );
-
-            for (const candidate of candidates) {
-                if (!isVisible(candidate) || candidate.disabled) {
-                    continue;
-                }
-
-                const label = normalizeText(candidate.textContent || candidate.value || '');
-
-                if (/search|subscribe|newsletter|cookie/i.test(label)) {
-                    continue;
-                }
-
-                return candidate;
-            }
-        }
-
-        return null;
-    }
-
     async function triggerClientSideValidation(root, options = {}) {
         const waitMs = Number(options.waitMs) || 450;
         const doc = root.ownerDocument || root;
