@@ -39,6 +39,9 @@ import {
     partitionReferenceProfileFields,
     partitionPriorEmployerContactFields,
     isPriorEmployerContactField,
+    formatStructuredSalaryAnswer,
+    partitionIdentityProfileFields,
+    isReactPhoneInputCompanionCountryField,
 } from '../../extension/src/shared/pending-fields.js';
 
 function assert(condition, message) {
@@ -704,7 +707,7 @@ const referenceProfile = {
         },
     },
     application_settings: {
-        phone_country_code: '+44',
+        phone_country_code: '+1',
     },
 };
 
@@ -752,6 +755,40 @@ assert(priorRemaining.length === 1 && priorRemaining[0].ref === 'r1', 'reference
 assert(
     isPriorEmployerContactField({ label: 'phone', field_type: 'tel', context: 'PREVIOUS EMPLOYMENT' }),
     'employment history phone should be prior employer contact',
+);
+
+assert(
+    isReactPhoneInputCompanionCountryField({
+        dom: { id: 'country-select-input-candidate.phone-5' },
+    }),
+    'Recruitee PhoneInput country listbox should be companion field',
+);
+
+const { identityAnswers: recruiteeIdentity } = partitionIdentityProfileFields([
+    { ref: 'f0', label: 'full name', field_type: 'text', dom: { name: 'candidate.name' } },
+    { ref: 'f16', label: 'country calling code', field_type: 'select', dom: { id: 'country-select-input-candidate.phone-5' } },
+    { ref: 'f2', label: 'phone number', field_type: 'tel', dom: { name: 'candidate.phone' } },
+], profileData);
+
+assert(
+    !recruiteeIdentity.some((row) => row.ref === 'f16'),
+    'companion country listbox should not be in identity batch',
+);
+assert(
+    recruiteeIdentity.some((row) => row.ref === 'f2'),
+    'phone tel should remain in identity batch',
+);
+
+const polishSalaryLabel = 'jak wygladaja twoje oczekiwania finansowe? podaj prosze: rodzaj umowy/netto-brutto/kwota miesieczna-roczna';
+const structuredSalary = formatStructuredSalaryAnswer(
+    polishSalaryLabel,
+    'Permanent employment cont',
+    profileData,
+);
+
+assert(
+    /Gross/.test(structuredSalary) && /GBP/.test(structuredSalary),
+    'partial LLM salary prefix should rebuild from profile',
 );
 
 console.log('test-pending-fields: all assertions passed');

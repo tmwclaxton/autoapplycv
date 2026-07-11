@@ -327,6 +327,10 @@ export function isSalaryQuestionLabel(label) {
         return true;
     }
 
+    if (isStructuredSalaryFormatPrompt(label)) {
+        return true;
+    }
+
     return SALARY_MAPPINGS.some((mapping) => salaryPeriodKeywordsMatch(normalized, mapping.periodKeywords));
 }
 
@@ -426,15 +430,24 @@ export function shouldClarifyLocationCommute(field, answer, profileData) {
 }
 
 export function formatStructuredSalaryAnswer(label, answer, profileData) {
-    const raw = String(answer ?? '').trim();
+    let raw = String(answer ?? '').trim();
 
-    if (!raw || !isStructuredSalaryFormatPrompt(label)) {
+    if (!isStructuredSalaryFormatPrompt(label)) {
         return raw;
     }
 
+    if (!raw) {
+        raw = '';
+    }
+
     if (/rodzaj umowy/.test(normalizeQuestionLabel(raw))
-        && /brutto|netto|gross|gbp|roczn|month|year/i.test(raw)) {
+        && /brutto|netto|gross|gbp|pln|roczn|month|year/i.test(raw)) {
         return raw;
+    }
+
+    // LLM often returns a partial prefix ("Permanent employment") - rebuild from profile.
+    if (/^permanent employment/i.test(raw) && !/gross|brutto|netto|gbp|pln|\d/i.test(raw)) {
+        raw = '';
     }
 
     const yearly = readProfileValue(profileData, 'application_settings.expected_salary_yearly');
@@ -1664,21 +1677,10 @@ function profileValueForApply(mapping, profileData, field = null) {
         }
 
         if (field?.field_type === 'tel') {
-            const domHint = [field?.dom?.name, field?.dom?.id].filter(Boolean).join(' ');
-
-            // Recruitee PhoneInput sets dial code via listbox; tel field needs national digits only.
-            if (/candidate\.phone/i.test(domHint)) {
-                const national = resolvePhoneNationalForApply(profileData);
-
-                if (national) {
-                    return national;
-                }
-            }
-
             const dialDigits = phoneCountryCode(profileData).replace(/\D/g, '');
 
-            // NANP masks need national digits. International PhoneInput widgets (Recruitee)
-            // parse E.164 and can sync the country listbox from the dial code.
+            // NANP masks need national digits. React PhoneInput (Recruitee) needs E.164 so
+            // setReactPhoneNumberInputValue can set the country listbox before typing.
             if (dialDigits === '1') {
                 return formatPhoneForMaskedTelInput(profileData, value);
             }
@@ -1801,11 +1803,21 @@ export function shouldSkipAiDraftAnswer(field, answer, profileData) {
     return !isMeaningfulAnswer(answer);
 }
 
+export function isReactPhoneInputCompanionCountryField(field) {
+    const domId = String(field?.dom?.id || '');
+
+    return /^country-select-input-/i.test(domId) && /phone/i.test(domId);
+}
+
 export function partitionIdentityProfileFields(fields, profileData) {
     const identityAnswers = [];
     const remainingFields = [];
 
     for (const field of fields || []) {
+        if (isReactPhoneInputCompanionCountryField(field)) {
+            continue;
+        }
+
         const answer = resolveIdentityProfileAnswer(field, profileData);
 
         if (isMeaningfulAnswer(answer)) {
@@ -1878,9 +1890,14 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
         return '';
     }
 
+    const label = field.label || field.question || '';
+    const normalized = isStructuredSalaryFormatPrompt(label)
+        ? formatStructuredSalaryAnswer(label, raw, profileData)
+        : raw;
+
     return normalizeFieldAnswerForQuestion(
-        field.label || field.question || '',
-        raw,
+        label,
+        normalized,
         {
             fieldType: field.field_type,
             options: field.options,

@@ -420,7 +420,11 @@ async function fillResumeFileInput() {
             }
         }
 
-        fileInput = doc.querySelector('#resume, input[type="file"][id*="resume" i]:not([disabled])')
+        fileInput = doc.querySelector('input[type="file"][name="candidate.cv"]:not([disabled])')
+            || doc.querySelector('input[type="file"][id*="candidate.cv" i]:not([disabled])')
+            || doc.querySelector('input[type="file"][id*="resume" i]:not([disabled])')
+            || doc.querySelector('input[type="file"][name*="resume" i]:not([disabled])')
+            || doc.querySelector('#resume, input[type="file"][id="input_files_input"]:not([disabled])')
             || doc.querySelector('input[type="file"]:not([disabled])');
     });
 
@@ -1101,7 +1105,20 @@ const contentMessageListener = (message, sender, sendResponse) => {
                 return filled ? 1 : 0;
             }
 
-            const applyFieldTimeoutMs = 20_000;
+            function applyTimeoutMsForAnswer(answer) {
+                const answerText = typeof answer?.answer === 'string' ? answer.answer : '';
+                const fieldType = answer?.field_type || '';
+
+                if (fieldType === 'tel') {
+                    return 45_000;
+                }
+
+                if (fieldType === 'textarea' || answerText.length > 120) {
+                    return 45_000;
+                }
+
+                return 20_000;
+            }
 
             for (let index = 0; index < answers.length; index += 1) {
                 if (index > 0) {
@@ -1109,6 +1126,7 @@ const contentMessageListener = (message, sender, sendResponse) => {
                 }
 
                 const answer = answers[index];
+                const applyFieldTimeoutMs = applyTimeoutMsForAnswer(answer);
 
                 applied += await Promise.race([
                     applySingleAnswer(answer),

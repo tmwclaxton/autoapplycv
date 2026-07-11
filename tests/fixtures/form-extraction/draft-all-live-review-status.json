@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T09:15:00+01:00",
+  "updated_at": "2026-07-11T09:25:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -107,17 +107,16 @@
       "ats": "recruitee",
       "title": "Lead Designer (Unannounced Project) - Polish",
       "result": "pass_with_notes_after_fix",
-      "fields_filled": 13,
+      "fields_filled": 11,
       "pending_count": 7,
-      "reviewed_at": "2026-07-11T09:15:00+01:00",
+      "reviewed_at": "2026-07-11T09:25:00+01:00",
       "fixture_id": "live-review-recruitee-11bit-lead-designer-20260711",
       "notes": [
-        "IDENTITY FIX VERIFIED after 0ac317ca: Toby Claxton + tmwclaxton@gmail.com instant fill OK",
-        "Phone PARTIAL: national digits land as +7 (Russia) when UK country listbox times out - needs country-first gate",
+        "PHONE PASS after companion-listbox skip + hidden GB select: +44 7837 370669",
+        "Polish salary PASS: Permanent employment contract; Gross; GBP 50,000 per year (preference path)",
         "Warsaw hybrid NOT auto-filled Tak (location_clarify) - correct for London profile",
-        "Polish salary got partial 'Permanent employment' - structured format fix added",
-        "CV file pending; consent checkbox missed this run",
-        "Corpus: save_fixture + propose-expectations for live-review-recruitee-11bit-lead-designer-20260711"
+        "CV file pending; consent f14 checked",
+        "Inventory now 16 fields (f16 country listbox excluded from PhoneInput widget)"
       ]
     },
     {
@@ -128,17 +127,16 @@
       "fields_filled": 12,
       "inventory_count": 13,
       "fill_rate": 0.92,
-      "reviewed_at": "2026-07-11T09:05:00+01:00",
+      "reviewed_at": "2026-07-11T09:25:00+01:00",
+      "fixture_id": "live-review-workable-hospitable-devon-fruit-20260711",
       "notes": [
         "Inventory clean: 13 fields (identity, resume file, 2 screening radios, 5 textareas)",
-        "Identity PASS: Toby/Claxton/tmwclaxton@gmail.com, headline from profile, London address",
-        "Tech stack radio PASS: PRLM-T (PHP/React/Laravel/MySQL/Tailwind) - correct for Laravel role",
-        "Devon fruit radio GUESS: Raspberry - unanswerable screening trap; needs clarifying Q or job research",
-        "LLM textareas PASS after 2nd pass: excitement, skills fit, production story, product engineering, remote work",
-        "Remote textarea empty on 1st pass (LLM answer went pending); filled on re-run Draft All",
+        "Identity PASS: Toby/Claxton/tmwclaxton@gmail.com, headline, London address",
+        "Tech stack radio PASS: PRLM-T (PHP/React/Laravel/MySQL/Tailwind)",
+        "Devon fruit radio GUESS: Raspberry still auto-selected - needs screening-trap clarifying Q",
+        "LLM textareas PASS: excitement, skills, production story, product engineering, remote work",
         "Resume file still pending (known gap)",
-        "Stale Greenhouse pending fields bleed into start_draft_all response (session bug to fix)",
-        "read_field_values confirms 12/13 filled; no validation errors; stayed on apply URL"
+        "Corpus: live-review-workable-hospitable-devon-fruit-20260711 + propose-expectations"
       ]
     },
     {
@@ -244,6 +242,18 @@
     {
       "id": "stale-pending-filter",
       "summary": "Filter session pending fields to current form refs at Draft All start"
+    },
+    {
+      "id": "phone-input-companion-listbox-skip",
+      "summary": "Exclude Recruitee PhoneInput country listbox from inventory/identity; set GB via hidden select before E.164"
+    },
+    {
+      "id": "apply-timeout-tel-textarea",
+      "summary": "45s apply timeout for tel and long textarea fields; Recruitee open questions use instant fill"
+    },
+    {
+      "id": "recruitee-candidate-cv-resume-selectors",
+      "summary": "fillResumeFileInput targets candidate.cv and Workable file input ids"
     }
   ],
   "remaining_gaps": [
@@ -252,7 +262,8 @@
     "Lever location autocomplete often empty",
     "Job-specific hybrid/commute questions need clarifying when unanswered",
     "Accidental Teamtailor submit incident - monitor validation path",
-    "Recruitee identity: phone-country listbox blocks 45s identity batch (fix committed, reload extension to verify)",
+    "Recruitee phone PASS with hidden GB select + companion listbox skip (verified 11 bit)",
+    "Polish structured salary PASS via preference path (verified 11 bit)",
     "Draft All pending sidebar bleeds stale fields from prior tab/session",
     "Workable screening trap questions (e.g. favourite fruit) need clarifying Q not random LLM guess",
     "form-heuristics.js still god-file (~6k lines) - next split: content/form/phone-country-listbox"

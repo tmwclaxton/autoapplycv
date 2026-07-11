@@ -1460,6 +1460,12 @@ const AutoCVApplyFormHeuristics = (() => {
                 || /input-candidate\.(name|email|phone)/i.test(id)) {
                 return false;
             }
+
+            if (element.tagName?.toLowerCase() === 'textarea'
+                || /openQuestionAnswers/i.test(name)
+                || /openQuestionAnswers/i.test(id)) {
+                return false;
+            }
         }
 
         if (isGreenhouseApplyHost(element.ownerDocument || document)) {
@@ -3420,6 +3426,20 @@ const AutoCVApplyFormHeuristics = (() => {
         return fallback.length >= 2 ? fallback : null;
     }
 
+    function isReactPhoneInputCompanionCountryButton(button) {
+        if (!button) {
+            return false;
+        }
+
+        const widget = button.closest('.PhoneInput, [class*="PhoneInput"]');
+
+        if (!widget) {
+            return false;
+        }
+
+        return Boolean(widget.querySelector('input[type="tel"]'));
+    }
+
     function collectPhoneCountrySelectFields(root) {
         const fields = [];
         const seen = new Set();
@@ -3427,6 +3447,11 @@ const AutoCVApplyFormHeuristics = (() => {
 
         for (const button of root.querySelectorAll('button[aria-haspopup="listbox"]')) {
             if (!isVisible(button) || !isPhoneCountryListboxButton(button)) {
+                continue;
+            }
+
+            // Recruitee PhoneInput sets dial code inside setReactPhoneNumberInputValue.
+            if (isReactPhoneInputCompanionCountryButton(button)) {
                 continue;
             }
 
@@ -3663,10 +3688,6 @@ const AutoCVApplyFormHeuristics = (() => {
 
         const doc = button.ownerDocument || document;
 
-        dispatchPointerClick(button);
-        button.setAttribute('aria-expanded', 'true');
-        await sleep(150);
-
         const findMatchingOption = () => {
             const listbox = getPhoneCountryListbox(button, doc);
             const scope = listbox || button.parentElement || doc;
@@ -3681,31 +3702,36 @@ const AutoCVApplyFormHeuristics = (() => {
             }) || null;
         };
 
-        let match = findMatchingOption();
+        dispatchPointerClick(button);
+        button.setAttribute('aria-expanded', 'true');
+        await sleep(120);
+
+        const listbox = getPhoneCountryListbox(button, doc);
+        const filterInput = listbox?.querySelector('input')
+            || button.parentElement?.querySelector('input[type="text"], input:not([type])')
+            || null;
+        const queries = phoneCountrySearchQueries(stringValue);
+        let match = null;
+
+        if (filterInput && queries.length > 0) {
+            for (const query of queries) {
+                await fillReactTextControl(filterInput, query);
+                await sleep(100);
+                match = findMatchingOption();
+
+                if (match) {
+                    break;
+                }
+            }
+        }
 
         if (!match) {
-            const listbox = getPhoneCountryListbox(button, doc);
-            const filterInput = listbox?.querySelector('input')
-                || button.parentElement?.querySelector('input[type="text"], input:not([type])')
-                || null;
-            const queries = phoneCountrySearchQueries(stringValue);
+            match = findMatchingOption();
+        }
 
-            if (filterInput) {
-                for (const query of queries) {
-                    await fillReactTextControl(filterInput, query);
-                    await sleep(120);
-                    match = findMatchingOption();
-
-                    if (match) {
-                        break;
-                    }
-                }
-            } else if (queries[0]) {
-                dispatchPointerClick(button);
-                await sleep(80);
-                await typePhoneCountryListboxQuery(listbox || button, queries[0]);
-                match = findMatchingOption();
-            }
+        if (!match && !filterInput && queries[0]) {
+            await typePhoneCountryListboxQuery(listbox || button, queries[0]);
+            match = findMatchingOption();
         }
 
         if (!match) {
@@ -5176,9 +5202,29 @@ const AutoCVApplyFormHeuristics = (() => {
                 : (dial ? `+${dial}` : stringValue);
 
             if (dial) {
-                await setPhoneCountryListboxValue(listboxButton, countryAnswer);
-                // Keep E.164 in the input. National-only digits like 7837… are re-parsed as
-                // Russia (+7) by react-phone-number-input and wipe the country we just set.
+                let countrySet = false;
+                const countryIso = countrySelect ? resolveCountryIsoFromE164(stringValue, countrySelect) : null;
+
+                if (countrySelect && countryIso) {
+                    countrySelect.value = countryIso;
+                    countrySelect.dispatchEvent(new Event('input', { bubbles: true }));
+                    countrySelect.dispatchEvent(new Event('change', { bubbles: true }));
+                    await sleep(80);
+                    countrySet = true;
+                }
+
+                if (!countrySet) {
+                    countrySet = await setPhoneCountryListboxValue(listboxButton, countryAnswer);
+                }
+
+                if (!countrySet) {
+                    heuristicsLog('warn', 'apply.phone', 'Phone country listbox not set before E.164 fill', {
+                        countryAnswer,
+                        dial,
+                    });
+                }
+
+                await sleep(countrySet ? 80 : 0);
                 fillValue = stringValue.startsWith('+')
                     ? stringValue
                     : `+${dial}${stringValue.replace(/\D/g, '')}`;
