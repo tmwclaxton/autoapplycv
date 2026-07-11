@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T11:45:00+01:00",
+  "updated_at": "2026-07-11T12:05:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -575,16 +575,15 @@
       "url": "https://jobs.eu.lever.co/pnlfin/23ffb215-7dcb-4b67-847e-c2a7c789951e/apply",
       "ats": "lever",
       "title": "Customer Care Specialist German - Finom",
-      "result": "pass_with_notes",
+      "result": "pass_after_fix",
       "fields_filled": 13,
       "inventory_count": 18,
-      "reviewed_at": "2026-07-11T11:45:00+01:00",
+      "reviewed_at": "2026-07-11T12:00:00+01:00",
       "fixture_id": "https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply",
       "notes": [
-        "Poland/Cyprus location select empty; Lever location autocomplete empty",
-        "Work-auth textarea wrongly Yes (should be UK RTW prose); customer care Yes+No both checked BUG",
-        "German native language checkbox empty on German-speaking role; AI textarea pending",
-        "English C2 + fluent Yes; salary ack Yes; GDPR store consent Yes; future-jobs marketing unchecked PASS",
+        "Customer care Yes+No both checked BUG fixed (lever-yesno-checkbox-exclusive); live retest: only No checked",
+        "Poland/Cyprus location select empty; work-auth textarea wrongly Yes; German lang empty; AI textarea pending",
+        "English C2 + fluent Yes; salary ack Yes; GDPR store Yes; future-jobs marketing unchecked PASS",
         "Corpus: https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply"
       ]
     },
@@ -595,9 +594,45 @@
       "notes": [
         "404 Not found at review time"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/real/5adabcd7-4084-49b9-9f82-9c6e30fcab68/application",
+      "ats": "ashby",
+      "title": "Lead AI Product Designer - Real (India)",
+      "result": "pass_with_notes",
+      "fields_filled": 20,
+      "inventory_count": 28,
+      "reviewed_at": "2026-07-11T12:02:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
+      "notes": [
+        "India work auth not authorized PASS for UK profile; SMS consent unchecked PASS",
+        "Aadhaar legal names Toby/Claxton; preferred name empty; notice period unset",
+        "AI tools only Gemini; employment/relationship textareas pending; resume pending",
+        "Corpus: https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/kindred/8868c144-1909-47f2-9c1c-e59a9e4ddce0/application",
+      "ats": "ashby",
+      "title": "Staff Product Manager - Kindred",
+      "result": "pass_with_notes",
+      "fields_filled": 19,
+      "inventory_count": 20,
+      "reviewed_at": "2026-07-11T12:05:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application",
+      "notes": [
+        "19/20 filled; attraction textarea PASS; DEI I prefer not to answer on age/gender/orientation/ethnicity/communities PASS",
+        "Immigration sponsorship pill may be unset (hidden checkbox unchecked); pronouns He/Him LLM guess",
+        "Resume file pending",
+        "Corpus: https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application"
+      ]
     }
   ],
   "fixes": [
+    {
+      "id": "lever-yesno-checkbox-exclusive",
+      "summary": "Mutually exclusive Yes/No Lever checkbox pairs clear siblings before selecting latest answer"
+    },
     {
       "id": "phone-country-listbox-scroll",
       "summary": "Recruitee virtualized country listbox binary-scroll + strict match + label dedupe"
@@ -771,7 +806,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 28,
+    "forms_tested_count": 30,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -781,9 +816,9 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "28 forms reviewed; NoGigiddy marketing trap No PASS; Finom Lever checkbox Yes+No bug flagged.",
-    "queue_pending": 4211,
-    "queue_tested": 26,
+    "verdict": "30 forms reviewed; Finom Yes+No checkbox fix shipped; Real India gates + Kindred DEI survey captured.",
+    "queue_pending": 4209,
+    "queue_tested": 28,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
     "corpus_capture": {
       "mandatory": true,
@@ -806,7 +841,9 @@
         "https-jobs-ashbyhq-com-synthesia-848ccd2d-a001-436a-953f-452898f49ebe-applicatio",
         "https-jobs-lever-co-pointclickcare-ffa8caf0-bd7c-463c-8702-99e64908955f-apply",
         "https-apply-workable-com-nogigiddy-j-a1bfc28ad5-apply",
-        "https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply"
+        "https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply",
+        "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
+        "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application"
       ]
     }
   },
