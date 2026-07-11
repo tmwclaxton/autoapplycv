@@ -13,6 +13,9 @@ import {
     formatPhoneForMaskedTelInput,
     isAvailabilityQuestionLabel,
     isCityLocationQuestionLabel,
+    isOnSiteCommuteQuestionLabel,
+    isSecurityClearanceQuestionLabel,
+    isVisaSponsorshipQuestionLabel,
     isEeoQuestionLabel,
     isEducationQuestionLabel,
     isHoursCommitmentQuestionLabel,
@@ -23,9 +26,11 @@ import {
     isSalaryQuestionLabel,
     partitionBatchAnswers,
     partitionCitySpecificRelocateFields,
+    partitionOnSiteCommuteFields,
+    partitionScreeningTrapFields,
+    shouldClarifyLocationCommute,
     partitionForeignTimezoneTrainingFields,
     partitionPreferenceProfileFields,
-    partitionScreeningTrapFields,
     resolveConciseLocationValue,
     resolveProfileMappingForLabel,
     resolvePreferenceProfileAnswer,
@@ -1238,6 +1243,166 @@ assert(
 assert(
     partitionMarketingConsentFields([coalfireMarketingField, { ref: 'f1', label: 'full name', field_type: 'text' }]).remainingFields.length === 1,
     'marketing consent must be excluded from LLM field list',
+);
+
+const gitlabSponsorshipLabel = 'will you now or in the future require sponsorship for a visa to remain in your current location?';
+
+assert(
+    isVisaSponsorshipQuestionLabel(gitlabSponsorshipLabel),
+    'GitLab visa sponsorship question must be classified as sponsorship',
+);
+
+assert(
+    !isCityLocationQuestionLabel(gitlabSponsorshipLabel),
+    'sponsorship question must not map as city location',
+);
+
+const gitlabSponsorshipBatch = partitionBatchAnswers(
+    [{
+        ref: 'f14',
+        label: gitlabSponsorshipLabel,
+        answer: 'London, England',
+        field_type: 'select',
+    }],
+    new Map([['f14', { ref: 'f14', label: gitlabSponsorshipLabel, field_type: 'select', dom: { role: 'combobox' } }]]),
+    ukProfile,
+);
+
+assert(
+    gitlabSponsorshipBatch.toApply.length === 1 && gitlabSponsorshipBatch.toApply[0].answer === 'No',
+    'LLM location answer on sponsorship combobox must be replaced with profile No',
+);
+
+const freeformOnsiteLabel = 'are you open to working onsite 5 days a week?';
+
+assert(
+    isOnSiteCommuteQuestionLabel(freeformOnsiteLabel),
+    'Freeform onsite 5 days question must be classified as on-site commute gate',
+);
+
+const freeformOnsitePartition = partitionOnSiteCommuteFields(
+    [{ ref: 'f17', label: freeformOnsiteLabel, field_type: 'select' }],
+    {
+        profile: { country: 'United Kingdom', city: 'London' },
+        application_settings: { willing_to_relocate: 'yes' },
+    },
+);
+
+assert(
+    freeformOnsitePartition.pendingFields.length === 1
+        && freeformOnsitePartition.pendingFields[0].reason === 'location_clarify',
+    'UK profile onsite US requirement must defer to location_clarify when willing_to_relocate is yes',
+);
+
+const faradayOnsiteLabel = 'are you able to work 100% onsite in el segundo, ca?';
+
+assert(
+    isOnSiteCommuteQuestionLabel(faradayOnsiteLabel),
+    'Faraday 100% onsite El Segundo question must be classified as on-site commute gate',
+);
+
+const faradayOnsitePartition = partitionOnSiteCommuteFields(
+    [{ ref: 'f15', label: faradayOnsiteLabel, field_type: 'select' }],
+    {
+        profile: { country: 'United Kingdom', city: 'London' },
+        application_settings: { willing_to_relocate: 'yes' },
+    },
+);
+
+assert(
+    faradayOnsitePartition.pendingFields.length === 1
+        && faradayOnsitePartition.pendingFields[0].reason === 'location_clarify',
+    'Faraday El Segundo onsite must defer to location_clarify for UK profile with willing_to_relocate yes',
+);
+
+const faradayOnsiteBatch = partitionBatchAnswers(
+    [{ ref: 'f15', label: faradayOnsiteLabel, answer: 'Yes', field_type: 'select' }],
+    new Map([['f15', { ref: 'f15', label: faradayOnsiteLabel, field_type: 'select' }]]),
+    {
+        profile: { country: 'United Kingdom', city: 'London' },
+        application_settings: { willing_to_relocate: 'yes' },
+    },
+);
+
+assert(
+    faradayOnsiteBatch.pending.length === 1
+        && faradayOnsiteBatch.pending[0].reason === 'location_clarify',
+    'LLM Yes on Faraday onsite must defer to location_clarify for UK profile',
+);
+
+assert(
+    shouldClarifyLocationCommute(
+        { label: faradayOnsiteLabel },
+        'Yes',
+        {
+            profile: { country: 'United Kingdom', city: 'London' },
+            application_settings: { willing_to_relocate: 'yes' },
+        },
+    ),
+    'shouldClarifyLocationCommute must block Yes on Faraday onsite for UK profile',
+);
+
+const generalMatterClearancePartition = partitionScreeningTrapFields(
+    [
+        { ref: 'f12', label: 'clearance eligibility', field_type: 'select' },
+        { ref: 'f13', label: 'active security clearance(s)', field_type: 'select' },
+    ],
+    { profile: { country: 'United Kingdom', city: 'London' } },
+);
+
+assert(
+    generalMatterClearancePartition.pendingFields.length === 2
+        && generalMatterClearancePartition.pendingFields.every((field) => field.reason === 'screening_clarify'),
+    'UK profile security clearance questions must defer to screening_clarify',
+);
+
+const generalMatterClearanceBatch = partitionBatchAnswers(
+    [{
+        ref: 'f12',
+        label: 'clearance eligibility',
+        answer: 'Yes, I hold an active U.S. security clearance',
+        field_type: 'select',
+    }],
+    new Map([['f12', { ref: 'f12', label: 'clearance eligibility', field_type: 'select' }]]),
+    { profile: { country: 'United Kingdom', city: 'London' } },
+);
+
+assert(
+    generalMatterClearanceBatch.pending.length === 1
+        && generalMatterClearanceBatch.pending[0].reason === 'screening_clarify',
+    'LLM active clearance answer must defer to screening_clarify for UK profile',
+);
+
+assert(
+    isSecurityClearanceQuestionLabel('clearance eligibility'),
+    'clearance eligibility must be classified as security clearance question',
+);
+
+const starfaceInterestField = {
+    ref: 'f10',
+    label: 'can you tell us what interests you out of the options below?',
+    field_type: 'checkbox',
+    options: [
+        'Marketing (Brand Marketing, Social Media, Influencer Marketing, Growth Marketing, E-commerce, etc.)',
+        'Product Development',
+        'Project Management',
+    ],
+};
+
+const starfaceInterestBatch = partitionBatchAnswers(
+    [{ ref: 'f10', label: starfaceInterestField.label, answer: '', field_type: 'checkbox' }],
+    new Map([['f10', starfaceInterestField]]),
+    {
+        ...ukProfile,
+        headline: 'Software Engineer',
+        application_settings: { job_preferences: 'product engineering roles' },
+    },
+);
+
+assert(
+    starfaceInterestBatch.toApply.length === 1
+        && /product development/i.test(starfaceInterestBatch.toApply[0].answer),
+    'empty LLM answer on interest checkbox group must fall back to profile-matched option',
 );
 
 console.log('test-pending-fields: all assertions passed');

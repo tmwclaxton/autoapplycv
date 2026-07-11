@@ -422,6 +422,21 @@ export function isStructuredSalaryFormatPrompt(label) {
         || (/kwota/.test(normalized) && /(miesi[eę]czna|roczna)/.test(normalized));
 }
 
+const US_OFFICE_METRO_PATTERN = /los angeles|\bla\b area|boston|seattle|atlanta|scottsdale|san francisco|new york|chicago|denver|austin|hawthorne|billings|montana|\bmt\b|el segundo|dallas|\btx\b|austin,\s*tx/;
+
+/** Visa / immigration sponsorship Yes-No gates (not country or city fields). */
+export function isVisaSponsorshipQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (!normalized || !/\bsponsorship\b/.test(normalized)) {
+        return false;
+    }
+
+    return /\b(require|requiring|need)\b.*\bsponsorship\b/.test(normalized)
+        || /\bsponsorship\b.*\b(?:visa|h-1b|employment eligibility|work authorization|legally work)\b/.test(normalized)
+        || /\b(?:now|future|might you)\b.*\bsponsorship\b/.test(normalized);
+}
+
 /** On-site / hybrid commute questions tied to a specific office city. */
 export function isOnSiteCommuteQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
@@ -430,7 +445,16 @@ export function isOnSiteCommuteQuestionLabel(label) {
         return true;
     }
 
-    return /(hybryd|hybrid|office|biur|on[- ]site|commute|relocate)/.test(normalized)
+    if (/\bon[- ]?site\b/.test(normalized)
+        && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite)\b/.test(normalized)) {
+        return true;
+    }
+
+    if (/(?:hybrid|on[- ]?site|commute|relocate)/.test(normalized) && US_OFFICE_METRO_PATTERN.test(normalized)) {
+        return true;
+    }
+
+    return /(?:hybryd|hybrid|office|biur|on[- ]?site|commute|relocate)/.test(normalized)
         && /(warszaw|warsaw|london|berlin|paris|office in|u nas w)/.test(normalized);
 }
 
@@ -471,7 +495,12 @@ function profileNearRelocateDestination(label, profileLocation) {
     const match = normalized.match(/relocate to\s+([^,?]+)/);
 
     if (!match) {
-        return true;
+        if (US_OFFICE_METRO_PATTERN.test(normalized)
+            && /london|united kingdom|england|uk\b|britain/.test(profileLocation)) {
+            return false;
+        }
+
+        return !US_OFFICE_METRO_PATTERN.test(normalized);
     }
 
     const destination = match[1];
@@ -495,6 +524,12 @@ function profileLocationTokens(profileData) {
 }
 
 /** Employer-specific screening traps with no profile answer (e.g. Devon's favourite fruit). */
+export function isSecurityClearanceQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /(?:active\s+)?security clearance|clearance eligibility/.test(normalized);
+}
+
 export function isEmployerScreeningTrapLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
@@ -507,8 +542,12 @@ export function isEmployerScreeningTrapLabel(label) {
 }
 
 /** Never apply an LLM guess to employer screening traps. */
-export function shouldClarifyScreeningTrap(field, answer) {
+export function shouldClarifyScreeningTrap(field, answer, profileData = null) {
     const label = field?.label || field?.question || '';
+
+    if (isSecurityClearanceQuestionLabel(label) && profileData && !profileInUnitedStates(profileData)) {
+        return isMeaningfulAnswer(answer);
+    }
 
     if (!isEmployerScreeningTrapLabel(label)) {
         return false;
@@ -547,6 +586,18 @@ export function shouldClarifyLocationCommute(field, answer, profileData) {
         const mentionsUsDestination = /billings|,\s*mt\b|\bmontana\b/.test(normalizedLabel);
 
         if (mentionsUsDestination && isAffirmativeRelocateAnswer(answer) && !profileNearRelocateDestination(label, profileLocation)) {
+            return true;
+        }
+    }
+
+    if (profileInUk && isAffirmativeRelocateAnswer(answer)) {
+        const willingRaw = readProfileValue(profileData, 'application_settings.willing_to_relocate');
+        const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
+        const isStrictOnsiteRequirement = /\bon[- ]?site\b/.test(normalizedLabel)
+            && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite)\b/.test(normalizedLabel);
+
+        if (wouldApplyYes
+            && (isStrictOnsiteRequirement || !profileNearRelocateDestination(label, profileLocation))) {
             return true;
         }
     }
@@ -1249,6 +1300,10 @@ export function isCityLocationQuestionLabel(label) {
         return false;
     }
 
+    if (isVisaSponsorshipQuestionLabel(label)) {
+        return false;
+    }
+
     if (/\b(?:first name|last name|race|ethnicity|gender|school|degree|discipline)\b/.test(normalized)) {
         return false;
     }
@@ -1532,6 +1587,10 @@ export function resolveProfileMappingForLabel(label, profileData = null, dom = n
 
     if (isAvailabilityQuestionLabel(label)) {
         return availabilityProfileMapping();
+    }
+
+    if (isVisaSponsorshipQuestionLabel(label)) {
+        return profileMappingByPath('application_settings.visa_sponsorship');
     }
 
     if (isCityLocationQuestionLabel(label)) {
@@ -2103,6 +2162,12 @@ function isUsResidenceQuestion(label) {
     return /\breside within (?:the )?(?:usa|u\.s\.|united states)\b/i.test(normalized);
 }
 
+function profileInUnitedStates(profileData) {
+    const country = normalizeCountryNameForApply(readProfileValue(profileData, 'country'));
+
+    return /^(united states|usa|u\.s\.|u\.s\.a\.?)$/i.test(String(country || '').trim());
+}
+
 function resolveUsResidenceAnswer(field, profileData) {
     const country = normalizeCountryNameForApply(readProfileValue(profileData, 'country'));
     const isUs = /^(united states|usa|u\.s\.|u\.s\.a\.?)$/i.test(String(country || '').trim());
@@ -2137,8 +2202,7 @@ function resolveUsLocationConfirmationAnswer(field, profileData) {
 function resolveVisaSponsorshipPreferenceAnswer(field, profileData) {
     const label = field?.label || field?.question || '';
 
-    if (!/\b(require|requiring)\b.*\bsponsorship\b/i.test(label)
-        && !/\bsponsorship\b.*\b(?:h-1b|visa|employer)\b/i.test(label)) {
+    if (!isVisaSponsorshipQuestionLabel(label)) {
         return '';
     }
 
@@ -2241,7 +2305,7 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
         ? formatStructuredSalaryAnswer(label, raw, profileData)
         : raw;
 
-    if (mapping.path === 'application_settings.willing_to_relocate' && isCitySpecificRelocateQuestion(label)) {
+    if (mapping.path === 'application_settings.willing_to_relocate' && isOnSiteCommuteQuestionLabel(label)) {
         const profileLocation = profileLocationTokens(profileData);
 
         if (isAffirmativeRelocateAnswer(normalized) && !profileNearRelocateDestination(label, profileLocation)) {
@@ -2289,6 +2353,105 @@ export function partitionCitySpecificRelocateFields(fields, profileData) {
     return { pendingFields, remainingFields };
 }
 
+/** Block LLM Yes on US on-site/hybrid gates when UK profile is not near the named office city. */
+export function partitionOnSiteCommuteFields(fields, profileData) {
+    const pendingFields = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const label = field?.label || field?.question || '';
+
+        if (!isOnSiteCommuteQuestionLabel(label) || isCitySpecificRelocateQuestion(label)) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        const profileLocation = profileLocationTokens(profileData);
+        const profileInUk = /london|england|united kingdom|uk\b|britain/.test(profileLocation);
+        const willingRaw = readProfileValue(profileData, 'application_settings.willing_to_relocate');
+        const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
+        const normalized = normalizeQuestionLabel(label);
+        const isStrictOnsiteRequirement = /\bon[- ]?site\b/.test(normalized)
+            && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite)\b/.test(normalized);
+
+        if (profileInUk && wouldApplyYes
+            && (isStrictOnsiteRequirement || !profileNearRelocateDestination(label, profileLocation))) {
+            pendingFields.push(createPendingField(
+                field,
+                resolvePendingProfileMapping(field, profileData),
+                'location_clarify',
+            ));
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { pendingFields, remainingFields };
+}
+
+function isInterestCheckboxGroupField(field) {
+    const label = field?.label || field?.question || '';
+    const normalized = normalizeQuestionLabel(label);
+    const options = Array.isArray(field?.options) ? field.options : [];
+
+    return field?.field_type === 'checkbox'
+        && options.length >= 2
+        && /\b(interests? you|options below|department|area of interest|relevant experience in)\b/.test(normalized);
+}
+
+function resolveInterestCheckboxFallbackAnswer(field, profileData) {
+    if (!isInterestCheckboxGroupField(field)) {
+        return '';
+    }
+
+    const options = Array.isArray(field?.options) ? field.options : [];
+    const profileHaystack = [
+        readProfileValue(profileData, 'headline'),
+        readProfileValue(profileData, 'application_settings.job_preferences'),
+        readProfileValue(profileData, 'structured_data.summary'),
+    ].map((value) => normalizeQuestionLabel(String(value || ''))).join(' ');
+
+    const keywordSets = [
+        { pattern: /product|engineering|software|developer|technical/, optionPattern: /product development|engineering|technical|project management/i },
+        { pattern: /marketing|growth|brand/, optionPattern: /marketing|growth|brand|e-commerce/i },
+        { pattern: /design|creative|ux|ui/, optionPattern: /creative|design|motion/i },
+        { pattern: /operations|customer success|support/, optionPattern: /operations|customer experience/i },
+        { pattern: /finance|accounting/, optionPattern: /finance|accounting/i },
+        { pattern: /people|hr|human resources/, optionPattern: /people|hr/i },
+    ];
+
+    let bestOption = '';
+    let bestScore = 0;
+
+    for (const option of options) {
+        let score = 0;
+        const optionText = normalizeQuestionLabel(option);
+
+        for (const { pattern, optionPattern } of keywordSets) {
+            if (pattern.test(profileHaystack) && optionPattern.test(optionText)) {
+                score += 3;
+            }
+        }
+
+        if (score > bestScore) {
+            bestScore = score;
+            bestOption = option;
+        }
+    }
+
+    return bestScore > 0 ? bestOption : '';
+}
+
+function shouldRejectNonYesNoAnswerOnSponsorshipField(field, answer) {
+    if (!isVisaSponsorshipQuestionLabel(field?.label || field?.question || '')) {
+        return false;
+    }
+
+    const trimmed = String(answer || '').trim();
+
+    return trimmed.length > 0 && !/^(yes|no)\b/i.test(trimmed);
+}
+
 export function partitionForeignTimezoneTrainingFields(fields, profileData) {
     const pendingFields = [];
     const remainingFields = [];
@@ -2323,7 +2486,8 @@ export function partitionScreeningTrapFields(fields, profileData) {
     for (const field of fields || []) {
         const label = field?.label || field?.question || '';
 
-        if (isEmployerScreeningTrapLabel(label)) {
+        if (isEmployerScreeningTrapLabel(label)
+            || (isSecurityClearanceQuestionLabel(label) && !profileInUnitedStates(profileData))) {
             pendingFields.push(createPendingField(
                 field,
                 resolvePendingProfileMapping(field, profileData),
@@ -2415,7 +2579,7 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
             }
         }
 
-        if (isMeaningfulAnswer(resolvedAnswer) && shouldClarifyScreeningTrap(field, resolvedAnswer)) {
+        if (isMeaningfulAnswer(resolvedAnswer) && shouldClarifyScreeningTrap(field, resolvedAnswer, profileData)) {
             pending.push(createPendingField(
                 field,
                 resolvePendingProfileMapping(field, profileData),
@@ -2440,6 +2604,29 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
                 'missing_answer',
             ));
             continue;
+        }
+
+        if (isMeaningfulAnswer(resolvedAnswer) && shouldRejectNonYesNoAnswerOnSponsorshipField(field, resolvedAnswer)) {
+            const sponsorshipAnswer = resolveVisaSponsorshipPreferenceAnswer(field, profileData);
+
+            if (isMeaningfulAnswer(sponsorshipAnswer)) {
+                resolvedAnswer = sponsorshipAnswer;
+            } else {
+                pending.push(createPendingField(
+                    field,
+                    resolvePendingProfileMapping(field, profileData),
+                    'missing_answer',
+                ));
+                continue;
+            }
+        }
+
+        if (!isMeaningfulAnswer(resolvedAnswer)) {
+            const interestCheckboxAnswer = resolveInterestCheckboxFallbackAnswer(field, profileData);
+
+            if (isMeaningfulAnswer(interestCheckboxAnswer)) {
+                resolvedAnswer = interestCheckboxAnswer;
+            }
         }
 
         if (isMeaningfulAnswer(resolvedAnswer)) {

@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T11:23:00+01:00",
+  "updated_at": "2026-07-11T11:45:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -770,6 +770,71 @@
         "Resume pending; EEO declines empty PASS",
         "Corpus: https-job-boards-greenhouse-io-starfaceworld-jobs-4229632005"
       ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/gitlabcrm/jobs/8096722002",
+      "ats": "greenhouse",
+      "title": "Senior CRM Engineer - GitLab",
+      "result": "pass_after_fix",
+      "fields_filled": 14,
+      "inventory_count": 22,
+      "reviewed_at": "2026-07-11T11:35:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-gitlabcrm-jobs-8096722002",
+      "notes": [
+        "Sponsorship was London England before fix; retest No PASS via shouldRejectNonYesNoAnswerOnSponsorshipField",
+        "Skills multi-select combobox filled; US work auth No PASS",
+        "Resume file pending; EEO eeo_clarify",
+        "Corpus: https-job-boards-greenhouse-io-gitlabcrm-jobs-8096722002"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/formbio/jobs/4643361006",
+      "ats": "greenhouse",
+      "title": "Bioinformatics Scientist - Form Bio",
+      "result": "pass_with_notes",
+      "fields_filled": 12,
+      "inventory_count": 18,
+      "reviewed_at": "2026-07-11T11:38:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-formbio-jobs-4643361006",
+      "notes": [
+        "US work auth No PASS; sponsorship No PASS; Dallas local No PASS",
+        "Bioinformatics degree No PASS; identity/education/LinkedIn PASS",
+        "Resume/cover letter file pending; EEO eeo_clarify",
+        "Corpus: https-job-boards-greenhouse-io-formbio-jobs-4643361006"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/faradayfuture/jobs/7738648003",
+      "ats": "greenhouse",
+      "title": "Videographer - Faraday Future",
+      "result": "pass_after_fix",
+      "fields_filled": 11,
+      "inventory_count": 20,
+      "reviewed_at": "2026-07-11T11:42:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-faradayfuture-jobs-7738648003",
+      "notes": [
+        "100% onsite El Segundo was wrongly Yes; fixed on[- ]?site regex + location_clarify partition",
+        "US work auth No PASS; sponsorship No PASS; previously worked No PASS",
+        "Pay range missing_answer; EEO eeo_clarify; resume file pending",
+        "Corpus: https-job-boards-greenhouse-io-faradayfuture-jobs-7738648003"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/generalmatter/jobs/4487707008",
+      "ats": "greenhouse",
+      "title": "Embedded Software Engineer - General Matter",
+      "result": "pass_after_fix",
+      "fields_filled": 12,
+      "inventory_count": 17,
+      "reviewed_at": "2026-07-11T11:45:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-generalmatter-jobs-4487707008",
+      "notes": [
+        "LA south bay relocate/commute location_clarify PASS (not auto Yes)",
+        "Security clearance eligibility was wrongly active clearance; screening_clarify for UK profile",
+        "US work auth not authorized PASS; proudest accomplishment textarea PASS",
+        "How did you hear Other PASS; resume/portfolio file pending",
+        "Corpus: https-job-boards-greenhouse-io-generalmatter-jobs-4487707008"
+      ]
     }
   ],
   "fixes": [
@@ -908,14 +973,28 @@
     {
       "id": "lever-workable-instant-identity",
       "summary": "Instant fill for Lever/Workable name/email/phone identity fields"
+    },
+    {
+      "id": "sponsorship-combobox-country-reject",
+      "summary": "Block city/country LLM answers on visa sponsorship comboboxes; replace with profile Yes/No"
+    },
+    {
+      "id": "onsite-relocation-location-clarify",
+      "summary": "UK profile + willing_to_relocate=yes defers US onsite/hybrid/commute gates to location_clarify; on[- ]?site regex fix"
+    },
+    {
+      "id": "greenhouse-interest-checkbox-fallback",
+      "summary": "Profile-matched option when LLM returns empty on Greenhouse multi-checkbox interest groups"
+    },
+    {
+      "id": "security-clearance-screening-clarify",
+      "summary": "UK/non-US profiles defer security clearance questions to screening_clarify instead of LLM guessing active clearance"
     }
   ],
   "remaining_gaps": [
     "CV/resume attach works on Recruitee; verify Lever/Workable/Ashby file inputs after FILL_RESUME",
-    "Onsite/relocation gates sometimes Yes when London profile should decline (Freeform 5-day onsite)",
-    "Greenhouse multi-checkbox interest groups (Starface 10 options) not auto-selected",
+    "Greenhouse education combobox hidden validation inputs sometimes empty after school/degree fill",
     "Lever location autocomplete often empty; LinkedIn URL sometimes truncated on parallel apply",
-    "Job-specific hybrid/commute questions need clarifying when unanswered",
     "Accidental Teamtailor submit incident - monitor validation path",
     "form-heuristics.js still god-file (~6k lines) - next split: content/form/phone-country-listbox"
   ],
@@ -951,7 +1030,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 39,
+    "forms_tested_count": 43,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -961,7 +1040,7 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "39 forms reviewed (11:25 BST); Greenhouse queue active; final wrap scheduled 20:00 London.",
+    "verdict": "43 forms reviewed (11:45 BST); onsite/sponsorship/clearance fixes shipped; Greenhouse queue continues until 20:00 London wrap.",
     "queue_pending": 4208,
     "queue_tested": 29,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
@@ -996,7 +1075,11 @@
         "https-job-boards-greenhouse-io-doordashusa-jobs-6972250",
         "https-job-boards-greenhouse-io-thenewyorktimes-jobs-4706618005",
         "https-job-boards-greenhouse-io-axon-jobs-6237024003",
-        "https-job-boards-greenhouse-io-starfaceworld-jobs-4229632005"
+        "https-job-boards-greenhouse-io-starfaceworld-jobs-4229632005",
+        "https-job-boards-greenhouse-io-gitlabcrm-jobs-8096722002",
+        "https-job-boards-greenhouse-io-formbio-jobs-4643361006",
+        "https-job-boards-greenhouse-io-faradayfuture-jobs-7738648003",
+        "https-job-boards-greenhouse-io-generalmatter-jobs-4487707008"
       ]
     }
   },

@@ -18,6 +18,7 @@ import {
     mergePendingFields,
     partitionBatchAnswers,
     partitionCitySpecificRelocateFields,
+    partitionOnSiteCommuteFields,
     partitionForeignTimezoneTrainingFields,
     partitionEeoDeclineFields,
     partitionIdentityProfileFields,
@@ -62,6 +63,10 @@ export function buildDraftAllApplyPlan({
     const cityRelocatePartition = partitionCitySpecificRelocateFields(remainingFields, profileData);
     remainingFields = cityRelocatePartition.remainingFields;
     pendingFields = mergePendingFields(pendingFields, cityRelocatePartition.pendingFields);
+
+    const onSiteCommutePartition = partitionOnSiteCommuteFields(remainingFields, profileData);
+    remainingFields = onSiteCommutePartition.remainingFields;
+    pendingFields = mergePendingFields(pendingFields, onSiteCommutePartition.pendingFields);
 
     const timezoneTrainingPartition = partitionForeignTimezoneTrainingFields(remainingFields, profileData);
     remainingFields = timezoneTrainingPartition.remainingFields;
