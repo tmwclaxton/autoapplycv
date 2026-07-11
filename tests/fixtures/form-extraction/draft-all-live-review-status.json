@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T10:15:00+01:00",
+  "updated_at": "2026-07-11T10:25:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -91,15 +91,69 @@
       ]
     },
     {
+      "url": "https://job-boards.greenhouse.io/perfectserve/jobs/6104761004",
+      "ats": "greenhouse",
+      "title": "Website Experience and CRO Manager - PerfectServe",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 11,
+      "reviewed_at": "2026-07-11T10:25:00+01:00",
+      "commits": ["39e42667", "3f49f487"],
+      "fixture_id": "https-job-boards-greenhouse-io-perfectserve-jobs-6104761004",
+      "notes": [
+        "job-boards URL stays on apply form (boards.greenhouse.io redirects)",
+        "Identity/LinkedIn/salary 50000 PASS; SMS marketing excluded from LLM",
+        "SMS combobox still poisoned with phone in DOM - parallel apply race",
+        "US residence/visa combobox MCP display gap; EEO eeo_clarify PASS",
+        "Corpus: https-job-boards-greenhouse-io-perfectserve-jobs-6104761004"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/coalfire/f63093ae-75e0-4793-b872-5e8b20b6538c/apply",
+      "ats": "lever",
+      "title": "Social Media Manager / Content Creator - Coalfire",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 24,
+      "inventory_count": 32,
+      "reviewed_at": "2026-07-11T10:20:00+01:00",
+      "commits": ["39e42667", "3f49f487"],
+      "fixture_id": "https-jobs-lever-co-coalfire-f63093ae-75e0-4793-b872-5e8b20b6538c-apply",
+      "notes": [
+        "US residence/work auth/visa all No PASS; EEO declines PASS",
+        "Marketing consent[marketing] unchecked after block fix (was wrongly checked)",
+        "Travel % and portfolio textarea pending; disability signature empty",
+        "5yr experience Yes LLM guess (profile has 2yr) - note",
+        "Corpus: https-jobs-lever-co-coalfire-f63093ae-75e0-4793-b872-5e8b20b6538c-apply"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/local-490/j/78C68C335D/apply",
+      "ats": "workable",
+      "title": "General Application Form - LOCAL Public Eatery",
+      "result": "pass_with_notes",
+      "fields_filled": 15,
+      "inventory_count": 18,
+      "reviewed_at": "2026-07-11T10:18:00+01:00",
+      "fixture_id": "https-apply-workable-com-local-490-j-78c68c335d-apply",
+      "notes": [
+        "SVG labels clean (Joey group sibling to SALTLIK)",
+        "LLM guessed walk-in+other, host+restaurant mgr, monday am checkboxes",
+        "Referral textarea empty when other checked - conditional gap",
+        "Stale Aignostics cover letter context",
+        "Corpus: https-apply-workable-com-local-490-j-78c68c335d-apply"
+      ]
+    },
+    {
       "url": "https://apply.workable.com/applause-4/j/426ACF0F2D/apply/",
       "ats": "workable",
       "title": "Senior Product Manager - Applause",
-      "result": "pass_with_notes",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 12,
+      "reviewed_at": "2026-07-11T10:25:00+01:00",
+      "commits": ["3f49f487"],
       "notes": [
-        "LLM drafted experience Yes/No and summary/cover letter",
-        "Preference wrongly answered US work-auth Yes - fixed by country-specific mismatch",
-        "Cover letter wrongly said Aignostics (stale job context) - follow up",
-        "Inventory previously hid filled radios - fixed includeFilled"
+        "US work auth No PASS (preference over stale memo)",
+        "Screening radios Yes via memo/LLM; cover letter stale Aignostics context",
+        "14-field clean inventory; resume file pending"
       ]
     },
     {
@@ -188,24 +242,6 @@
         "Criminal conviction No PASS; cover letter textarea (stale Aignostics context noted)",
         "Role/availability checkboxes pending user input",
         "Corpus: live-review-workable-saltlik-general-20260711"
-      ]
-    },
-    {
-      "url": "https://job-boards.greenhouse.io/perfectserve/jobs/6104761004",
-      "ats": "greenhouse",
-      "title": "Website Experience and CRO Manager - PerfectServe",
-      "result": "pass_with_notes_after_fix",
-      "fields_filled": 13,
-      "reviewed_at": "2026-07-11T10:05:00+01:00",
-      "fixture_id": "live-review-greenhouse-perfectserve-cro-manager-20260711",
-      "notes": [
-        "LinkedIn instant fill PASS (question_* bypass)",
-        "US residence + visa preference answers apply in logs; react-select filter input reads empty in MCP",
-        "Phone country selected in logs (United Kingdom +44) - combobox display gap in read_field_values",
-        "Root cause: poisoned questionMemo applied phone to disability/SMS - fixed shouldRejectPhoneAnswerOnField",
-        "SMS consent still needs Yes/No clarify after batch rejection",
-        "EEO veteran decline PASS; gender/hispanic/disability decline pending combobox stick",
-        "Corpus: live-review-greenhouse-perfectserve-cro-manager-20260711"
       ]
     },
     {
@@ -354,8 +390,8 @@
       "summary": "Pending fields keyed by ref+label; filterPendingFieldsForInventory on Draft All start"
     },
     {
-      "id": "preference-over-memo-visa",
-      "summary": "Preference fields (visa/US gate) skip question memo; batch partition overrides LLM Yes with profile No"
+      "id": "marketing-consent-block",
+      "summary": "Marketing/future-jobs opt-ins excluded from memo, LLM, and batch apply"
     },
     {
       "id": "lever-workable-instant-identity",
