@@ -89,7 +89,7 @@ const PROFILE_FIELD_MAPPINGS = [
     { path: 'city', label: 'City', dashboard_tab: 'profile', dashboard_anchor: 'field-city', keywords: ['city', 'current city', 'town', 'stad', 'ort'] },
     { path: 'location', label: 'Location', dashboard_tab: 'profile', dashboard_anchor: 'field-location', keywords: ['location', 'current location'] },
     { path: 'postcode', label: 'Postcode', dashboard_tab: 'profile', dashboard_anchor: 'field-postcode', keywords: ['postcode', 'postal code', 'zip code', 'zip'] },
-    { path: 'structured_data.address_line_1', label: 'Address line 1', dashboard_tab: 'profile', dashboard_anchor: 'field-address-line-1', keywords: ['street address', 'address line 1', 'address line', 'street'] },
+    { path: 'structured_data.address_line_1', label: 'Address line 1', dashboard_tab: 'profile', dashboard_anchor: 'field-address-line-1', keywords: ['street address', 'address line 1', 'address line', 'street', 'home address', 'mailing address'], exactLabels: ['address'] },
     { path: 'country', label: 'Country', dashboard_tab: 'profile', dashboard_anchor: 'field-country', keywords: ['country', 'country of residence'] },
     { path: 'application_settings.years_of_experience', label: 'Years of experience', dashboard_tab: 'preferences', dashboard_anchor: 'field-years-of-experience', keywords: ['years of experience', 'years experience', 'total experience'] },
     { path: 'application_settings.visa_sponsorship', label: 'Visa sponsorship', dashboard_tab: 'preferences', dashboard_anchor: 'field-visa-sponsorship', keywords: ['visa sponsorship', 'immigration sponsorship', 'require sponsorship', 'work authorisation', 'work authorization'] },
@@ -979,6 +979,35 @@ export function isOpenEndedQuestionLabel(label) {
     return OPEN_ENDED_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
+export function isVideoOrPortfolioUrlQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (!normalized) {
+        return false;
+    }
+
+    if (/\b(video|reel|demo|portfolio|github|behance|dribbble|website|url|link)\b/.test(normalized)
+        && /\b(paste|submit|provide|share|enter|link|url|http)\b/.test(normalized)) {
+        return true;
+    }
+
+    return /\b(video (?:application|link|url)|portfolio url|personal website|github url)\b/.test(normalized);
+}
+
+function looksLikeUrlAnswer(answer) {
+    const text = String(answer || '').trim();
+
+    if (!text) {
+        return false;
+    }
+
+    if (/^https?:\/\//i.test(text) || /^www\./i.test(text)) {
+        return true;
+    }
+
+    return /^[a-z0-9.-]+\.[a-z]{2,}([\/?#].*)?$/i.test(text) && !/\s/.test(text);
+}
+
 export function isCityLocationQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
@@ -1367,6 +1396,7 @@ export function shouldPromptUserForField(field, profileData) {
 /**
  * Draft All only sends empty fields to the LLM. When the model returns null, prompt the user
  * unless the question is one we deliberately never ask in the sidebar (EEO, education, etc.).
+ * Job-specific one-offs (video links, portfolio URLs, etc.) should appear in the sidebar.
  */
 export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
     const label = field?.label || field?.question || '';
@@ -1385,11 +1415,23 @@ export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
         return false;
     }
 
-    if (shouldPromptUserForField(field, profileData)) {
-        return true;
+    if (isAgreementCheckboxField(field)) {
+        return false;
     }
 
-    return isSkillSpecificYearsExperienceQuestionLabel(label);
+    if (isMeaningfulAnswer(resolveIdentityProfileAnswer(field, profileData))) {
+        return false;
+    }
+
+    if (isMeaningfulAnswer(resolvePreferenceProfileAnswer(field, profileData))) {
+        return false;
+    }
+
+    if (isMeaningfulAnswer(resolveEeoDeclineOption(field))) {
+        return false;
+    }
+
+    return true;
 }
 
 export function shouldSaveToApplicationAnswers(field, mapping) {
@@ -1469,11 +1511,11 @@ export function resolveIdentityProfileAnswer(field, profileData) {
 function profileValueForApply(mapping, profileData, field = null) {
     const value = readProfileValue(profileData, mapping.path);
 
-    if (!isMeaningfulAnswer(value)) {
-        return '';
-    }
-
     if (mapping.path === 'phone') {
+        if (!isMeaningfulAnswer(value)) {
+            return '';
+        }
+
         if (field?.field_type === 'tel') {
             return formatPhoneForMaskedTelInput(profileData, value);
         }
@@ -1491,6 +1533,20 @@ function profileValueForApply(mapping, profileData, field = null) {
 
     if (mapping.path === 'city' || mapping.path === 'location') {
         return resolveConciseLocationValue(profileData, { preferCity: mapping.path === 'city' });
+    }
+
+    if (mapping.path === 'structured_data.address_line_1') {
+        const address = String(value || '').trim();
+
+        if (address) {
+            return address;
+        }
+
+        return resolveConciseLocationValue(profileData);
+    }
+
+    if (!isMeaningfulAnswer(value)) {
+        return '';
     }
 
     return String(value).trim();
@@ -1705,6 +1761,16 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
         }
 
         if (isMeaningfulAnswer(resolvedAnswer)) {
+            if (isVideoOrPortfolioUrlQuestionLabel(field.label || field.question || '')
+                && !looksLikeUrlAnswer(resolvedAnswer)) {
+                pending.push(createPendingField(
+                    field,
+                    resolvePendingProfileMapping(field, profileData),
+                    'missing_answer',
+                ));
+                continue;
+            }
+
             toApply.push({
                 ...answer,
                 answer: resolvedAnswer,

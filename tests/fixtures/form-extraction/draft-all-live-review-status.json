@@ -3,8 +3,8 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T08:45:00+01:00",
-  "extension_version": "2.25.30",
+  "updated_at": "2026-07-11T09:05:00+01:00",
+  "extension_version": "2.25.33",
   "forms_tested": [
     {
       "url": "https://jobs.lever.co/sunsrce/a5263daa-759c-417b-91d9-14135edbeac0/apply",
@@ -34,6 +34,17 @@
         "Age still sometimes Under 30 instead of prefer-not; communities chose None of the above",
         "Ashby UK phone masked oddly as US format; resume file still unfilled",
         "Sponsorship Yes/No button state not visible in read_field_values hidden checkbox"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/airrack/j/4644A8699E/apply",
+      "ats": "workable",
+      "title": "Short-Form Producer - Airrack",
+      "result": "pass_with_notes",
+      "notes": [
+        "Identity filled; address falls back to city/country when address_line_1 empty",
+        "Required video link should clarify (not invent prose) - added URL-shape gate",
+        "Clarifying-question gate restored for job-specific missing answers"
       ]
     }
   ],
@@ -73,6 +84,18 @@
     {
       "id": "eeo-decline-prefer-not",
       "summary": "Prefer I prefer not to answer over None of the above when both exist"
+    },
+    {
+      "id": "clarifying-gate",
+      "summary": "Prompt sidebar for non-skipped missing answers including job-specific one-offs"
+    },
+    {
+      "id": "address-fallback",
+      "summary": "Map bare address fields and fall back to location when address_line_1 empty"
+    },
+    {
+      "id": "video-url-gate",
+      "summary": "Reject non-URL LLM answers for video/portfolio link questions into clarifying sidebar"
     }
   ],
   "remaining_gaps": [
@@ -84,6 +107,7 @@
     "Ashby Yes/No sponsorship button verification via hidden checkbox is unreliable in read_field_values"
   ],
   "commits": [
-    "9751c34"
+    "9751c34",
+    "a1e1148"
   ]
 }
