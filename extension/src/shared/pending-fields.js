@@ -438,6 +438,25 @@ function isCitySpecificRelocateQuestion(label) {
     return isOnSiteCommuteQuestionLabel(label) && /relocate/.test(normalizeQuestionLabel(label));
 }
 
+function isForeignTimezoneTrainingLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /(ph time|philippines time|\bpht\b)/.test(normalized)
+        && /(training|night shift|attend|shift|monday through friday)/.test(normalized);
+}
+
+function isPhilippinesResidencyQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /filipino citizen/.test(normalized) && /(resides in|live in|living in).{0,20}philippines/.test(normalized);
+}
+
+function profileInPhilippines(profileData) {
+    const profileLocation = profileLocationTokens(profileData);
+
+    return /philippines|manila|filipino|quezon|cebu/.test(profileLocation);
+}
+
 function profileNearRelocateDestination(label, profileLocation) {
     const normalized = normalizeQuestionLabel(label);
 
@@ -501,22 +520,27 @@ export function shouldClarifyScreeningTrap(field, answer) {
 /** Block auto yes/Tak when job requires a specific office city and profile location does not match. */
 export function shouldClarifyLocationCommute(field, answer, profileData) {
     const label = field?.label || field?.question || '';
+    const normalizedLabel = normalizeQuestionLabel(label);
+    const profileLocation = profileLocationTokens(profileData);
+    const profileInUk = /london|england|united kingdom|uk\b|britain/.test(profileLocation);
+
+    if (isForeignTimezoneTrainingLabel(label) && profileInUk && !profileInPhilippines(profileData)) {
+        return isAffirmativeRelocateAnswer(answer);
+    }
+
+    if (isPhilippinesResidencyQuestionLabel(label) && profileInUk && !profileInPhilippines(profileData)) {
+        return isAffirmativeRelocateAnswer(answer);
+    }
 
     if (!isOnSiteCommuteQuestionLabel(label)) {
         return false;
     }
 
-    const normalizedLabel = normalizeQuestionLabel(label);
-    const profileLocation = profileLocationTokens(profileData);
-
     const requiresWarsaw = /warszaw|warsaw/.test(normalizedLabel);
     const profileInWarsaw = /warszaw|warsaw|mazowieck|poland|polska/.test(profileLocation);
-    const profileInUk = /london|england|united kingdom|uk\b|britain/.test(profileLocation);
 
     if (requiresWarsaw && profileInUk && !profileInWarsaw) {
-        const affirmative = isAffirmativeRelocateAnswer(answer);
-
-        return affirmative;
+        return isAffirmativeRelocateAnswer(answer);
     }
 
     if (/relocate to\b/.test(normalizedLabel) && profileInUk) {
@@ -2234,6 +2258,33 @@ export function partitionCitySpecificRelocateFields(fields, profileData) {
         const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
 
         if (wouldApplyYes && !profileNearRelocateDestination(label, profileLocation)) {
+            pendingFields.push(createPendingField(
+                field,
+                resolvePendingProfileMapping(field, profileData),
+                'location_clarify',
+            ));
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { pendingFields, remainingFields };
+}
+
+export function partitionForeignTimezoneTrainingFields(fields, profileData) {
+    const pendingFields = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const label = field?.label || field?.question || '';
+
+        if (isForeignTimezoneTrainingLabel(label) && !profileInPhilippines(profileData)) {
+            pendingFields.push(createPendingField(
+                field,
+                resolvePendingProfileMapping(field, profileData),
+                'location_clarify',
+            ));
+        } else if (isPhilippinesResidencyQuestionLabel(label) && !profileInPhilippines(profileData)) {
             pendingFields.push(createPendingField(
                 field,
                 resolvePendingProfileMapping(field, profileData),

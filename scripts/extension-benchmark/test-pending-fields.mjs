@@ -23,6 +23,7 @@ import {
     isSalaryQuestionLabel,
     partitionBatchAnswers,
     partitionCitySpecificRelocateFields,
+    partitionForeignTimezoneTrainingFields,
     partitionPreferenceProfileFields,
     partitionScreeningTrapFields,
     resolveConciseLocationValue,
@@ -1080,6 +1081,44 @@ assert(
 );
 
 assert(tactacamRelocateRemaining.length === 0, 'city-specific relocate mismatch should not reach LLM');
+
+const helloRacheTrainingField = {
+    ref: 'f21',
+    label: 'Our trainings are from Monday through Friday night shifts (PH time). Will you be able to attend this?',
+    field_type: 'radio',
+    options: ['Yes', 'No'],
+};
+
+const { pendingFields: helloRacheTrainingPending, remainingFields: helloRacheTrainingRemaining } = partitionForeignTimezoneTrainingFields(
+    [helloRacheTrainingField],
+    ukRelocateProfile,
+);
+
+assert(
+    helloRacheTrainingPending.length === 1 && helloRacheTrainingPending[0].reason === 'location_clarify',
+    'PH night-shift training should become location_clarify for UK profile',
+);
+
+assert(helloRacheTrainingRemaining.length === 0, 'foreign timezone training mismatch should not reach LLM');
+
+const helloRacheFilipinoField = {
+    ref: 'f11',
+    label: 'Are you a Filipino Citizen who resides in the Philippines?',
+    field_type: 'radio',
+    options: ['Yes', 'No'],
+};
+
+const { pendingFields: helloRacheFilipinoPending, remainingFields: helloRacheFilipinoRemaining } = partitionForeignTimezoneTrainingFields(
+    [helloRacheFilipinoField],
+    ukRelocateProfile,
+);
+
+assert(
+    helloRacheFilipinoPending.length === 1 && helloRacheFilipinoPending[0].reason === 'location_clarify',
+    'Filipino residency question should become location_clarify for UK profile',
+);
+
+assert(helloRacheFilipinoRemaining.length === 0, 'Philippines residency mismatch should not reach LLM');
 
 const leverDisabilityField = {
     ref: 'f20',

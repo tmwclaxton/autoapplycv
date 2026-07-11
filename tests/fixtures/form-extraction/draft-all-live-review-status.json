@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T10:42:00+01:00",
+  "updated_at": "2026-07-11T10:52:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -403,6 +403,24 @@
         "City/postcode/country empty; resume file pending",
         "Corpus: https-apply-workable-com-joey-restaurants-1-j-99a2f8dc16-apply"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/hello-rache/j/CBF7BC8B46/apply",
+      "ats": "workable",
+      "title": "Healthcare Virtual Assistant - Hello Rache",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 16,
+      "inventory_count": 37,
+      "reviewed_at": "2026-07-11T10:50:00+01:00",
+      "fixture_id": "https-apply-workable-com-hello-rache-j-cbf7bc8b46-apply",
+      "notes": [
+        "37-field Philippines HVA form; identity/summary/skills PASS",
+        "Filipino citizen No PASS on first pass; PH night-shift training wrongly Yes - fixed partitionForeignTimezoneTrainingFields",
+        "Many file uploads pending (NBI, diploma, govt ID, personality test)",
+        "Facebook/speed test/typing test/video links pending missing_answer",
+        "Stale Aignostics cover letter; address HP124AD postcode-only guess",
+        "Corpus: https-apply-workable-com-hello-rache-j-cbf7bc8b46-apply"
+      ]
     }
   ],
   "fixes": [
@@ -575,7 +593,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 17,
+    "forms_tested_count": 18,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -587,7 +605,7 @@
     ],
     "verdict": "Slow keen-eye MCP review per form; Workable Hospitable 12/13 filled; Greenhouse label + instant-fill fixes ready to commit.",
     "queue_pending": 4217,
-    "queue_tested": 15,
+    "queue_tested": 16,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
     "corpus_capture": {
       "mandatory": true,
