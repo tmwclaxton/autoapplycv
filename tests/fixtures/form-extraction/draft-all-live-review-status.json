@@ -3,8 +3,9 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T09:25:00+01:00",
-  "extension_version": "2.25.35",
+  "updated_at": "2026-07-11T08:20:00+01:00",
+  "deadline_local": "2026-07-11T20:00:00+01:00",
+  "extension_version": "2.25.36",
   "forms_tested": [
     {
       "url": "https://jobs.lever.co/sunsrce/a5263daa-759c-417b-91d9-14135edbeac0/apply",
@@ -61,6 +62,32 @@
         "Marketing future-jobs consent was auto-checked via consent wildcard - removing future job wildcard",
         "Noise pending on mislabeled Other URL field labeled adaptovate"
       ]
+    },
+    {
+      "url": "https://adeor.jobs.personio.de/job/780310",
+      "ats": "personio",
+      "title": "Personio apply (adeor)",
+      "result": "pass_with_notes",
+      "notes": [
+        "Identity/salary filled",
+        "CV required validation remains (file upload)",
+        "Available-from got prose before availability keyword fix"
+      ]
+    },
+    {
+      "url": "https://aikidosecurity.recruitee.com/o/solutions-engineer-pre-sales-us/c/new",
+      "ats": "recruitee",
+      "title": "Aikido Security - Solutions Engineer (Pre-Sales) US",
+      "result": "pass_after_fix",
+      "fields_filled": 8,
+      "pending_count": 1,
+      "unfilled_required": 1,
+      "notes": [
+        "Before fix: phone country listbox failed; national 7837… re-parsed as Russia (+7)",
+        "After fix: binary-scroll country picker + E.164 fill; validationErrors empty",
+        "Only remaining required gap: CV file upload",
+        "Chicago commute + sponsorship radios filled No; salary 50000; LinkedIn OK"
+      ]
     }
   ],
   "fixes": [
@@ -111,6 +138,18 @@
     {
       "id": "video-url-gate",
       "summary": "Reject non-URL LLM answers for video/portfolio link questions into clarifying sidebar"
+    },
+    {
+      "id": "phone-country-listbox-scroll",
+      "summary": "Recruitee virtualized country listbox: strict name match, binary-scroll find, dedupe United KingdomUnited Kingdom labels"
+    },
+    {
+      "id": "phone-e164-phoneinput",
+      "summary": "Fill react-phone-number-input with E.164 after country select; national 7… digits were re-detected as Russia"
+    },
+    {
+      "id": "phone-dial-to-country-name",
+      "summary": "Map +44 dial code to United Kingdom for country calling code listboxes"
     }
   ],
   "remaining_gaps": [
@@ -122,22 +161,26 @@
     "Ashby Yes/No sponsorship button verification via hidden checkbox is unreliable in read_field_values",
     "Lever location autocomplete often stays empty after identity fill",
     "Country-specific work authorization (e.g. Poland) currently uses generic legally_authorized",
-    "Mislabeled optional URL fields can create noisy clarifying questions"
+    "Mislabeled optional URL fields can create noisy clarifying questions",
+    "CV/resume file inputs still unfilled on Recruitee/Personio (profile file attach path)"
   ],
   "commits": [
     "9751c34",
     "a1e1148",
     "54bc589",
-    "acb9817"
+    "acb9817",
+    "55bbe2d"
   ],
   "summary": {
-    "forms_tested_count": 4,
+    "forms_tested_count": 6,
     "ats_covered": [
       "ashby",
       "lever",
-      "workable"
+      "workable",
+      "personio",
+      "recruitee"
     ],
-    "commits_count": 4,
-    "verdict": "Draft All now fills preferences/agreements/EEO deterministically; clarifying questions restored for job-specific gaps; Ashby multi-checkbox over-select fixed."
+    "commits_count": 5,
+    "verdict": "Recruitee phone country+E.164 fixed; continuing live Draft All variety through 20:00 London."
   }
 }

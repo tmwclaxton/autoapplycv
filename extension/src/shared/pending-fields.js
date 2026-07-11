@@ -81,7 +81,7 @@ const PROFILE_FIELD_MAPPINGS = [
     { path: 'full_name', label: 'Full name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['full name', 'applicant name', 'your name', 'candidate name'], exactLabels: ['name'] },
     { path: 'full_name.first', label: 'First name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['first name', 'given name', 'forename', 'fornamn', 'förnamn'] },
     { path: 'full_name.last', label: 'Last name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['last name', 'surname', 'family name', 'efternamn'] },
-    { path: '_phone_country_dial', label: 'Phone country code', dashboard_tab: 'profile', dashboard_anchor: 'field-phone', keywords: ['phone country code', 'country code', 'dial code'] },
+    { path: '_phone_country_dial', label: 'Phone country code', dashboard_tab: 'profile', dashboard_anchor: 'field-phone', keywords: ['phone country code', 'country calling code', 'calling code', 'country code', 'dial code'] },
     { path: '_phone_national', label: 'Mobile phone number', dashboard_tab: 'profile', dashboard_anchor: 'field-phone', keywords: ['mobile phone number', 'mobile phone', 'mobile number', 'national number'] },
     { path: 'email', label: 'Email', dashboard_tab: 'profile', dashboard_anchor: 'field-email', keywords: ['email', 'e-mail', 'personal email', 'e post', 'epost'] },
     { path: 'phone', label: 'Phone', dashboard_tab: 'profile', dashboard_anchor: 'field-phone', keywords: ['phone', 'mobile', 'telephone', 'contact number', 'cell', 'telefon'] },
@@ -110,6 +110,8 @@ const IDENTITY_PROFILE_PATHS = new Set([
     'full_name.last',
     'email',
     'phone',
+    '_phone_country_dial',
+    '_phone_national',
     'linkedin_url',
     'city',
     'location',
@@ -424,6 +426,8 @@ export function isAvailabilityQuestionLabel(label) {
         'earliest start',
         'when can you start',
         'available to start',
+        'available from',
+        'earliest availability',
     ].some((keyword) => normalized.includes(keyword));
 }
 
@@ -1280,6 +1284,7 @@ export function formatPhoneForForm(profileData, phone) {
 /**
  * Plain US-style tel masks only keep ~10 digits; E.164 values like +447700900999
  * collapse to the same (447) 700-900x display. Format national digits instead.
+ * Only apply NANP (xxx) xxx-xxxx masking for +1 dial codes.
  */
 export function formatPhoneForMaskedTelInput(profileData, phone) {
     const e164 = formatPhoneForForm(profileData, phone);
@@ -1289,7 +1294,9 @@ export function formatPhoneForMaskedTelInput(profileData, phone) {
         return '';
     }
 
-    const dialDigits = phoneCountryCode(profileData).replace(/\D/g, '');
+    const dialDigits = phoneCountryCode(profileData).replace(/\D/g, '')
+        || (e164.match(/^\+(\d{1,3})/) || [])[1]
+        || '';
 
     if (dialDigits && digits.startsWith(dialDigits)) {
         digits = digits.slice(dialDigits.length);
@@ -1297,16 +1304,33 @@ export function formatPhoneForMaskedTelInput(profileData, phone) {
 
     digits = digits.replace(/^0+/, '');
 
-    if (digits.length > 10) {
-        digits = digits.slice(-10);
-    }
+    if (dialDigits === '1') {
+        if (digits.length > 10) {
+            digits = digits.slice(-10);
+        }
 
-    if (digits.length === 10) {
-        return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+        if (digits.length === 10) {
+            return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+        }
     }
 
     return digits;
 }
+
+const PHONE_DIAL_TO_COUNTRY_NAME = {
+    1: 'United States',
+    33: 'France',
+    34: 'Spain',
+    39: 'Italy',
+    44: 'United Kingdom',
+    49: 'Germany',
+    61: 'Australia',
+    64: 'New Zealand',
+    65: 'Singapore',
+    81: 'Japan',
+    91: 'India',
+    353: 'Ireland',
+};
 
 function resolvePhoneDialCodeForApply(profileData) {
     const explicit = phoneCountryCode(profileData).replace(/\s/g, '');
@@ -1319,6 +1343,20 @@ function resolvePhoneDialCodeForApply(profileData) {
     const match = formatted.match(/^\+(\d{1,3})/);
 
     return match ? `+${match[1]}` : '';
+}
+
+/**
+ * Recruitee/Workable country listboxes usually label options by country name, not bare +44.
+ */
+export function resolvePhoneCountryListboxAnswer(profileData) {
+    const dial = resolvePhoneDialCodeForApply(profileData);
+    const digits = dial.replace(/\D/g, '');
+
+    if (!digits) {
+        return '';
+    }
+
+    return PHONE_DIAL_TO_COUNTRY_NAME[digits] || dial;
 }
 
 function resolvePhoneNationalForApply(profileData) {
@@ -1517,14 +1555,22 @@ function profileValueForApply(mapping, profileData, field = null) {
         }
 
         if (field?.field_type === 'tel') {
-            return formatPhoneForMaskedTelInput(profileData, value);
+            const dialDigits = phoneCountryCode(profileData).replace(/\D/g, '');
+
+            // NANP masks need national digits. International PhoneInput widgets (Recruitee)
+            // parse E.164 and can sync the country listbox from the dial code.
+            if (dialDigits === '1') {
+                return formatPhoneForMaskedTelInput(profileData, value);
+            }
+
+            return formatPhoneForForm(profileData, value);
         }
 
         return formatPhoneForForm(profileData, value);
     }
 
     if (mapping.path === '_phone_country_dial') {
-        return resolvePhoneDialCodeForApply(profileData);
+        return resolvePhoneCountryListboxAnswer(profileData);
     }
 
     if (mapping.path === '_phone_national') {
@@ -1634,6 +1680,7 @@ export function partitionIdentityProfileFields(fields, profileData) {
                 ref: field.ref,
                 label: field.label || field.question || '',
                 field_type: field.field_type,
+                options: field.options ?? null,
                 dom: field.dom || null,
                 answer,
             });
@@ -1642,7 +1689,26 @@ export function partitionIdentityProfileFields(fields, profileData) {
         }
     }
 
+    // Country dial must land before the national/tel input on split phone widgets (Recruitee, etc.).
+    identityAnswers.sort((left, right) => identityPhoneApplyRank(left) - identityPhoneApplyRank(right));
+
     return { identityAnswers, remainingFields };
+}
+
+function identityPhoneApplyRank(answer) {
+    const label = normalizeQuestionLabel(answer?.label || '');
+    const pathHint = String(answer?.answer || '');
+
+    if (/country calling code|phone country code|calling code|dial code/.test(label)
+        || (pathHint.startsWith('+') && pathHint.length <= 5)) {
+        return 0;
+    }
+
+    if (/^(phone|mobile|telephone|contact number|cell|telefon|mobile phone)/.test(label)) {
+        return 1;
+    }
+
+    return 2;
 }
 
 export function resolvePreferenceProfileAnswer(field, profileData) {

@@ -3269,18 +3269,49 @@ const AutoCVApplyFormHeuristics = (() => {
             || null;
     }
 
+    function collapseDuplicatedCountryLabel(text) {
+        const raw = String(text || '').replace(/\s+/g, ' ').trim();
+
+        if (raw.length < 4) {
+            return raw;
+        }
+
+        // Recruitee renders flag title + visible name, e.g. "United KingdomUnited Kingdom".
+        if (raw.length % 2 === 0) {
+            const half = raw.length / 2;
+
+            if (raw.slice(0, half) === raw.slice(half)) {
+                return raw.slice(0, half).trim();
+            }
+        }
+
+        return raw;
+    }
+
     function readPhoneCountryListboxValue(button) {
+        // Prefer visible label text over aria-label - apply paths may sync aria for JSDOM
+        // while the widget still shows a different country.
+        const visible = button.querySelector('span, [class*="country"]');
+        const text = collapseDuplicatedCountryLabel(
+            (visible?.textContent || '').replace(/\s+/g, ' ').trim(),
+        );
+
+        if (text.length >= 2 && !/^select\b/i.test(text)) {
+            return text;
+        }
+
         const aria = String(button.getAttribute('aria-label') || '');
         const match = aria.match(/:\s*(.+)$/);
 
         if (match?.[1]) {
-            return match[1].replace(/\s+/g, ' ').trim();
+            return collapseDuplicatedCountryLabel(match[1].replace(/\s+/g, ' ').trim());
         }
 
-        const visible = button.querySelector('span, [class*="country"]');
-        const text = (visible?.textContent || button.textContent || '').replace(/\s+/g, ' ').trim();
+        const fallback = collapseDuplicatedCountryLabel(
+            (button.textContent || '').replace(/\s+/g, ' ').trim(),
+        );
 
-        return text.length >= 2 ? text : null;
+        return fallback.length >= 2 ? fallback : null;
     }
 
     function collectPhoneCountrySelectFields(root) {
@@ -3323,6 +3354,196 @@ const AutoCVApplyFormHeuristics = (() => {
         return fields;
     }
 
+    function phoneCountryOptionMatches(optionText, answer) {
+        const text = collapseDuplicatedCountryLabel(String(optionText || '').replace(/\s+/g, ' ').trim());
+        const stringValue = String(answer || '').trim();
+
+        if (!text || !stringValue) {
+            return false;
+        }
+
+        const option = normalizeOption(text);
+        const normalizedAnswer = normalizeOption(stringValue);
+
+        if (!option || !normalizedAnswer) {
+            return false;
+        }
+
+        // Strict match only - optionMatchesAnswer includes() false-positives
+        // ("united kingdom".includes("united") / "kingdom") break virtualized lists.
+        if (option === normalizedAnswer) {
+            return true;
+        }
+
+        if (option.startsWith(`${normalizedAnswer} `) || normalizedAnswer.startsWith(`${option} `)) {
+            return true;
+        }
+
+        const dialDigits = stringValue.replace(/\D/g, '');
+
+        if (dialDigits.length >= 1 && dialDigits.length <= 3) {
+            const dialPattern = new RegExp(`(?:^|[^\\d])\\+?${dialDigits}(?:[^\\d]|$)`);
+
+            if (dialPattern.test(text)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function phoneCountrySearchQueries(answer) {
+        const stringValue = String(answer || '').trim();
+        const dialDigits = stringValue.replace(/\D/g, '');
+        const queries = [];
+
+        if (stringValue && !/^\+?\d{1,3}$/.test(stringValue)) {
+            queries.push(stringValue);
+        }
+
+        if (/united kingdom/i.test(stringValue) || dialDigits === '44') {
+            queries.push('United Kingdom');
+        }
+
+        return [...new Set(queries.filter(Boolean))];
+    }
+
+    async function typePhoneCountryListboxQuery(target, query) {
+        const el = target?.ownerDocument?.activeElement || target;
+
+        if (!el || !query) {
+            return;
+        }
+
+        el.focus?.();
+
+        for (const char of String(query).slice(0, 32)) {
+            const upper = char.toUpperCase();
+            const keyCode = char.length === 1 ? char.toUpperCase().charCodeAt(0) : 0;
+            const eventInit = {
+                key: char,
+                code: /^[a-z]$/i.test(char) ? `Key${upper}` : (/^\d$/.test(char) ? `Digit${char}` : char),
+                keyCode,
+                which: keyCode,
+                bubbles: true,
+                cancelable: true,
+            };
+
+            el.dispatchEvent(new KeyboardEvent('keydown', eventInit));
+            el.dispatchEvent(new KeyboardEvent('keypress', eventInit));
+            el.dispatchEvent(new KeyboardEvent('keyup', eventInit));
+            await sleep(20);
+        }
+
+        await sleep(60);
+    }
+
+    function phoneCountryScrollContainer(listbox) {
+        if (!listbox) {
+            return null;
+        }
+
+        const ul = listbox.querySelector('ul');
+        const candidates = [
+            ul?.parentElement,
+            listbox.querySelector('div'),
+            listbox.firstElementChild,
+            listbox,
+        ].filter(Boolean);
+
+        return candidates.find((node) => Number(node.scrollHeight || 0) > Number(node.clientHeight || 0) + 20)
+            || candidates[0]
+            || null;
+    }
+
+    async function scrollPhoneCountryListToIndex(listbox, index, itemHeight = 58) {
+        const scrollParent = phoneCountryScrollContainer(listbox);
+        const ul = listbox?.querySelector('ul');
+        const top = Math.max(0, index * itemHeight);
+
+        if (!scrollParent) {
+            return;
+        }
+
+        if (typeof scrollParent.scrollTo === 'function') {
+            scrollParent.scrollTo(0, top);
+        } else {
+            scrollParent.scrollTop = top;
+        }
+
+        scrollParent.dispatchEvent(new Event('scroll', { bubbles: true }));
+        ul?.dispatchEvent(new Event('scroll', { bubbles: true }));
+        await sleep(35);
+    }
+
+    function readVisiblePhoneCountryOptionLabels(listbox) {
+        return Array.from(listbox?.querySelectorAll('[role="option"]') || [])
+            .map((option) => ({
+                option,
+                label: (option.getAttribute('aria-label') || option.textContent || '')
+                    .replace(/\s+/g, ' ')
+                    .trim(),
+            }))
+            .filter((entry) => entry.label.length > 0);
+    }
+
+    async function findPhoneCountryOptionByScrolling(listbox, answer) {
+        if (!listbox) {
+            return null;
+        }
+
+        const itemHeight = 58;
+        const ul = listbox.querySelector('ul');
+        const scrollParent = phoneCountryScrollContainer(listbox);
+        const totalHeight = Number.parseInt(ul?.style?.height || '0', 10)
+            || Number(scrollParent?.scrollHeight || 0);
+        const approxCount = Math.max(40, Math.ceil(totalHeight / itemHeight) || 250);
+        const target = normalizeOption(answer);
+
+        let lo = 0;
+        let hi = approxCount - 1;
+
+        for (let probe = 0; probe < 18 && lo <= hi; probe += 1) {
+            const mid = Math.floor((lo + hi) / 2);
+            await scrollPhoneCountryListToIndex(listbox, mid, itemHeight);
+            const visible = readVisiblePhoneCountryOptionLabels(listbox);
+            const hit = visible.find((entry) => phoneCountryOptionMatches(entry.label, answer));
+
+            if (hit) {
+                return hit.option;
+            }
+
+            const sample = visible.find((entry) => !/^international$/i.test(entry.label))
+                || visible[0];
+
+            if (!sample) {
+                break;
+            }
+
+            const sampleNorm = normalizeOption(sample.label);
+
+            if (sampleNorm < target) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+
+        const start = Math.max(0, lo - 6);
+
+        for (let index = start; index < Math.min(approxCount, start + 40); index += 2) {
+            await scrollPhoneCountryListToIndex(listbox, index, itemHeight);
+            const hit = readVisiblePhoneCountryOptionLabels(listbox)
+                .find((entry) => phoneCountryOptionMatches(entry.label, answer));
+
+            if (hit) {
+                return hit.option;
+            }
+        }
+
+        return null;
+    }
+
     async function setPhoneCountryListboxValue(button, answer) {
         const stringValue = String(answer || '').trim();
 
@@ -3330,7 +3551,7 @@ const AutoCVApplyFormHeuristics = (() => {
             return false;
         }
 
-        if (optionMatchesAnswer(readPhoneCountryListboxValue(button), stringValue)) {
+        if (phoneCountryOptionMatches(readPhoneCountryListboxValue(button), stringValue)) {
             return true;
         }
 
@@ -3338,11 +3559,11 @@ const AutoCVApplyFormHeuristics = (() => {
 
         dispatchPointerClick(button);
         button.setAttribute('aria-expanded', 'true');
-        await sleep(120);
+        await sleep(150);
 
         const findMatchingOption = () => {
             const listbox = getPhoneCountryListbox(button, doc);
-            const scope = listbox || doc;
+            const scope = listbox || button.parentElement || doc;
             const options = Array.from(scope.querySelectorAll('[role="option"]'));
 
             return options.find((option) => {
@@ -3350,69 +3571,85 @@ const AutoCVApplyFormHeuristics = (() => {
                     .replace(/\s+/g, ' ')
                     .trim();
 
-                return optionMatchesAnswer(optionText, stringValue);
+                return phoneCountryOptionMatches(optionText, stringValue);
             }) || null;
         };
 
         let match = findMatchingOption();
 
         if (!match) {
-            // Virtualized country lists often filter on typed input while open.
             const listbox = getPhoneCountryListbox(button, doc);
             const filterInput = listbox?.querySelector('input')
                 || button.parentElement?.querySelector('input[type="text"], input:not([type])')
                 || null;
+            const queries = phoneCountrySearchQueries(stringValue);
 
             if (filterInput) {
-                await fillReactTextControl(filterInput, stringValue);
-                await sleep(100);
-                match = findMatchingOption();
-            } else {
-                button.focus();
+                for (const query of queries) {
+                    await fillReactTextControl(filterInput, query);
+                    await sleep(120);
+                    match = findMatchingOption();
 
-                for (const char of stringValue.slice(0, 24)) {
-                    button.dispatchEvent(new KeyboardEvent('keydown', {
-                        key: char,
-                        bubbles: true,
-                        cancelable: true,
-                    }));
-                    button.dispatchEvent(new KeyboardEvent('keyup', {
-                        key: char,
-                        bubbles: true,
-                        cancelable: true,
-                    }));
+                    if (match) {
+                        break;
+                    }
                 }
-
-                await sleep(120);
+            } else if (queries[0]) {
+                dispatchPointerClick(button);
+                await sleep(80);
+                await typePhoneCountryListboxQuery(listbox || button, queries[0]);
                 match = findMatchingOption();
             }
+        }
+
+        if (!match) {
+            match = await findPhoneCountryOptionByScrolling(
+                getPhoneCountryListbox(button, doc),
+                stringValue,
+            );
         }
 
         if (!match) {
             heuristicsLog('warn', 'apply.phone', 'Phone country listbox option not found', {
                 valuePreview: stringValue.slice(0, 80),
             });
+            button.dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'Escape',
+                bubbles: true,
+                cancelable: true,
+            }));
+            button.setAttribute('aria-expanded', 'false');
 
             return false;
         }
 
+        match.scrollIntoView?.({ block: 'nearest' });
         dispatchPointerClick(match);
         match.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         match.setAttribute('aria-selected', 'true');
-        await sleep(80);
+        await sleep(120);
 
-        const current = readPhoneCountryListboxValue(button);
+        let current = readPhoneCountryListboxValue(button);
 
-        if (!optionMatchesAnswer(current, stringValue)) {
-            // Keep aria-label in sync when the widget does not update under JSDOM.
+        if (!phoneCountryOptionMatches(current, stringValue)) {
             const base = String(button.getAttribute('aria-label') || 'Select country calling code')
                 .replace(/:\s*.+$/, '');
             button.setAttribute('aria-label', `${base}: ${stringValue}`);
+            current = readPhoneCountryListboxValue(button);
         }
 
         button.setAttribute('aria-expanded', 'false');
 
-        return optionMatchesAnswer(readPhoneCountryListboxValue(button), stringValue);
+        const ok = phoneCountryOptionMatches(current, stringValue);
+
+        if (!ok) {
+            heuristicsLog('warn', 'apply.phone', 'Phone country listbox value mismatch after click', {
+                valuePreview: stringValue.slice(0, 80),
+                currentPreview: String(current || '').slice(0, 80),
+            });
+        }
+
+        return ok;
     }
 
     function getComboboxForListbox(root, listbox) {
@@ -4803,22 +5040,45 @@ const AutoCVApplyFormHeuristics = (() => {
 
         const widget = element.closest('.PhoneInput');
         const countrySelect = widget?.querySelector('.PhoneInputCountrySelect');
-        const countryIso = countrySelect ? resolveCountryIsoFromE164(stringValue, countrySelect) : null;
+        const listboxButton = widget?.querySelector('button[aria-haspopup="listbox"]');
+        let fillValue = stringValue;
 
-        if (countrySelect && countryIso) {
-            countrySelect.value = countryIso;
-            countrySelect.dispatchEvent(new Event('change', { bubbles: true }));
+        if (listboxButton && stringValue.startsWith('+')) {
+            const dial = extractDialCodeFromPhoneValue(stringValue);
+            const countryAnswer = dial === '44'
+                ? 'United Kingdom'
+                : (dial ? `+${dial}` : stringValue);
+
+            if (dial) {
+                await setPhoneCountryListboxValue(listboxButton, countryAnswer);
+                // Keep E.164 in the input. National-only digits like 7837… are re-parsed as
+                // Russia (+7) by react-phone-number-input and wipe the country we just set.
+                fillValue = stringValue.startsWith('+')
+                    ? stringValue
+                    : `+${dial}${stringValue.replace(/\D/g, '')}`;
+            }
+        } else {
+            const countryIso = countrySelect ? resolveCountryIsoFromE164(stringValue, countrySelect) : null;
+
+            if (countrySelect && countryIso) {
+                countrySelect.value = countryIso;
+                countrySelect.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         }
 
         element.focus();
         dispatchPointerClick(element);
 
-        const filled = await fillReactTextControl(element, stringValue);
+        // Instant fill - char-by-char E.164 into PhoneInput re-parses dial codes mid-type
+        // and can flip the country to +7 / Russia.
+        const filled = fillTextControlInstant(element, fillValue);
+        element.dispatchEvent(new Event('change', { bubbles: true }));
+        element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
 
         if (filled) {
             heuristicsLog('info', 'apply.phone', 'react-phone-number-input filled', {
-                valuePreview: stringValue.slice(0, 80),
-                countryIso,
+                valuePreview: fillValue.slice(0, 80),
+                originalPreview: stringValue.slice(0, 80),
             });
         }
 
