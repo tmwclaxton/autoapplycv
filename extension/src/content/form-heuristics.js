@@ -39,12 +39,17 @@ const AutoCVApplyFormHeuristics = (() => {
             );
     }
 
+    function stripWorkableSvgFallbackNoise(text) {
+        return String(text || '')
+            .replace(/\s+/g, ' ')
+            .replace(/svgs not supported by this browser\.\s*/gi, '')
+            .trim();
+    }
+
     function normalize(text) {
         return stripRequiredMarkerText(
-            (text || '')
-                .replace(/\s+/g, ' ')
+            stripWorkableSvgFallbackNoise(text || '')
                 .replace(/[\u2731*]/g, '')
-                .replace(/^svgs not supported by this browser\.\s*/i, '')
                 .replace(/\bchoose file\b/gi, '')
                 .trim(),
         )
@@ -652,9 +657,57 @@ const AutoCVApplyFormHeuristics = (() => {
      * @param {Element} element
      * @returns {string}
      */
+    function getWorkableChoiceGroup(element) {
+        if (!element || !isWorkableApplyHost(element.ownerDocument || document)) {
+            return null;
+        }
+
+        if (element.type !== 'radio' && element.type !== 'checkbox') {
+            return null;
+        }
+
+        return element.closest('[role="group"][aria-labelledby]');
+    }
+
+    function getWorkableCheckboxOptionLabel(element) {
+        const doc = element.ownerDocument || document;
+        const roleHost = element.closest('[role="checkbox"], [role="radio"]');
+        const labelledBy = roleHost?.getAttribute?.('aria-labelledby')
+            || element.getAttribute?.('aria-labelledby');
+
+        if (!labelledBy) {
+            return '';
+        }
+
+        for (const refId of labelledBy.split(/\s+/)) {
+            if (!/checkbox_label_|radio_label_/i.test(refId)) {
+                continue;
+            }
+
+            const labelEl = doc.getElementById(refId);
+            const text = labelEl?.textContent ? normalize(labelEl.textContent) : '';
+
+            if (text.length >= 1) {
+                return text;
+            }
+        }
+
+        return '';
+    }
+
     function getWorkableQuestionLabel(element) {
         if (!element || !isWorkableApplyHost(element.ownerDocument || document)) {
             return '';
+        }
+
+        const choiceGroup = getWorkableChoiceGroup(element);
+
+        if (choiceGroup) {
+            const groupLabel = getRadiogroupLabel(choiceGroup);
+
+            if (groupLabel.length >= 2) {
+                return groupLabel.slice(0, 200);
+            }
         }
 
         const doc = element.ownerDocument || document;
@@ -2720,6 +2773,12 @@ const AutoCVApplyFormHeuristics = (() => {
     }
 
     function getOptionLabel(input) {
+        const workableOption = getWorkableCheckboxOptionLabel(input);
+
+        if (workableOption) {
+            return workableOption;
+        }
+
         let raw = '';
 
         if (input.labels?.length) {
@@ -2741,10 +2800,7 @@ const AutoCVApplyFormHeuristics = (() => {
             raw = String(input.value || '');
         }
 
-        return String(raw || '')
-            .replace(/\s+/g, ' ')
-            .replace(/svgs not supported by this browser\.\s*/gi, '')
-            .trim();
+        return stripWorkableSvgFallbackNoise(raw);
     }
 
     function getSmsConsentQuestionLabel(element) {
@@ -2905,6 +2961,15 @@ const AutoCVApplyFormHeuristics = (() => {
             return ashbyFieldPath;
         }
 
+        const workableGroup = getWorkableChoiceGroup(element);
+
+        if (workableGroup) {
+            return workableGroup.id
+                || workableGroup.getAttribute('data-ui')
+                || getRadiogroupLabel(workableGroup)
+                || '';
+        }
+
         if (element.name) {
             return element.name;
         }
@@ -2923,6 +2988,13 @@ const AutoCVApplyFormHeuristics = (() => {
         if (ashbyEntry && (element.type === 'radio' || element.type === 'checkbox')) {
             return Array.from(ashbyEntry.querySelectorAll(`input[type="${element.type}"]`))
                 .filter((input) => !isAshbyHiddenYesNoInput(input));
+        }
+
+        const workableGroup = getWorkableChoiceGroup(element);
+
+        if (workableGroup) {
+            return Array.from(workableGroup.querySelectorAll(`input[type="${element.type}"]`))
+                .filter((input) => input.type !== 'hidden' && isVisible(input));
         }
 
         const container = getQuestionContainer(element);
@@ -4126,12 +4198,24 @@ const AutoCVApplyFormHeuristics = (() => {
         return false;
     }
 
+    function isWorkableNativeChoiceGroup(group) {
+        if (!group || !isWorkableApplyHost(group.ownerDocument || document)) {
+            return false;
+        }
+
+        return group.querySelector('input[type="checkbox"], input[type="radio"]') !== null;
+    }
+
     function collectRoleCheckboxGroups(root) {
         const groups = [];
         const seen = new Set();
         const doc = root.ownerDocument || document;
 
         for (const group of root.querySelectorAll('[role="group"], fieldset, [role="radiogroup"]')) {
+            if (isWorkableNativeChoiceGroup(group)) {
+                continue;
+            }
+
             const checkboxes = Array.from(group.querySelectorAll('[role="checkbox"]')).filter(isVisible);
 
             if (checkboxes.length < 2) {
@@ -4151,7 +4235,9 @@ const AutoCVApplyFormHeuristics = (() => {
                 checkboxes,
                 label,
                 optionLabels: checkboxes
-                    .map((checkbox) => (checkbox.textContent || checkbox.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim())
+                    .map((checkbox) => stripWorkableSvgFallbackNoise(
+                        checkbox.textContent || checkbox.getAttribute('aria-label') || '',
+                    ))
                     .filter((text) => text.length > 0),
             });
         }
@@ -6050,7 +6136,7 @@ const AutoCVApplyFormHeuristics = (() => {
                     continue;
                 }
 
-                const groupRoot = element.closest('[role="radiogroup"], fieldset');
+                const groupRoot = element.closest('[role="group"], [role="radiogroup"], fieldset');
                 const qualificationLabel = getIndeedQualificationQuestionLabel(element);
                 const questionLabel = getQuestionLabel(element);
                 const radioGroupLabel = getRadiogroupLabel(groupRoot || element);
@@ -6214,8 +6300,9 @@ const AutoCVApplyFormHeuristics = (() => {
 
         for (const { checkboxes, label, optionLabels } of collectRoleCheckboxGroups(root)) {
             const identity = draftableIdentityKey(checkboxes?.[0], label);
+            const labelIdentity = `label:${label}`;
 
-            if (label.length < 3 || seen.has(identity)) {
+            if (label.length < 3 || seen.has(identity) || seen.has(labelIdentity)) {
                 continue;
             }
 
@@ -6224,6 +6311,7 @@ const AutoCVApplyFormHeuristics = (() => {
             }
 
             seen.add(identity);
+            seen.add(labelIdentity);
 
             callback({
                 id,

@@ -870,7 +870,7 @@ export function isEeoQuestionLabel(label) {
     return EEO_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
-const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|respond|self|disclose)|i decline|none of the above|^undefined$|not specified|prefer not|do not wish/i;
+const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|respond|self|disclose)|i decline|none of the above|^undefined$|not specified|prefer not|do not wish|i choose not to (?:identify|disclose)/i;
 
 /**
  * Resolve a decline option when present. Kept for callers that still want an
@@ -2141,6 +2141,13 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
 
             if (decline) {
                 resolvedAnswer = decline;
+            } else {
+                pending.push(createPendingField(
+                    field,
+                    resolvePendingProfileMapping(field, profileData),
+                    'eeo_clarify',
+                ));
+                continue;
             }
         }
 

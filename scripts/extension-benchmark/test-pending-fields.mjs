@@ -48,6 +48,7 @@ import {
     filterPendingFieldsForInventory,
     partitionEeoDeclineFields,
     shouldRejectPhoneAnswerOnField,
+    resolveEeoDeclineOption,
 } from '../../extension/src/shared/pending-fields.js';
 
 function assert(condition, message) {
@@ -919,6 +920,40 @@ assert(
         '+447837370669',
     ),
     'phone answers must not apply to SMS consent combobox fields',
+);
+
+const leverDisabilityField = {
+    ref: 'f20',
+    label: 'Disability Status: Check all that apply',
+    field_type: 'checkbox',
+    options: ['I have a disability', 'I do not have a disability', 'I choose not to identify'],
+};
+
+assert(
+    resolveEeoDeclineOption(leverDisabilityField) === 'I choose not to identify',
+    'Lever disability survey should decline via I choose not to identify',
+);
+
+const leverGenderField = {
+    ref: 'f21',
+    label: 'What gender do you identify as?',
+    field_type: 'radio',
+    options: ['Female', 'Male', 'Non-binary'],
+};
+const leverGenderBatch = partitionBatchAnswers(
+    [{
+        ref: 'f21',
+        label: leverGenderField.label,
+        answer: 'Female',
+        field_type: 'radio',
+    }],
+    new Map([['f21', leverGenderField]]),
+    {},
+);
+
+assert(
+    leverGenderBatch.toApply.length === 0 && leverGenderBatch.pending[0]?.reason === 'eeo_clarify',
+    'EEO gender without decline option must not apply AI guesses',
 );
 
 console.log('test-pending-fields: all assertions passed');
