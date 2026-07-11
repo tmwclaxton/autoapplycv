@@ -6658,6 +6658,7 @@ const AutoCVApplyFormHeuristics = (() => {
         isTargetConnected,
         looksLikeApplicationForm,
         revealDeferredApplicationForm,
+        readFieldControlValue: readSimpleFieldValue,
         resolveTargetFromDom,
         setFieldValue,
         setGroupValue,

@@ -26,9 +26,19 @@ function isPhoneRelatedField(field) {
     return /^(?:phone(?:\s*number)?|mobile(?:\s*phone)?|cell(?:\s*phone)?|telephone)\b/i.test(normalized);
 }
 
+function isSmsOrMarketingConsentField(field) {
+    const normalized = normalizeQuestionLabel(field?.label || field?.question || '');
+
+    return /\b(consent to receive|recruiting sms|sms messages?)\b/.test(normalized);
+}
+
 export function shouldRejectPhoneAnswerOnField(field, answer) {
     if (!looksLikePhoneAnswer(answer)) {
         return false;
+    }
+
+    if (isSmsOrMarketingConsentField(field) || isMarketingOrFutureConsentField(field)) {
+        return true;
     }
 
     return !isPhoneRelatedField(field);
@@ -2143,6 +2153,27 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
             options: field.options,
         },
     );
+}
+
+export function partitionScreeningTrapFields(fields, profileData) {
+    const pendingFields = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const label = field?.label || field?.question || '';
+
+        if (isEmployerScreeningTrapLabel(label)) {
+            pendingFields.push(createPendingField(
+                field,
+                resolvePendingProfileMapping(field, profileData),
+                'screening_clarify',
+            ));
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { pendingFields, remainingFields };
 }
 
 export function partitionPreferenceProfileFields(fields, profileData) {

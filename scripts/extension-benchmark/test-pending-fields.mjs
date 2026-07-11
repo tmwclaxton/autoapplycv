@@ -22,6 +22,7 @@ import {
     isProfileMappingMismatch,
     isSalaryQuestionLabel,
     partitionBatchAnswers,
+    partitionScreeningTrapFields,
     resolveConciseLocationValue,
     resolveProfileMappingForLabel,
     resolvePreferenceProfileAnswer,
@@ -818,6 +819,17 @@ const { toApply: devonApply, pending: devonPending } = partitionBatchAnswers(
 assert(devonApply.length === 0 && devonPending.length === 1, 'screening trap guess should become clarifying pending');
 assert(devonPending[0].reason === 'screening_clarify', 'screening trap pending reason');
 
+const { pendingFields: devonTrapPending, remainingFields: devonTrapRemaining } = partitionScreeningTrapFields(
+    [
+        { ref: 'f6', label: devonField.label, field_type: 'radio', options: devonField.options },
+        { ref: 'f7', label: 'why hospitable?', field_type: 'textarea' },
+    ],
+    profileData,
+);
+
+assert(devonTrapRemaining.length === 1 && devonTrapRemaining[0].ref === 'f7', 'screening traps should be removed from LLM fields');
+assert(devonTrapPending.length === 1 && devonTrapPending[0].reason === 'screening_clarify', 'screening traps should become sidebar clarify pending');
+
 const { eeoAnswers, remainingFields: eeoRemaining } = partitionEeoDeclineFields([
     { ref: 'f12', label: 'gender', field_type: 'select', options: ['Male', 'Female', 'Decline to self-identify'] },
     { ref: 'f9', label: 'why do you want this job?', field_type: 'textarea' },
@@ -987,13 +999,13 @@ assert(
 assert(
     shouldRejectPhoneAnswerOnField(
         {
-            label: 'by selecting yes, i consent to receive recruiting sms messages at the phone number provided',
+            label: 'by selecting yes, i consent to receive recruiting sms messages at the phone number provided on my job application. by selecting yes, i consent to receive recruiting sms messages from perfectserve at the phone number provided on my job application. linkedin profile',
             field_type: 'select',
             dom: { id: 'question_19119501004' },
         },
         '+447837370669',
     ),
-    'phone answers must not apply to SMS consent combobox fields',
+    'PerfectServe SMS consent combobox must reject phone answers',
 );
 
 const leverDisabilityField = {

@@ -22,6 +22,7 @@ import {
     partitionPreferenceProfileFields,
     partitionPriorEmployerContactFields,
     partitionReferenceProfileFields,
+    partitionScreeningTrapFields,
 } from './pending-fields.js';
 
 /**
@@ -70,6 +71,10 @@ export function buildDraftAllApplyPlan({
     pendingFields = mergePendingFields(pendingFields, priorEmployerPartition.pendingFields);
 
     remainingFields = partitionMarketingConsentFields(remainingFields).remainingFields;
+
+    const screeningPartition = partitionScreeningTrapFields(remainingFields, profileData);
+    remainingFields = screeningPartition.remainingFields;
+    pendingFields = mergePendingFields(pendingFields, screeningPartition.pendingFields);
 
     const applyStages = [];
 

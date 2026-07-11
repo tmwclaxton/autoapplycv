@@ -8,7 +8,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const {
     buildDraftAllApplyPlan,
     partitionDraftAllBatchAnswers,
-} = await import(pathToFileURL(join(ROOT, 'extension/src/shared/draft-all-pipeline.js')).href);
+} = await import(pathToFileURL(join(ROOT, 'extension/dist/draft-all-pipeline.js')).href);
 
 const profileData = {
     full_name: 'Toby Claxton',
@@ -127,16 +127,16 @@ test('buildDraftAllApplyPlan applies preference and agreement fields before LLM'
 
     assert.equal(plan.applyStages.some((stage) => stage.type === 'preference'), true);
     assert.equal(plan.applyStages.some((stage) => stage.type === 'agreement'), true);
-    assert.equal(plan.applyStages.some((stage) => stage.type === 'eeo'), false);
+    assert.equal(plan.applyStages.some((stage) => stage.type === 'eeo'), true);
     const preference = plan.applyStages.find((stage) => stage.type === 'preference');
     const agreement = plan.applyStages.find((stage) => stage.type === 'agreement');
     assert.equal(preference.answers[0].answer, 'No');
     assert.match(agreement.answers[0].answer, /APPLICANT STATEMENT/i);
-    assert.equal(plan.llmFields.length, 2);
-    assert.deepEqual(plan.llmFields.map((field) => field.ref).sort(), ['f2', 'f3']);
+    assert.equal(plan.llmFields.length, 1);
+    assert.equal(plan.llmFields[0].ref, 'f2');
 });
 
-test('buildDraftAllApplyPlan leaves country-specific work auth for the LLM', () => {
+test('buildDraftAllApplyPlan answers country-specific US work auth from profile country', () => {
     const plan = buildDraftAllApplyPlan({
         fields: [
             {
@@ -168,11 +168,40 @@ test('buildDraftAllApplyPlan leaves country-specific work auth for the LLM', () 
 
     assert.equal(plan.applyStages.some((stage) => stage.type === 'preference'), true);
     const preference = plan.applyStages.find((stage) => stage.type === 'preference');
-    assert.equal(preference.answers.length, 1);
-    assert.equal(preference.answers[0].ref, 'f1');
-    assert.equal(preference.answers[0].answer, 'No');
+    assert.equal(preference.answers.length, 2);
+    assert.deepEqual(
+        preference.answers.map((answer) => ({ ref: answer.ref, answer: answer.answer })).sort((a, b) => a.ref.localeCompare(b.ref)),
+        [
+            { ref: 'f0', answer: 'No' },
+            { ref: 'f1', answer: 'No' },
+        ],
+    );
+    assert.equal(plan.llmFields.length, 0);
+    assert.equal(plan.skipsLlm, true);
+});
+
+test('buildDraftAllApplyPlan excludes employer screening traps from LLM fields', () => {
+    const plan = buildDraftAllApplyPlan({
+        fields: [
+            { id: 0, ref: 'f0', label: 'First name', field_type: 'text' },
+            {
+                id: 1,
+                ref: 'f1',
+                label: "What is Devon's favourite fruit?",
+                field_type: 'radio',
+                options: ['Banana', 'Pineapple', 'Raspberry', 'Peach'],
+            },
+            { id: 2, ref: 'f2', label: 'Why Hospitable?', field_type: 'textarea' },
+        ],
+        profileData,
+        questionMemo: {},
+    });
+
     assert.equal(plan.llmFields.length, 1);
-    assert.equal(plan.llmFields[0].ref, 'f0');
+    assert.equal(plan.llmFields[0].ref, 'f2');
+    assert.equal(plan.pendingFields.length, 1);
+    assert.equal(plan.pendingFields[0].ref, 'f1');
+    assert.equal(plan.pendingFields[0].reason, 'screening_clarify');
 });
 
 test('partitionDraftAllBatchAnswers keeps identity answers over null LLM output', () => {

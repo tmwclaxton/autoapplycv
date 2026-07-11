@@ -1361,6 +1361,11 @@ const contentMessageListener = (message, sender, sendResponse) => {
                     value = checked ? String(element.value || 'on') : '';
                 } else if (tag === 'select') {
                     value = String(element.value || '');
+                } else if (
+                    typeof AutoCVApplyFormHeuristics !== 'undefined'
+                    && element.getAttribute?.('role') === 'combobox'
+                ) {
+                    value = AutoCVApplyFormHeuristics.readFieldControlValue(element, type) || String(element.value || '');
                 } else {
                     value = String(element.value || '');
                 }
