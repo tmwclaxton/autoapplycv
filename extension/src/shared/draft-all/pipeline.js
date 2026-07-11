@@ -2,9 +2,9 @@
  * Draft All orchestration: deterministic apply stages before NanoGPT streaming.
  *
  * Module layout (extension/src/shared/draft-all/):
- * - answer-utils.js — meaningful-answer checks
- * - consent-fields.js — privacy/terms vs marketing/future consent
- * - pipeline.js (this file) — stage ordering for background runDraftAll()
+ * - answer-utils.js - meaningful-answer checks
+ * - consent-fields.js - privacy/terms vs marketing/future consent
+ * - pipeline.js (this file) - stage ordering for background runDraftAll()
  *
  * Profile mapping and preference partitions remain in ../pending-fields.js for now.
  */

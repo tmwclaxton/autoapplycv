@@ -2,8 +2,8 @@
  * Mechanical DOM helpers for job application forms: label discovery, ref-based fill, iframe traversal.
  *
  * Content-script form modules (incremental split under extension/src/content/form/):
- * - phone-country-listbox (Recruitee PhoneInput) — next extraction target
- * - labels / fill / field-scan — shared ATS logic vs platform adapters in *-auto-apply.js
+ * - phone-country-listbox (Recruitee PhoneInput) - next extraction target
+ * - labels / fill / field-scan - shared ATS logic vs platform adapters in *-auto-apply.js
  */
 const AutoCVApplyFormHeuristics = (() => {
     function heuristicsLog(level, phase, message, data) {
@@ -490,6 +490,12 @@ const AutoCVApplyFormHeuristics = (() => {
             return leverQuestion;
         }
 
+        const greenhouseField = element.closest('.field-wrapper');
+
+        if (greenhouseField && isGreenhouseApplyHost(element.ownerDocument || document)) {
+            return greenhouseField;
+        }
+
         return element.closest(
             'fieldset[data-testid^="input-q_"], [data-testid^="input-q_"]:not(input):not(textarea):not(select), .ia-Questions-item, fieldset[name^="q_"], fieldset, [data-field-path], .ashby-application-form-field-entry, .input-row, .apply-flow-block',
         );
@@ -940,6 +946,78 @@ const AutoCVApplyFormHeuristics = (() => {
         return '';
     }
 
+    function isGreenhouseApplyHost(doc = document) {
+        const host = String(doc.location?.hostname || '');
+
+        return /greenhouse\.io/i.test(host)
+            || Boolean(doc.querySelector('form.application--form, #application-form'));
+    }
+
+    /**
+     * Greenhouse job boards use per-field .field-wrapper containers. Avoid
+     * .application--questions (matches all custom questions) when resolving labels.
+     */
+    function getGreenhouseQuestionLabel(element) {
+        if (!element || !isGreenhouseApplyHost(element.ownerDocument || document)) {
+            return '';
+        }
+
+        const doc = element.ownerDocument || document;
+        const id = String(element.getAttribute?.('id') || element.id || '');
+
+        if (element.type === 'file' && id) {
+            const uploadLabel = doc.getElementById(`upload-label-${id}`)
+                || element.closest('.field-wrapper')?.querySelector('.upload-label, .label.upload-label');
+            const uploadText = uploadLabel?.textContent ? normalize(uploadLabel.textContent) : '';
+
+            if (uploadText.length >= 2) {
+                return uploadText.replace(/\*/g, '').trim().slice(0, 120);
+            }
+        }
+
+        const labelledBy = element.getAttribute?.('aria-labelledby');
+
+        if (labelledBy) {
+            for (const refId of labelledBy.split(/\s+/)) {
+                const labelEl = doc.getElementById(refId);
+                const labelledText = labelEl?.textContent ? normalize(labelEl.textContent) : '';
+
+                if (labelledText.length >= 2) {
+                    return labelledText.replace(/\*/g, '').trim().slice(0, 200);
+                }
+            }
+        }
+
+        const ariaLabel = normalize(element.getAttribute?.('aria-label') || '');
+
+        if (ariaLabel.length >= 2) {
+            return ariaLabel.slice(0, 200);
+        }
+
+        if (id) {
+            const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id.replace(/"/g, '\\"');
+            const explicit = doc.querySelector(`label[for="${escapedId}"]`);
+            const explicitText = explicit?.textContent ? normalize(explicit.textContent) : '';
+
+            if (explicitText.length >= 2) {
+                return explicitText.replace(/\*/g, '').trim().slice(0, 200);
+            }
+        }
+
+        const fieldWrapper = element.closest('.field-wrapper');
+
+        if (fieldWrapper) {
+            const scopedLabel = fieldWrapper.querySelector('label.label, label.select__label, .upload-label, .label');
+            const scopedText = scopedLabel?.textContent ? normalize(scopedLabel.textContent) : '';
+
+            if (scopedText.length >= 2) {
+                return scopedText.replace(/\*/g, '').trim().slice(0, 200);
+            }
+        }
+
+        return '';
+    }
+
     function isAshbyHiddenYesNoInput(element) {
         return element.type === 'checkbox'
             && element.tabIndex === -1
@@ -1372,6 +1450,24 @@ const AutoCVApplyFormHeuristics = (() => {
 
         if (element.getAttribute?.('role') === 'combobox' && isIndeedApplyPage(element.ownerDocument || document)) {
             return false;
+        }
+
+        if (isRecruiteeApplyHost(element.ownerDocument || document)) {
+            const name = String(element.getAttribute?.('name') || element.name || '');
+            const id = String(element.id || element.getAttribute?.('id') || '');
+
+            if (/candidate\.(name|email|phone)/i.test(name)
+                || /input-candidate\.(name|email|phone)/i.test(id)) {
+                return false;
+            }
+        }
+
+        if (isGreenhouseApplyHost(element.ownerDocument || document)) {
+            const id = String(element.id || element.getAttribute?.('id') || '');
+
+            if (/^(first_name|last_name|email|phone)$/i.test(id)) {
+                return false;
+            }
         }
 
         return stringValue.length <= CHAR_BY_CHAR_MAX_LENGTH;
@@ -2579,6 +2675,12 @@ const AutoCVApplyFormHeuristics = (() => {
 
         if (recruiteeLabel.length >= 2) {
             return recruiteeLabel;
+        }
+
+        const greenhouseLabel = getGreenhouseQuestionLabel(element);
+
+        if (greenhouseLabel.length >= 2) {
+            return greenhouseLabel;
         }
 
         const workableLabel = getWorkableQuestionLabel(element);
@@ -4180,6 +4282,12 @@ const AutoCVApplyFormHeuristics = (() => {
             return recruiteeLabel;
         }
 
+        const greenhouseLabel = getGreenhouseQuestionLabel(element);
+
+        if (greenhouseLabel.length >= 2) {
+            return greenhouseLabel;
+        }
+
         const workableLabel = getWorkableQuestionLabel(element);
 
         if (workableLabel.length >= 2) {
@@ -4219,8 +4327,22 @@ const AutoCVApplyFormHeuristics = (() => {
             element.getAttribute('aria-label'),
             element.getAttribute('placeholder'),
             element.closest('label')?.textContent,
-            element.closest('.form-group, .field, .input-wrapper, [class*="question"]')?.querySelector('label, legend, .label, h3, h4, p')?.textContent,
         );
+
+        const greenhouseScoped = element.closest('.field-wrapper');
+
+        if (greenhouseScoped) {
+            const scopedLabel = greenhouseScoped.querySelector('label.label, label.select__label, .upload-label, .label');
+            const scopedText = scopedLabel?.textContent || '';
+
+            if (scopedText) {
+                labelParts.push(scopedText);
+            }
+        } else {
+            labelParts.push(
+                element.closest('.form-group, .field, .input-wrapper')?.querySelector('label, legend, .label, h3, h4, p')?.textContent,
+            );
+        }
 
         const humanLabel = dedupeRepeatedLabelTokens(normalize(labelParts.filter(Boolean).join(' ')));
 
