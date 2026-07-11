@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T11:15:00+01:00",
+  "updated_at": "2026-07-11T11:23:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -714,6 +714,46 @@
         "Job-specific textareas filled with cloud/software honesty; privacy Yes; SMS consent empty; EEO required fields left empty",
         "Corpus: https-job-boards-greenhouse-io-doordashusa-jobs-6972250"
       ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/thenewyorktimes/jobs/4706618005",
+      "ats": "greenhouse",
+      "title": "Local Investigations Fellow - NYT",
+      "result": "pass_with_notes",
+      "fields_filled": 21,
+      "inventory_count": 37,
+      "reviewed_at": "2026-07-11T11:18:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-thenewyorktimes-jobs-4706618005",
+      "notes": [
+        "Basic qualifications No PASS for journalism fellow; NYT employment/relatives/restrictive covenants No PASS",
+        "Work auth Yes but sponsorship misfilled United Kingdom (should be No); legal address empty",
+        "Education dates odd (start July 2026, end Dec 2025); dual EEO blocks mostly empty PASS",
+        "Corpus: https-job-boards-greenhouse-io-thenewyorktimes-jobs-4706618005"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/formhealth/jobs/5279128008",
+      "ats": "greenhouse",
+      "result": "skipped",
+      "notes": [
+        "Redirected to ?error=true (job closed)"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/axon/jobs/6237024003",
+      "ats": "greenhouse",
+      "title": "Senior Embedded Application Software Engineer - Axon",
+      "result": "pass_with_notes",
+      "fields_filled": 18,
+      "inventory_count": 23,
+      "reviewed_at": "2026-07-11T11:22:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-axon-jobs-6237024003",
+      "notes": [
+        "US auth/sponsorship/verification all No PASS; hybrid relocate filled as prose not combobox Yes/No",
+        "Export compliance Yes for UK non-US person; 18+ Yes; contractual obligations No; city London PASS",
+        "Simpler Axon variant without firearms questionnaire; EEO required fields left empty",
+        "Corpus: https-job-boards-greenhouse-io-axon-jobs-6237024003"
+      ]
     }
   ],
   "fixes": [
@@ -894,7 +934,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 35,
+    "forms_tested_count": 38,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -904,7 +944,7 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "35 forms reviewed; Bridgewater challenge + DoorDash embedded Greenhouse captured; queue continuing.",
+    "verdict": "38 forms reviewed; NYT fellow + Axon embedded Greenhouse captured; queue continuing until 20:00.",
     "queue_pending": 4208,
     "queue_tested": 29,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
@@ -936,7 +976,9 @@
         "https-job-boards-greenhouse-io-axon-jobs-6239197003",
         "https-job-boards-greenhouse-io-freeformfuturecorp-jobs-7770777003",
         "https-job-boards-greenhouse-io-bridgewater89-jobs-8583680002",
-        "https-job-boards-greenhouse-io-doordashusa-jobs-6972250"
+        "https-job-boards-greenhouse-io-doordashusa-jobs-6972250",
+        "https-job-boards-greenhouse-io-thenewyorktimes-jobs-4706618005",
+        "https-job-boards-greenhouse-io-axon-jobs-6237024003"
       ]
     }
   },
