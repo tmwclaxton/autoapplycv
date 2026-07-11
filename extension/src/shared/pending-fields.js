@@ -1,3 +1,4 @@
+import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
 import { normalizeQuestionLabel } from './draft-all-optimizations.js';
 
 const SALARY_MAPPINGS = [
@@ -91,8 +92,8 @@ const PROFILE_FIELD_MAPPINGS = [
     { path: 'structured_data.address_line_1', label: 'Address line 1', dashboard_tab: 'profile', dashboard_anchor: 'field-address-line-1', keywords: ['street address', 'address line 1', 'address line', 'street'] },
     { path: 'country', label: 'Country', dashboard_tab: 'profile', dashboard_anchor: 'field-country', keywords: ['country', 'country of residence'] },
     { path: 'application_settings.years_of_experience', label: 'Years of experience', dashboard_tab: 'preferences', dashboard_anchor: 'field-years-of-experience', keywords: ['years of experience', 'years experience', 'total experience'] },
-    { path: 'application_settings.visa_sponsorship', label: 'Visa sponsorship', dashboard_tab: 'preferences', dashboard_anchor: 'field-visa-sponsorship', keywords: ['visa sponsorship', 'require sponsorship', 'work authorisation', 'work authorization'] },
-    { path: 'application_settings.legally_authorized', label: 'Legally authorized to work', dashboard_tab: 'preferences', dashboard_anchor: 'field-legally-authorized', keywords: ['legally authorized', 'right to work', 'eligible to work', 'work permit'] },
+    { path: 'application_settings.visa_sponsorship', label: 'Visa sponsorship', dashboard_tab: 'preferences', dashboard_anchor: 'field-visa-sponsorship', keywords: ['visa sponsorship', 'immigration sponsorship', 'require sponsorship', 'work authorisation', 'work authorization'] },
+    { path: 'application_settings.legally_authorized', label: 'Legally authorized to work', dashboard_tab: 'preferences', dashboard_anchor: 'field-legally-authorized', keywords: ['legally authorized', 'right to work', 'eligible to work', 'work permit', 'authorized to work', 'authorised to work'] },
     { path: 'application_settings.willing_to_relocate', label: 'Willing to relocate', dashboard_tab: 'preferences', dashboard_anchor: 'field-willing-to-relocate', keywords: ['willing to relocate', 'open to relocation', 'relocate'] },
     { path: 'application_settings.drivers_license', label: 'Driving licence', dashboard_tab: 'preferences', dashboard_anchor: 'field-drivers-license', keywords: ['driving licence', 'driving license', 'drivers license'] },
     { path: 'application_settings.notice_period', label: 'Notice period', dashboard_tab: 'preferences', dashboard_anchor: 'field-notice-period', keywords: ['notice period'] },
@@ -109,9 +110,21 @@ const IDENTITY_PROFILE_PATHS = new Set([
     'full_name.last',
     'email',
     'phone',
+    'linkedin_url',
     'city',
+    'location',
+    'country',
     'postcode',
     'structured_data.address_line_1',
+]);
+
+const PREFERENCE_PROFILE_PATHS = new Set([
+    'application_settings.visa_sponsorship',
+    'application_settings.legally_authorized',
+    'application_settings.willing_to_relocate',
+    'application_settings.drivers_license',
+    'application_settings.years_of_experience',
+    'application_settings.notice_period',
 ]);
 
 const IDENTITY_DOM_PATTERNS = [
@@ -1386,6 +1399,50 @@ export function isIdentityProfilePath(path) {
     return IDENTITY_PROFILE_PATHS.has(path);
 }
 
+export function isPreferenceProfilePath(path) {
+    return PREFERENCE_PROFILE_PATHS.has(path);
+}
+
+/**
+ * Required certification / terms checkboxes should be auto-accepted.
+ * Skip marketing SMS / newsletter opt-ins unless they are the only consent copy.
+ */
+export function isAgreementCheckboxField(field) {
+    if (String(field?.field_type || '').toLowerCase() !== 'checkbox') {
+        return false;
+    }
+
+    const label = String(field.label || field.question || '');
+    const optionsText = Array.isArray(field.options) ? field.options.join(' ') : '';
+    const text = normalizeQuestionLabel(`${label} ${optionsText}`);
+
+    if (!text) {
+        return false;
+    }
+
+    if (/\b(sms|text messages?|newsletter|marketing|promotional emails?)\b/.test(text)) {
+        return false;
+    }
+
+    return /\b(i certify|i have read|i understand|i agree|applicant statement|terms (?:and|&) conditions|privacy policy|acknowledge|true complete and correct)\b/.test(text);
+}
+
+export function resolveAgreementCheckboxAnswer(field) {
+    if (!isAgreementCheckboxField(field)) {
+        return '';
+    }
+
+    const options = (Array.isArray(field.options) ? field.options : [])
+        .map((option) => String(option ?? '').trim())
+        .filter((option) => option !== '');
+
+    const affirmative = options.find((option) => (
+        /^(yes\b|i (?:agree|certify|have read|understand|accept|consent|provide))/i.test(option)
+    ));
+
+    return affirmative || options[0] || 'yes';
+}
+
 export function resolveIdentityProfileAnswer(field, profileData) {
     if (isThirdPartyContactField(field)) {
         return '';
@@ -1527,6 +1584,89 @@ export function partitionIdentityProfileFields(fields, profileData) {
     return { identityAnswers, remainingFields };
 }
 
+export function resolvePreferenceProfileAnswer(field, profileData) {
+    if (isThirdPartyContactField(field)) {
+        return '';
+    }
+
+    const mapping = resolveProfileMappingForLabel(
+        field.label || field.question || '',
+        profileData,
+        field.dom || null,
+    );
+
+    if (!mapping || !isPreferenceProfilePath(mapping.path)) {
+        return '';
+    }
+
+    if (isProfileMappingMismatch(field, mapping)) {
+        return '';
+    }
+
+    const raw = profileValueForApply(mapping, profileData, field);
+
+    if (!isMeaningfulAnswer(raw)) {
+        return '';
+    }
+
+    return normalizeFieldAnswerForQuestion(
+        field.label || field.question || '',
+        raw,
+        {
+            fieldType: field.field_type,
+            options: field.options,
+        },
+    );
+}
+
+export function partitionPreferenceProfileFields(fields, profileData) {
+    const preferenceAnswers = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const answer = resolvePreferenceProfileAnswer(field, profileData);
+
+        if (isMeaningfulAnswer(answer)) {
+            preferenceAnswers.push({
+                ref: field.ref,
+                label: field.label || field.question || '',
+                field_type: field.field_type,
+                options: field.options ?? null,
+                dom: field.dom || null,
+                answer,
+            });
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { preferenceAnswers, remainingFields };
+}
+
+export function partitionAgreementCheckboxFields(fields) {
+    const agreementAnswers = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const answer = resolveAgreementCheckboxAnswer(field);
+
+        if (isMeaningfulAnswer(answer)) {
+            agreementAnswers.push({
+                ref: field.ref,
+                label: field.label || field.question || '',
+                field_type: field.field_type,
+                options: field.options ?? null,
+                dom: field.dom || null,
+                answer,
+            });
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { agreementAnswers, remainingFields };
+}
+
 export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
     const toApply = [];
     const pending = [];
@@ -1614,6 +1754,14 @@ export function buildPendingFieldsFromUnfilledSnapshot(elements, profileData, ex
         }
 
         if (shouldSkipUserPromptForFieldLabel(label)) {
+            continue;
+        }
+
+        if (isAgreementCheckboxField(field)) {
+            continue;
+        }
+
+        if (!shouldPromptUserForMissingDraftAnswer(field, profileData)) {
             continue;
         }
 

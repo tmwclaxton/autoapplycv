@@ -2,9 +2,11 @@ import { compactFieldsForDraft, partitionFieldsByQuestionMemo } from './draft-al
 import {
     buildPendingFieldsFromProfileGaps,
     mergePendingFields,
+    partitionAgreementCheckboxFields,
     partitionBatchAnswers,
     partitionEeoDeclineFields,
     partitionIdentityProfileFields,
+    partitionPreferenceProfileFields,
     partitionPriorEmployerContactFields,
     partitionReferenceProfileFields,
 } from './pending-fields.js';
@@ -37,6 +39,12 @@ export function buildDraftAllApplyPlan({
     const identityPartition = partitionIdentityProfileFields(remainingFields, profileData);
     remainingFields = identityPartition.remainingFields;
 
+    const preferencePartition = partitionPreferenceProfileFields(remainingFields, profileData);
+    remainingFields = preferencePartition.remainingFields;
+
+    const agreementPartition = partitionAgreementCheckboxFields(remainingFields);
+    remainingFields = agreementPartition.remainingFields;
+
     const priorEmployerPartition = partitionPriorEmployerContactFields(remainingFields, profileData);
     remainingFields = priorEmployerPartition.remainingFields;
     pendingFields = mergePendingFields(pendingFields, priorEmployerPartition.pendingFields);
@@ -56,6 +64,14 @@ export function buildDraftAllApplyPlan({
 
     if (identityPartition.identityAnswers.length > 0) {
         applyStages.push({ type: 'identity', answers: identityPartition.identityAnswers });
+    }
+
+    if (preferencePartition.preferenceAnswers.length > 0) {
+        applyStages.push({ type: 'preference', answers: preferencePartition.preferenceAnswers });
+    }
+
+    if (agreementPartition.agreementAnswers.length > 0) {
+        applyStages.push({ type: 'agreement', answers: agreementPartition.agreementAnswers });
     }
 
     if (eeoPartition.eeoAnswers.length > 0) {

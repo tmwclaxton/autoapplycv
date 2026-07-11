@@ -88,6 +88,46 @@ test('buildDraftAllApplyPlan routes prior employer contact fields to pending sid
     assert.equal(plan.llmFields[0].ref, 'f2');
 });
 
+test('buildDraftAllApplyPlan applies preference and agreement fields before LLM', () => {
+    const plan = buildDraftAllApplyPlan({
+        fields: [
+            {
+                id: 0,
+                ref: 'f0',
+                label: 'Do you currently require immigration sponsorship for work authorization?',
+                field_type: 'select',
+                options: ['Select...', 'Yes', 'No'],
+            },
+            {
+                id: 1,
+                ref: 'f1',
+                label: 'Applicant statement: I certify that all information is true.',
+                field_type: 'checkbox',
+                options: ['Yes, I have read and understand this APPLICANT STATEMENT'],
+                required: true,
+            },
+            { id: 2, ref: 'f2', label: 'Why do you want this role?', field_type: 'textarea' },
+        ],
+        profileData: {
+            ...profileData,
+            application_settings: {
+                ...profileData.application_settings,
+                visa_sponsorship: 'no',
+            },
+        },
+        questionMemo: {},
+    });
+
+    assert.equal(plan.applyStages.some((stage) => stage.type === 'preference'), true);
+    assert.equal(plan.applyStages.some((stage) => stage.type === 'agreement'), true);
+    const preference = plan.applyStages.find((stage) => stage.type === 'preference');
+    const agreement = plan.applyStages.find((stage) => stage.type === 'agreement');
+    assert.equal(preference.answers[0].answer, 'No');
+    assert.match(agreement.answers[0].answer, /APPLICANT STATEMENT/i);
+    assert.equal(plan.llmFields.length, 1);
+    assert.equal(plan.llmFields[0].ref, 'f2');
+});
+
 test('partitionDraftAllBatchAnswers keeps identity answers over null LLM output', () => {
     const fieldsByRef = new Map([
         ['f1', { ref: 'f1', label: 'First name', field_type: 'text' }],

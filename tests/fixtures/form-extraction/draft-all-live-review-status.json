@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "campaign": "draft-all-live-quality",
+  "profile_email": "tmwclaxton@gmail.com",
+  "started_at": "2026-07-11T07:56:00+01:00",
+  "updated_at": "2026-07-11T08:15:00+01:00",
+  "extension_version": "2.25.28",
+  "forms_tested": [
+    {
+      "url": "https://jobs.lever.co/sunsrce/a5263daa-759c-417b-91d9-14135edbeac0/apply",
+      "ats": "lever",
+      "title": "SunSource - Fluid Power Account Manager",
+      "result": "pass_after_fix",
+      "fields_filled": 17,
+      "pending_count": 0,
+      "unfilled_required": 0,
+      "notes": [
+        "Before fix: 0 filled, 6 clarifying (visa despite profile, agreement checkbox, name)",
+        "After preference+agreement partitions: visa No, applicant statement checked, EEO+signature OK, LinkedIn filled",
+        "Left empty intentionally: job location select (job-specific), SMS marketing consent, referral, other website",
+        "Current location/org still empty on Lever autocomplete/company fields"
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "preference-partition",
+      "summary": "Deterministically apply application_settings (visa, work auth, relocate, licence, YoE, notice) before LLM"
+    },
+    {
+      "id": "agreement-partition",
+      "summary": "Auto-check certification/terms checkboxes; skip SMS/marketing opt-ins"
+    },
+    {
+      "id": "unfilled-pending-gate",
+      "summary": "Do not sidebar-prompt for agreement checkboxes or profile-answerable gaps after draft"
+    },
+    {
+      "id": "identity-paths",
+      "summary": "Include linkedin_url, location, country in identity auto-fill paths"
+    },
+    {
+      "id": "disability-signature-name",
+      "summary": "Resolve full_name from profile.full_name / user.name for Lever EEO signature"
+    },
+    {
+      "id": "consent-wildcard",
+      "summary": "Treat i certify / i have read / applicant statement as consent checkbox answers"
+    }
+  ],
+  "remaining_gaps": [
+    "Lever current location autocomplete and company/org not always filled",
+    "Job-specific location selects correctly left for user",
+    "LLM draft-all stream sometimes returns 0 batches (NanoGPT flakiness) - deterministic stages mitigate"
+  ],
+  "commits": []
+}

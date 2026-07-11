@@ -2752,6 +2752,10 @@ const AutoCVApplyFormHeuristics = (() => {
         return /\bprivacy policy\b/.test(normalized)
             || /\bconsent\b/.test(normalized)
             || /\bi agree\b/.test(normalized)
+            || /\bi certify\b/.test(normalized)
+            || /\bi have read\b/.test(normalized)
+            || /\bi understand\b/.test(normalized)
+            || /\bapplicant statement\b/.test(normalized)
             || /^yes\b/.test(normalized)
             || /\bfuture job\b/.test(normalized);
     }

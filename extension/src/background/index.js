@@ -1363,7 +1363,12 @@ async function fillRevealedDisabilitySignatureFields(tabId, formFrameId, profile
         return 0;
     }
 
-    const fullName = String(profileData?.full_name || '').trim();
+    const fullName = String(
+        profileData?.full_name
+        || profileData?.profile?.full_name
+        || profileData?.user?.name
+        || '',
+    ).trim();
     const today = new Date();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
@@ -1944,6 +1949,8 @@ async function runDraftAll(tabId, e2eOptions = null) {
             memo: (count) => `Applying ${count} saved answer(s)…`,
             reference: (count) => `Applying ${count} reference field(s)…`,
             identity: (count) => `Applying ${count} profile field(s)…`,
+            preference: (count) => `Applying ${count} preference field(s)…`,
+            agreement: (count) => `Applying ${count} agreement checkbox(es)…`,
             eeo: (count) => `Applying ${count} voluntary EEO field(s)…`,
         };
 
@@ -1975,7 +1982,11 @@ async function runDraftAll(tabId, e2eOptions = null) {
                     ? 'apply.references'
                     : stage.type === 'eeo'
                         ? 'apply.eeo'
-                        : 'apply.identity';
+                        : stage.type === 'preference'
+                            ? 'apply.preference'
+                            : stage.type === 'agreement'
+                                ? 'apply.agreement'
+                                : 'apply.identity';
 
             perf.start(perfPhase);
             const applyResult = await applyDraftBatchToTab(
@@ -1991,7 +2002,11 @@ async function runDraftAll(tabId, e2eOptions = null) {
                     ? 'draft-all.references'
                     : stage.type === 'eeo'
                         ? 'draft-all.eeo'
-                        : 'draft-all.identity';
+                        : stage.type === 'preference'
+                            ? 'draft-all.preference'
+                            : stage.type === 'agreement'
+                                ? 'draft-all.agreement'
+                                : 'draft-all.identity';
 
             logInfo('background', logPhase, `Applied ${stage.type} profile fields`, {
                 count: stageCount,
