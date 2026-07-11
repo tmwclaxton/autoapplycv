@@ -3,6 +3,7 @@ import {
     buildPendingFieldsFromProfileGaps,
     mergePendingFields,
     partitionBatchAnswers,
+    partitionEeoDeclineFields,
     partitionIdentityProfileFields,
     partitionPriorEmployerContactFields,
     partitionReferenceProfileFields,
@@ -40,6 +41,9 @@ export function buildDraftAllApplyPlan({
     remainingFields = priorEmployerPartition.remainingFields;
     pendingFields = mergePendingFields(pendingFields, priorEmployerPartition.pendingFields);
 
+    const eeoPartition = partitionEeoDeclineFields(remainingFields);
+    remainingFields = eeoPartition.remainingFields;
+
     const applyStages = [];
 
     if (memoAnswers.length > 0) {
@@ -52,6 +56,10 @@ export function buildDraftAllApplyPlan({
 
     if (identityPartition.identityAnswers.length > 0) {
         applyStages.push({ type: 'identity', answers: identityPartition.identityAnswers });
+    }
+
+    if (eeoPartition.eeoAnswers.length > 0) {
+        applyStages.push({ type: 'eeo', answers: eeoPartition.eeoAnswers });
     }
 
     return {

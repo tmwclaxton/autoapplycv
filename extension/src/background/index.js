@@ -1347,6 +1347,76 @@ function inventoryFieldsToDraftShape(inventoryFields) {
     }));
 }
 
+/**
+ * Lever reveals disability signature/date inputs after the disability select changes.
+ * Fill them from profile when they appear during the EEO stage.
+ */
+async function fillRevealedDisabilitySignatureFields(tabId, formFrameId, profileData) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    let snapshot;
+
+    try {
+        const snapshotResponse = await collectSnapshotFromTab(tabId, formFrameId);
+        snapshot = snapshotResponse?.snapshot;
+    } catch {
+        return 0;
+    }
+
+    const fullName = String(profileData?.full_name || '').trim();
+    const today = new Date();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const yyyy = String(today.getFullYear());
+    const todayUs = `${mm}/${dd}/${yyyy}`;
+    const answers = [];
+
+    for (const element of snapshot?.elements || []) {
+        const name = String(element?.dom?.name || '');
+        const label = String(element?.question || element?.label || '').toLowerCase();
+
+        if (!element?.ref) {
+            continue;
+        }
+
+        if (name === 'eeo[disabilitySignature]' || (label === 'name' && name.includes('disability'))) {
+            if (fullName) {
+                answers.push({
+                    ref: element.ref,
+                    label: element.question || element.label || 'name',
+                    field_type: element.field_type || 'text',
+                    dom: element.dom || null,
+                    answer: fullName,
+                });
+            }
+        }
+
+        if (name === 'eeo[disabilitySignatureDate]' || (label === 'date' && name.includes('disability'))) {
+            answers.push({
+                ref: element.ref,
+                label: element.question || element.label || 'date',
+                field_type: element.field_type || 'text',
+                dom: element.dom || null,
+                answer: todayUs,
+            });
+        }
+    }
+
+    if (answers.length === 0) {
+        return 0;
+    }
+
+    const applyResult = await applyDraftBatchToTab(tabId, answers, formFrameId);
+
+    logInfo('background', 'draft-all.eeo', 'Filled revealed disability signature fields', {
+        count: answers.length,
+        success: applyResult?.success,
+        applied: applyResult?.applied,
+    }, tabId);
+
+    return Number(applyResult?.applied || 0);
+}
+
 function jobContextCacheKey(pageUrl) {
     return `jobContext:${pageUrl}`;
 }
@@ -1874,6 +1944,7 @@ async function runDraftAll(tabId, e2eOptions = null) {
             memo: (count) => `Applying ${count} saved answer(s)…`,
             reference: (count) => `Applying ${count} reference field(s)…`,
             identity: (count) => `Applying ${count} profile field(s)…`,
+            eeo: (count) => `Applying ${count} voluntary EEO field(s)…`,
         };
 
         for (const stage of draftPlan.applyStages) {
@@ -1902,7 +1973,9 @@ async function runDraftAll(tabId, e2eOptions = null) {
                 ? 'apply.memo'
                 : stage.type === 'reference'
                     ? 'apply.references'
-                    : 'apply.identity';
+                    : stage.type === 'eeo'
+                        ? 'apply.eeo'
+                        : 'apply.identity';
 
             perf.start(perfPhase);
             const applyResult = await applyDraftBatchToTab(
@@ -1916,7 +1989,9 @@ async function runDraftAll(tabId, e2eOptions = null) {
                 ? 'draft-all.memo'
                 : stage.type === 'reference'
                     ? 'draft-all.references'
-                    : 'draft-all.identity';
+                    : stage.type === 'eeo'
+                        ? 'draft-all.eeo'
+                        : 'draft-all.identity';
 
             logInfo('background', logPhase, `Applied ${stage.type} profile fields`, {
                 count: stageCount,
@@ -1926,6 +2001,15 @@ async function runDraftAll(tabId, e2eOptions = null) {
 
             totalFieldsFilled += Number(applyResult?.applied || stageCount || 0);
             pushDraftAnswersToSidepanelChat(0, answersToApply, fieldsByRef);
+
+            if (stage.type === 'eeo') {
+                const signatureFilled = await fillRevealedDisabilitySignatureFields(
+                    tabId,
+                    formFrameId,
+                    profileData,
+                );
+                totalFieldsFilled += signatureFilled;
+            }
         }
 
         if (draftPlan.skipsLlm) {

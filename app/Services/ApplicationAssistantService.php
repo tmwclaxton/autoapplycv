@@ -266,7 +266,8 @@ class ApplicationAssistantService
         }
 
         if ($this->isYesNoOptions($options)) {
-            $booleanToken = $this->extractBooleanAnswer($answer);
+            $booleanToken = $this->extractBooleanAnswer($answer)
+                ?? $this->extractAgeThresholdBoolean($question['label'] ?? '', $answer);
 
             if ($booleanToken !== null) {
                 $matched = $this->matchAnswerToOption($booleanToken, $options);
@@ -284,16 +285,54 @@ class ApplicationAssistantService
 
     /**
      * @param  array<int, string>  $options
+     * @return array<int, string>
+     */
+    private function meaningfulChoiceOptions(array $options): array
+    {
+        $filtered = [];
+
+        foreach ($options as $option) {
+            if (! is_string($option)) {
+                continue;
+            }
+
+            $trimmed = trim($option);
+
+            if ($trimmed === '' || $this->isPlaceholderChoiceOption($trimmed)) {
+                continue;
+            }
+
+            $filtered[] = $trimmed;
+        }
+
+        return $filtered;
+    }
+
+    private function isPlaceholderChoiceOption(string $option): bool
+    {
+        $normalized = $this->normalizeQuestionLabel($option);
+
+        if ($normalized === '') {
+            return true;
+        }
+
+        return preg_match('/^(select an option|choose an option|choose one|please select|please choose|select(\s*\.\.\.?)?|--)$/u', $normalized) === 1;
+    }
+
+    /**
+     * @param  array<int, string>  $options
      */
     private function isYesNoOptions(array $options): bool
     {
-        if (count($options) !== 2) {
+        $meaningful = $this->meaningfulChoiceOptions($options);
+
+        if (count($meaningful) !== 2) {
             return false;
         }
 
         $normalized = array_map(
             fn (string $option): string => $this->normalizeQuestionLabel($option),
-            $options,
+            $meaningful,
         );
 
         sort($normalized);
@@ -328,6 +367,29 @@ class ApplicationAssistantService
         }
 
         return null;
+    }
+
+    private function extractAgeThresholdBoolean(string $label, string $answer): ?string
+    {
+        if (preg_match('/\b(?:over|above|at least|older than)\s+(?:the\s+)?age\s+of\s+(\d{1,3})\b/ui', $label, $thresholdMatch) !== 1
+            && preg_match('/\b(\d{1,3})\s*\+\s*(?:years?\s+old)?\b/ui', $label, $thresholdMatch) !== 1) {
+            return null;
+        }
+
+        $threshold = (int) $thresholdMatch[1];
+        $age = null;
+
+        if (preg_match('/(?:^(?:i am|i\'m)\s*(\d{1,3})\b|\b(\d{1,3})\s*(?:years?|yrs?)\s*old\b)/ui', $answer, $ageMatch) === 1) {
+            $age = (int) ($ageMatch[1] !== '' ? $ageMatch[1] : $ageMatch[2]);
+        } elseif (preg_match('/^\d{1,3}$/u', trim($answer)) === 1) {
+            $age = (int) trim($answer);
+        }
+
+        if ($age === null) {
+            return null;
+        }
+
+        return $age >= $threshold ? 'yes' : 'no';
     }
 
     /**

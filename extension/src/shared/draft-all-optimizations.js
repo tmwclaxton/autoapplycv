@@ -351,9 +351,12 @@ export function enrichApplyAnswers(answers, fieldsByRef, options = {}) {
     return (answers || []).map((answer) => {
         const field = fieldsByRef?.get?.(answer.ref);
         const label = answer.label || field?.label || field?.question || '';
+        const fieldType = answer.field_type || field?.field_type || null;
+        const fieldOptions = answer.options || field?.options || null;
         const normalizedAnswer = normalizeFieldAnswerForQuestion(label, answer.answer, {
             profileYears,
-            fieldType: answer.field_type || field?.field_type || null,
+            fieldType,
+            options: fieldOptions,
         });
 
         if (!field) {
@@ -366,7 +369,8 @@ export function enrichApplyAnswers(answers, fieldsByRef, options = {}) {
         return {
             ...answer,
             answer: normalizedAnswer,
-            field_type: answer.field_type || field.field_type || 'text',
+            field_type: fieldType || 'text',
+            options: fieldOptions,
             dom: answer.dom || field.dom || null,
             data_field_path: answer.data_field_path || field.dom?.data_field_path || null,
         };

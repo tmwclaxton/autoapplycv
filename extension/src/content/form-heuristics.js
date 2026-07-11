@@ -161,7 +161,7 @@ const AutoCVApplyFormHeuristics = (() => {
         return normalize(stripped).replace(/[^\w\s>\/-]/g, '').replace(/\s+/g, ' ').trim();
     }
 
-    const PLACEHOLDER_SELECT_OPTION_PATTERN = /^(select an option|choose an option|choose one|please select|please choose|select\.\.\.|--)$/i;
+    const PLACEHOLDER_SELECT_OPTION_PATTERN = /^(select an option|choose an option|choose one|please select|please choose|select\s*\.\.\.?|--)$/i;
 
     const PHONE_CALLING_CODE_TO_ISO = [
         ['971', 'AE'], ['966', 'SA'], ['972', 'IL'], ['886', 'TW'], ['852', 'HK'],
@@ -294,6 +294,15 @@ const AutoCVApplyFormHeuristics = (() => {
                     || normalizedValue.includes(text)
                     || val.includes(normalizedValue)
                     || normalizedValue.includes(val);
+            });
+        }
+
+        if (!match) {
+            match = validOptions.find((option) => {
+                const text = (option.textContent || '').replace(/\s+/g, ' ').trim();
+                const val = String(option.value || '');
+
+                return optionMatchesAnswer(text, value) || optionMatchesAnswer(val, value);
             });
         }
 

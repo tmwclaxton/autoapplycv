@@ -151,13 +151,17 @@ const EEO_QUESTION_PATTERNS = [
     /\bgender identity\b/i,
     /\bgender\b/i,
     /\brace(?:\s+or\s+|\s+and\s+)ethnicity\b/i,
+    /\bethnicity\b/i,
+    /\brace\b/i,
     /\bveteran status\b/i,
+    /\bveteran\b/i,
     /\bdisability status\b/i,
+    /\bdisability\b/i,
     /\blgbtq\+?\b/i,
     /\bsexual orientation\b/i,
     /\bdecline to self identify\b/i,
     /\bprefer not to say\b/i,
-    /\beeoc\b/i,
+    /\beeoc?\b/i,
 ];
 
 const EDUCATION_QUESTION_PATTERNS = [
@@ -693,6 +697,56 @@ export function isEeoQuestionLabel(label) {
     }
 
     return EEO_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
+const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|self|disclose)|i decline/i;
+
+export function resolveEeoDeclineOption(field) {
+    const label = field?.label || field?.question || '';
+
+    if (!isEeoQuestionLabel(label)) {
+        return '';
+    }
+
+    const options = Array.isArray(field?.options) ? field.options : [];
+
+    for (const option of options) {
+        const text = String(option ?? '').trim();
+
+        if (text !== '' && EEO_DECLINE_OPTION_PATTERN.test(text)) {
+            return text;
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Fill voluntary EEO selects with decline options without calling the LLM.
+ */
+export function partitionEeoDeclineFields(fields) {
+    const eeoAnswers = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const decline = resolveEeoDeclineOption(field);
+
+        if (decline) {
+            eeoAnswers.push({
+                id: field.id,
+                ref: field.ref,
+                label: field.label || field.question || '',
+                field_type: field.field_type || 'select',
+                options: field.options ?? null,
+                dom: field.dom || null,
+                answer: decline,
+            });
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { eeoAnswers, remainingFields };
 }
 
 export function isEducationQuestionLabel(label) {
@@ -1494,6 +1548,14 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
 
             if (isMeaningfulAnswer(profileFallback)) {
                 resolvedAnswer = profileFallback;
+            }
+        }
+
+        if (!isMeaningfulAnswer(resolvedAnswer)) {
+            const declineOption = resolveEeoDeclineOption(field);
+
+            if (isMeaningfulAnswer(declineOption)) {
+                resolvedAnswer = declineOption;
             }
         }
 
