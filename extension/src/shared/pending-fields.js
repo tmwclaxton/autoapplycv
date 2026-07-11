@@ -1162,7 +1162,46 @@ export function isProfileMappingMismatch(field, mapping) {
         return true;
     }
 
+    // Country-specific work auth / sponsorship must go through NanoGPT - a UK
+    // "legally authorized" setting must not answer "authorized to work in the US".
+    if (
+        mapping
+        && (
+            mapping.path === 'application_settings.legally_authorized'
+            || mapping.path === 'application_settings.visa_sponsorship'
+        )
+        && isCountrySpecificWorkAuthQuestion(label, field?.context)
+    ) {
+        return true;
+    }
+
     return false;
+}
+
+const NAMED_WORK_AUTH_COUNTRIES = [
+    ['united states', 'usa', 'u.s.', 'u.s.a', 'america'],
+    ['united kingdom', 'u.k.', 'britain', 'england', 'scotland', 'wales'],
+    ['germany', 'deutschland'],
+    ['france'],
+    ['canada'],
+    ['australia'],
+    ['ireland'],
+    ['netherlands'],
+    ['poland'],
+    ['spain'],
+    ['italy'],
+    ['india'],
+    ['singapore'],
+];
+
+function isCountrySpecificWorkAuthQuestion(label, context = '') {
+    const haystack = `${label || ''} ${context || ''}`.toLowerCase();
+
+    if (!/\b(authori[sz]ed|eligible|right to work|sponsorship|visa|work permit)\b/.test(haystack)) {
+        return false;
+    }
+
+    return NAMED_WORK_AUTH_COUNTRIES.some((aliases) => aliases.some((alias) => haystack.includes(alias)));
 }
 
 export function resolveProfileMappingForLabel(label, profileData = null, dom = null) {

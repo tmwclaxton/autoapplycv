@@ -136,6 +136,45 @@ test('buildDraftAllApplyPlan applies preference and agreement fields before LLM'
     assert.deepEqual(plan.llmFields.map((field) => field.ref).sort(), ['f2', 'f3']);
 });
 
+test('buildDraftAllApplyPlan leaves country-specific work auth for the LLM', () => {
+    const plan = buildDraftAllApplyPlan({
+        fields: [
+            {
+                id: 0,
+                ref: 'f0',
+                label: 'Are you authorized to work in the United States for any employer without requiring sponsorship now or in the future?',
+                field_type: 'radio',
+                options: ['YES', 'NO'],
+            },
+            {
+                id: 1,
+                ref: 'f1',
+                label: 'Do you require visa sponsorship?',
+                field_type: 'select',
+                options: ['Yes', 'No'],
+            },
+        ],
+        profileData: {
+            ...profileData,
+            country: 'United Kingdom',
+            application_settings: {
+                ...profileData.application_settings,
+                visa_sponsorship: 'no',
+                legally_authorized: 'yes',
+            },
+        },
+        questionMemo: {},
+    });
+
+    assert.equal(plan.applyStages.some((stage) => stage.type === 'preference'), true);
+    const preference = plan.applyStages.find((stage) => stage.type === 'preference');
+    assert.equal(preference.answers.length, 1);
+    assert.equal(preference.answers[0].ref, 'f1');
+    assert.equal(preference.answers[0].answer, 'No');
+    assert.equal(plan.llmFields.length, 1);
+    assert.equal(plan.llmFields[0].ref, 'f0');
+});
+
 test('partitionDraftAllBatchAnswers keeps identity answers over null LLM output', () => {
     const fieldsByRef = new Map([
         ['f1', { ref: 'f1', label: 'First name', field_type: 'text' }],

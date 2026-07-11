@@ -338,21 +338,30 @@ const AutoCVApplyFieldInventory = (() => {
     }
 
     function appendSnapshotFromRoot(root, profile, settings, memo, merged) {
-        AutoCVApplyFormHeuristics.eachDraftableField(root, profile, settings, memo, (field, target, roleRadios) => {
-            const anchor = roleRadios?.[0] || target;
-            const ref = registerTarget(target, roleRadios);
+        // Inventory must surface every application question, including already-filled
+        // ones - Draft All still uses eachDraftableField without includeFilled.
+        AutoCVApplyFormHeuristics.eachDraftableField(
+            root,
+            profile,
+            settings,
+            memo,
+            (field, target, roleRadios) => {
+                const anchor = roleRadios?.[0] || target;
+                const ref = registerTarget(target, roleRadios);
 
-            merged.elements.push({
-                ref,
-                question: field.label,
-                field_type: field.field_type,
-                max_chars: field.max_chars,
-                options: field.options,
-                required: resolveFieldRequired(anchor),
-                context: anchor ? getContextText(anchor) : null,
-                dom: buildDomMetadata(target, roleRadios),
-            });
-        });
+                merged.elements.push({
+                    ref,
+                    question: field.label,
+                    field_type: field.field_type,
+                    max_chars: field.max_chars,
+                    options: field.options,
+                    required: resolveFieldRequired(anchor),
+                    context: anchor ? getContextText(anchor) : null,
+                    dom: buildDomMetadata(target, roleRadios),
+                });
+            },
+            { includeFilled: true },
+        );
 
         merged.controls.push(...collectNavigationControls(root));
     }
@@ -719,7 +728,7 @@ const AutoCVApplyFieldInventory = (() => {
                 data_field_path: dom.data_field_path,
                 updated_at: Date.now(),
             };
-        });
+        }, { includeFilled: true });
 
         return resolved;
     }

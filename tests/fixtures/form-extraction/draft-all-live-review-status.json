@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T08:30:00+01:00",
+  "updated_at": "2026-07-11T08:33:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -89,6 +89,18 @@
       "notes": [
         "Resume + Twitter pending; no validation errors; stayed on apply URL"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/applause-4/j/426ACF0F2D/apply/",
+      "ats": "workable",
+      "title": "Senior Product Manager - Applause",
+      "result": "pass_with_notes",
+      "notes": [
+        "LLM drafted experience Yes/No and summary/cover letter",
+        "Preference wrongly answered US work-auth Yes - fixed by country-specific mismatch",
+        "Cover letter wrongly said Aignostics (stale job context) - follow up",
+        "Inventory previously hid filled radios - fixed includeFilled"
+      ]
     }
   ],
   "fixes": [
@@ -127,6 +139,14 @@
     {
       "id": "llm-over-eeo-hardcode",
       "summary": "Stop auto-filling EEO declines; send those questions through NanoGPT Draft All"
+    },
+    {
+      "id": "country-specific-work-auth-to-llm",
+      "summary": "Do not map US/DE/etc work-auth questions to generic legally_authorized - send to NanoGPT"
+    },
+    {
+      "id": "inventory-include-filled",
+      "summary": "get_field_inventory lists filled questions too so nothing looks unread"
     }
   ],
   "remaining_gaps": [
@@ -144,11 +164,10 @@
     "55bbe2d",
     "dd3d317",
     "07ffe7f6",
-    "cc9533a1",
-    "pending-llm-rebalance"
+    "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 10,
+    "forms_tested_count": 11,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -158,7 +177,7 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "Rebalanced toward NanoGPT for varied questions after user feedback; campaign continues to 20:00 London."
+    "verdict": "User feedback applied: EEO+country work-auth to LLM; inventory reads filled fields; campaign continues to 20:00."
   },
   "user_feedback": {
     "at": "2026-07-11T08:28:00+01:00",

@@ -5634,7 +5634,8 @@ const AutoCVApplyFormHeuristics = (() => {
         return getQuestionLabel(element).length >= 3;
     }
 
-    function eachDraftableField(root, profile, settings, memo, callback) {
+    function eachDraftableField(root, profile, settings, memo, callback, options = {}) {
+        const includeFilled = options.includeFilled === true;
         const seen = new Set();
         const processedGroups = new Set();
         let id = 0;
@@ -5646,7 +5647,7 @@ const AutoCVApplyFormHeuristics = (() => {
                 continue;
             }
 
-            if (isAshbyYesNoAnswered(buttons, dataFieldPath, root)) {
+            if (!includeFilled && isAshbyYesNoAnswered(buttons, dataFieldPath, root)) {
                 continue;
             }
 
@@ -5670,7 +5671,7 @@ const AutoCVApplyFormHeuristics = (() => {
                 continue;
             }
 
-            if (isOracleSelectPillAnswered(buttons)) {
+            if (!includeFilled && isOracleSelectPillAnswered(buttons)) {
                 continue;
             }
 
@@ -5701,7 +5702,11 @@ const AutoCVApplyFormHeuristics = (() => {
 
                 processedGroups.add(groupName);
 
-                if (!elementNeedsDraft(element, profile, settings, memo)) {
+                if (!includeFilled && !elementNeedsDraft(element, profile, settings, memo)) {
+                    continue;
+                }
+
+                if (includeFilled && isSiteSearchChrome(element)) {
                     continue;
                 }
 
@@ -5715,7 +5720,7 @@ const AutoCVApplyFormHeuristics = (() => {
                 const identity = draftableIdentityKey(element, label, { groupName });
                 const labelIdentity = `label:${label}`;
 
-                if (seen.has(identity) || seen.has(labelIdentity)) {
+                if (label.length < 3 || seen.has(identity) || seen.has(labelIdentity)) {
                     continue;
                 }
 
@@ -5735,14 +5740,27 @@ const AutoCVApplyFormHeuristics = (() => {
                 continue;
             }
 
-            if (!elementNeedsDraft(element, profile, settings, memo)) {
+            if (!includeFilled && !elementNeedsDraft(element, profile, settings, memo)) {
+                continue;
+            }
+
+            if (includeFilled && isSiteSearchChrome(element)) {
+                continue;
+            }
+
+            if (includeFilled && !isVisible(element)
+                && !isAshbyStyledChoiceInput(element)
+                && !isOracleApplyFlowStyledChoiceInput(element)
+                && !isRecruiteeApplicationFormControl(element)
+                && !isLeverDeferredSurveyControl(element)
+                && !isChosenEnhancedSelect(element)) {
                 continue;
             }
 
             const label = getQuestionLabel(element);
             const identity = draftableIdentityKey(element, label);
 
-            if (seen.has(identity)) {
+            if (label.length < 3 || seen.has(identity)) {
                 continue;
             }
 
@@ -5766,7 +5784,7 @@ const AutoCVApplyFormHeuristics = (() => {
                 continue;
             }
 
-            if (isIndeedApplyComboboxFilled(combobox) && !hasVisibleValidationError(combobox)) {
+            if (!includeFilled && isIndeedApplyComboboxFilled(combobox) && !hasVisibleValidationError(combobox)) {
                 continue;
             }
 
@@ -5812,7 +5830,7 @@ const AutoCVApplyFormHeuristics = (() => {
                 continue;
             }
 
-            if (isRoleGroupAnswered(radios)) {
+            if (!includeFilled && isRoleGroupAnswered(radios)) {
                 continue;
             }
 
@@ -5837,7 +5855,7 @@ const AutoCVApplyFormHeuristics = (() => {
                 continue;
             }
 
-            if (isRoleListboxAnswered(listbox)) {
+            if (!includeFilled && isRoleListboxAnswered(listbox)) {
                 continue;
             }
 
@@ -5861,7 +5879,7 @@ const AutoCVApplyFormHeuristics = (() => {
                 continue;
             }
 
-            if (isRoleCheckboxGroupAnswered(checkboxes)) {
+            if (!includeFilled && isRoleCheckboxGroupAnswered(checkboxes)) {
                 continue;
             }
 
