@@ -1475,6 +1475,10 @@ const AutoCVApplyFormHeuristics = (() => {
                 return false;
             }
 
+            if (/^question_/i.test(id)) {
+                return false;
+            }
+
             if (element.getAttribute?.('role') === 'combobox') {
                 return false;
             }

@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T09:35:00+01:00",
+  "updated_at": "2026-07-11T10:05:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -137,6 +137,57 @@
         "LLM textareas PASS: excitement, skills, production story, product engineering, remote work",
         "Resume file still pending (known gap)",
         "Corpus: live-review-workable-hospitable-devon-fruit-20260711 + propose-expectations"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/onceuponafarm/05a3f35e-97a2-4274-93e9-c589d9251851/apply",
+      "ats": "lever",
+      "title": "Once Upon a Farm - Don't See Your Role?",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 18,
+      "reviewed_at": "2026-07-11T10:00:00+01:00",
+      "commits": ["8e951645"],
+      "fixture_id": "live-review-lever-onceuponafarm-general-20260711",
+      "notes": [
+        "URLs/LinkedIn/portfolio instant fill PASS after Lever shouldTypeCharByChar expansion",
+        "Location-input empty on retest - investigate autocomplete clear",
+        "USA gate still relocate option (profile willing_to_relocate may be true on live profile)",
+        "Visa still Yes on retest - preference may be overwritten by AI EEO batch",
+        "EEO gender/ethnicity/disability still AI-guessed - partitionEeoDeclineFields not matching Lever surveysResponses",
+        "Corpus: live-review-lever-onceuponafarm-general-20260711"
+      ]
+    },
+    {
+      "url": "https://framestore.recruitee.com/o/vfx-production-coordinator-07-2026/c/new",
+      "ats": "recruitee",
+      "title": "VFX Production Coordinator - Framestore",
+      "result": "pass_after_fix",
+      "fields_filled": 11,
+      "reviewed_at": "2026-07-11T10:02:00+01:00",
+      "commits": ["2b57324a", "6428f478"],
+      "notes": [
+        "Citizenship re-verify PASS: United Kingdom (commit 2b57324a)",
+        "Cover letter PDF attach PASS via FILL_COVER_LETTER (commit 6428f478)",
+        "CV attach, identity, visa No, pronouns He/Him, LinkedIn source, privacy checkbox OK",
+        "Salary 50000 USD job / GBP profile - note for currency conversion"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/perfectserve/jobs/6104761004",
+      "ats": "greenhouse",
+      "title": "Website Experience and CRO Manager - PerfectServe",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 13,
+      "reviewed_at": "2026-07-11T10:05:00+01:00",
+      "fixture_id": "live-review-greenhouse-perfectserve-cro-manager-20260711",
+      "notes": [
+        "LinkedIn instant fill PASS (question_* bypass)",
+        "US residence + visa preference answers apply in logs; react-select filter input reads empty in MCP",
+        "Phone country selected in logs (United Kingdom +44) - combobox display gap in read_field_values",
+        "Root cause: poisoned questionMemo applied phone to disability/SMS - fixed shouldRejectPhoneAnswerOnField",
+        "SMS consent still needs Yes/No clarify after batch rejection",
+        "EEO veteran decline PASS; gender/hispanic/disability decline pending combobox stick",
+        "Corpus: live-review-greenhouse-perfectserve-cro-manager-20260711"
       ]
     },
     {

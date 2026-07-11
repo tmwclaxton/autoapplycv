@@ -47,6 +47,7 @@ import {
     shouldClarifyScreeningTrap,
     filterPendingFieldsForInventory,
     partitionEeoDeclineFields,
+    shouldRejectPhoneAnswerOnField,
 } from '../../extension/src/shared/pending-fields.js';
 
 function assert(condition, message) {
@@ -876,6 +877,49 @@ const leverVisaField = {
 const visaAnswer = resolvePreferenceProfileAnswer(leverVisaField, ukProfile);
 
 assert(visaAnswer === 'No', 'profile visa_sponsorship false should answer No on US sponsorship question');
+
+const greenhouseUsResidenceField = {
+    ref: 'f9',
+    label: 'do you reside within the united states?',
+    field_type: 'select',
+    dom: { id: 'question_19119498004', role: 'combobox' },
+};
+const usResidenceAnswer = resolvePreferenceProfileAnswer(greenhouseUsResidenceField, ukProfile);
+
+assert(usResidenceAnswer === 'No', 'UK profile should answer No on US residence question');
+
+const greenhouseVisaField = {
+    ref: 'f10',
+    label: 'do you now or at a future date require visa sponsorship to work in the united states?',
+    field_type: 'select',
+    dom: { id: 'question_19119499004', role: 'combobox' },
+};
+const greenhouseVisaAnswer = resolvePreferenceProfileAnswer(greenhouseVisaField, ukProfile);
+
+assert(
+    greenhouseVisaAnswer === 'No',
+    'Greenhouse combobox visa question should answer No without options array',
+);
+
+assert(
+    shouldRejectPhoneAnswerOnField(
+        { label: 'disability status', field_type: 'select', dom: { id: 'disability_status' } },
+        '+447837370669',
+    ),
+    'phone answers must not apply to disability combobox fields',
+);
+
+assert(
+    shouldRejectPhoneAnswerOnField(
+        {
+            label: 'by selecting yes, i consent to receive recruiting sms messages at the phone number provided',
+            field_type: 'select',
+            dom: { id: 'question_19119501004' },
+        },
+        '+447837370669',
+    ),
+    'phone answers must not apply to SMS consent combobox fields',
+);
 
 console.log('test-pending-fields: all assertions passed');
 

@@ -8,6 +8,32 @@ import { normalizeQuestionLabel } from './draft-all-optimizations.js';
 
 export { isMeaningfulAnswer } from './draft-all/answer-utils.js';
 
+function looksLikePhoneAnswer(answer) {
+    const compact = String(answer || '').trim().replace(/\s+/g, '');
+
+    return /^\+?\d{10,15}$/.test(compact);
+}
+
+function isPhoneRelatedField(field) {
+    const label = field?.label || field?.question || '';
+    const domId = String(field?.dom?.id || '');
+    const normalized = normalizeQuestionLabel(label);
+
+    if (field?.field_type === 'tel' || domId === 'phone') {
+        return true;
+    }
+
+    return /^(?:phone(?:\s*number)?|mobile(?:\s*phone)?|cell(?:\s*phone)?|telephone)\b/i.test(normalized);
+}
+
+export function shouldRejectPhoneAnswerOnField(field, answer) {
+    if (!looksLikePhoneAnswer(answer)) {
+        return false;
+    }
+
+    return !isPhoneRelatedField(field);
+}
+
 const SALARY_MAPPINGS = [
     {
         path: 'application_settings.expected_salary_weekly',
@@ -1905,6 +1931,19 @@ function isUsLocationConfirmationQuestion(label) {
         || /confirm you(?:'re| are) based in the (?:usa|u\.s\.)/i.test(normalized);
 }
 
+function isUsResidenceQuestion(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /\breside within (?:the )?(?:usa|u\.s\.|united states)\b/i.test(normalized);
+}
+
+function resolveUsResidenceAnswer(field, profileData) {
+    const country = normalizeCountryNameForApply(readProfileValue(profileData, 'country'));
+    const isUs = /^(united states|usa|u\.s\.|u\.s\.a\.?)$/i.test(String(country || '').trim());
+
+    return isUs ? 'Yes' : 'No';
+}
+
 function resolveUsLocationConfirmationAnswer(field, profileData) {
     const options = Array.isArray(field?.options) ? field.options : [];
 
@@ -1937,21 +1976,29 @@ function resolveVisaSponsorshipPreferenceAnswer(field, profileData) {
         return '';
     }
 
-    const options = Array.isArray(field?.options) ? field.options : [];
+    const raw = readProfileValue(profileData, 'application_settings.visa_sponsorship');
+    let yesNoAnswer = '';
 
-    if (!options.some((option) => /^yes$/i.test(String(option).trim()))
-        || !options.some((option) => /^no$/i.test(String(option).trim()))) {
+    if (raw === true || /^yes\b/i.test(String(raw || '').trim())) {
+        yesNoAnswer = 'Yes';
+    } else if (raw === false || /^no\b/i.test(String(raw || '').trim())) {
+        yesNoAnswer = 'No';
+    }
+
+    if (!yesNoAnswer) {
         return '';
     }
 
-    const raw = readProfileValue(profileData, 'application_settings.visa_sponsorship');
+    const options = Array.isArray(field?.options) ? field.options : [];
+    const hasYesNoOptions = options.some((option) => /^yes$/i.test(String(option).trim()))
+        && options.some((option) => /^no$/i.test(String(option).trim()));
 
-    if (raw === true || /^yes\b/i.test(String(raw || '').trim())) {
-        return 'Yes';
+    if (hasYesNoOptions) {
+        return yesNoAnswer;
     }
 
-    if (raw === false || /^no\b/i.test(String(raw || '').trim())) {
-        return 'No';
+    if (field?.field_type === 'select' || field?.dom?.role === 'combobox') {
+        return yesNoAnswer;
     }
 
     return '';
@@ -1969,6 +2016,14 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
 
         if (isMeaningfulAnswer(usLocationAnswer)) {
             return usLocationAnswer;
+        }
+    }
+
+    if (isUsResidenceQuestion(label)) {
+        const usResidenceAnswer = resolveUsResidenceAnswer(field, profileData);
+
+        if (isMeaningfulAnswer(usResidenceAnswer)) {
+            return usResidenceAnswer;
         }
     }
 
@@ -2103,6 +2158,15 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
                 field,
                 resolvePendingProfileMapping(field, profileData),
                 'location_clarify',
+            ));
+            continue;
+        }
+
+        if (isMeaningfulAnswer(resolvedAnswer) && shouldRejectPhoneAnswerOnField(field, resolvedAnswer)) {
+            pending.push(createPendingField(
+                field,
+                resolvePendingProfileMapping(field, profileData),
+                'missing_answer',
             ));
             continue;
         }
