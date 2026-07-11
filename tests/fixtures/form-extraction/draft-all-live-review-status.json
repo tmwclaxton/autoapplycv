@@ -754,6 +754,22 @@
         "Simpler Axon variant without firearms questionnaire; EEO required fields left empty",
         "Corpus: https-job-boards-greenhouse-io-axon-jobs-6237024003"
       ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/starfaceworld/jobs/4229632005",
+      "ats": "greenhouse",
+      "title": "General Interest Form - Starface World",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 18,
+      "reviewed_at": "2026-07-11T11:25:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-starfaceworld-jobs-4229632005",
+      "notes": [
+        "US work eligible No PASS; career background/next-role textareas filled well",
+        "10-option department interest checkbox group all unchecked (required gap)",
+        "Resume pending; EEO declines empty PASS",
+        "Corpus: https-job-boards-greenhouse-io-starfaceworld-jobs-4229632005"
+      ]
     }
   ],
   "fixes": [
@@ -896,7 +912,8 @@
   ],
   "remaining_gaps": [
     "CV/resume attach works on Recruitee; verify Lever/Workable/Ashby file inputs after FILL_RESUME",
-    "Greenhouse diplome select needs option match not free text",
+    "Onsite/relocation gates sometimes Yes when London profile should decline (Freeform 5-day onsite)",
+    "Greenhouse multi-checkbox interest groups (Starface 10 options) not auto-selected",
     "Lever location autocomplete often empty; LinkedIn URL sometimes truncated on parallel apply",
     "Job-specific hybrid/commute questions need clarifying when unanswered",
     "Accidental Teamtailor submit incident - monitor validation path",
@@ -934,7 +951,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 38,
+    "forms_tested_count": 39,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -944,7 +961,7 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "38 forms reviewed; NYT fellow + Axon embedded Greenhouse captured; queue continuing until 20:00.",
+    "verdict": "39 forms reviewed (11:25 BST); Greenhouse queue active; final wrap scheduled 20:00 London.",
     "queue_pending": 4208,
     "queue_tested": 29,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
@@ -978,7 +995,8 @@
         "https-job-boards-greenhouse-io-bridgewater89-jobs-8583680002",
         "https-job-boards-greenhouse-io-doordashusa-jobs-6972250",
         "https-job-boards-greenhouse-io-thenewyorktimes-jobs-4706618005",
-        "https-job-boards-greenhouse-io-axon-jobs-6237024003"
+        "https-job-boards-greenhouse-io-axon-jobs-6237024003",
+        "https-job-boards-greenhouse-io-starfaceworld-jobs-4229632005"
       ]
     }
   },
