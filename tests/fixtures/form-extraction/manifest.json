@@ -86564,7 +86564,25 @@
       "page_url": "https://11bitstudios.recruitee.com/o/lead-designer-unannounced-project/c/new",
       "page_title": "11 bit studios - Lead Designer (Unannounced Project) - Application",
       "notes": "Live review 2026-07-11. Edge cases: Recruitee candidate.name instant fill, PhoneInput country-before-national (+7 misparsed), Warsaw hybrid location_clarify, Polish structured salary rodzaj umowy/netto-brutto, phone-country listbox timeout",
-      "tags": ["recruitee", "polish", "phone-input", "hybrid-commute", "structured-salary", "live-review"],
+      "tags": [
+        "recruitee",
+        "polish",
+        "phone-input",
+        "hybrid-commute",
+        "structured-salary",
+        "live-review"
+      ],
+      "vet_issues": []
+    },
+    {
+      "id": "live-review-ashby-capimoney-staff-fs-20260711",
+      "category": "live-review",
+      "source": "bridge",
+      "status": "draft",
+      "html_file": "live-review-ashby-capimoney-staff-fs-20260711.html",
+      "page_url": "https://jobs.ashbyhq.com/capimoney/f343f02f-196c-405d-ad77-b9fe025a1208/application",
+      "page_title": "Staff Full Stack Engineer @ Capi Money",
+      "notes": "Ashby pill radios for visa/language, location combobox autocomplete, resume file pending",
       "vet_issues": []
     }
   ]

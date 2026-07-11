@@ -140,6 +140,28 @@
         "Stale Greenhouse pending fields bleed into start_draft_all response (session bug to fix)",
         "read_field_values confirms 12/13 filled; no validation errors; stayed on apply URL"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/capimoney/f343f02f-196c-405d-ad77-b9fe025a1208/application",
+      "ats": "ashby",
+      "title": "Staff Full Stack Engineer - Capi Money",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 8,
+      "fill_rate": 0.75,
+      "reviewed_at": "2026-07-11T09:20:00+01:00",
+      "fixture_id": "live-review-ashby-capimoney-staff-fs-20260711",
+      "notes": [
+        "Inventory clean: 8 fields (visa, French, English pill radios, identity, resume, location combobox, interest)",
+        "Identity PASS: Toby Claxton / tmwclaxton@gmail.com",
+        "Location combobox PASS: London, Greater London, England, United Kingdom",
+        "LLM interest textarea tailored to Capi Money fintech",
+        "Visa/French/English radios filled via hidden checkboxes - verify No on visa matches profile (visa_sponsorship=no)",
+        "French unchecked (No) - OK if profile has no French",
+        "Resume file pending (known gap)",
+        "Stale pending fix verified: only resume in pending, no Greenhouse bleed",
+        "Corpus: live-review-ashby-capimoney-staff-fs-20260711"
+      ]
     }
   ],
   "fixes": [
@@ -267,7 +289,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 13,
+    "forms_tested_count": 14,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -292,7 +314,8 @@
         "promote to curated/smoke if high-value"
       ],
       "fixtures_captured_this_session": [
-        "live-review-recruitee-11bit-lead-designer-20260711"
+        "live-review-recruitee-11bit-lead-designer-20260711",
+        "live-review-ashby-capimoney-staff-fs-20260711"
       ]
     }
   },
