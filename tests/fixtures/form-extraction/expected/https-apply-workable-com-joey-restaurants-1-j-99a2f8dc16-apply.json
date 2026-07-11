@@ -1,7 +1,7 @@
 {
   "id": "https-apply-workable-com-joey-restaurants-1-j-99a2f8dc16-apply",
-  "min_fields": 51,
-  "exact_field_count": 51,
+  "min_fields": 18,
+  "exact_field_count": 18,
   "fields": [
     {
       "question": "first name",
@@ -132,7 +132,7 @@
       "dom": {
         "tag": "input",
         "type": "file",
-        "id": "input_files_input_EuF2HHS05n8Hw6Ki",
+        "id": "input_files_input_KnRmDi0nBOYONJj1",
         "name": null,
         "data_testid": null,
         "role": null,
@@ -152,7 +152,7 @@
       "dom": {
         "tag": "input",
         "type": "file",
-        "id": "input_files_input_vuPioT8blLmbsyvi",
+        "id": "input_files_input_g0POWVdLzAIw4bnE",
         "name": null,
         "data_testid": null,
         "role": null,
@@ -188,14 +188,14 @@
       "field_type": "radio",
       "max_chars": null,
       "options": [
-        "YES",
-        "NO"
+        "yes",
+        "no"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "radio",
-        "id": "mt8AgXECcG6QJpUb",
+        "id": "TqzIkKZ1V7YTwB29",
         "name": "CA_20647",
         "data_testid": null,
         "role": null,
@@ -211,14 +211,14 @@
       "field_type": "radio",
       "max_chars": null,
       "options": [
-        "YES",
-        "NO"
+        "yes",
+        "no"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "radio",
-        "id": "wiMMUgzs7DCZWoJy",
+        "id": "tKpADP40RtgwDgCA",
         "name": "CA_36043",
         "data_testid": null,
         "role": null,
@@ -234,14 +234,14 @@
       "field_type": "radio",
       "max_chars": null,
       "options": [
-        "Yes, I have been convicted of a criminal offense that is related to the job description.",
-        "No, I have not been convicted of a criminal offense that is related to the job description."
+        "yes, i have been convicted of a criminal offense that is related to the job description.",
+        "no, i have not been convicted of a criminal offense that is related to the job description."
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "radio",
-        "id": "EFyXemkxqDi6Dad2",
+        "id": "QHxY910LQCWrTG4q",
         "name": "CA_49144",
         "data_testid": null,
         "role": null,
@@ -277,763 +277,15 @@
       "field_type": "radio",
       "max_chars": null,
       "options": [
-        "YES",
-        "NO"
+        "yes",
+        "no"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "radio",
-        "id": "uYWTXqxLM97P9rSC",
+        "id": "iae26zfoCGlJWaOR",
         "name": "QA_9003213",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.applied in store svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.applied in store",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Applied in store"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_FbFgz0u9hOBISSoa",
-        "name": "4809467",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.referred by a joey employee svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.referred by a joey employee",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Referred by a JOEY employee"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_FbFgz0u9hOBISSoa",
-        "name": "4809468",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.invited online to apply in person svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.invited online to apply in person",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Invited online to apply in person"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_FbFgz0u9hOBISSoa",
-        "name": "4809469",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.other svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.other",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Other"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_FbFgz0u9hOBISSoa",
-        "name": "4809470",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.guest services team svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.guest services team",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Guest Services Team"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809471",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.server liaison svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.server liaison",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Server Liaison"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809472",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.server svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.server",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Server"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809473",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.bartender svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.bartender",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Bartender"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809474",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.shift manager svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.shift manager",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Shift Manager"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809475",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.restaurant manager svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.restaurant manager",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Restaurant Manager"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809476",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.accelerated leadership program (front of house) svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.accelerated leadership program (front of house)",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Accelerated Leadership Program (Front of House)"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809477",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.dishwasher svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.dishwasher",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Dishwasher"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809478",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.line cook svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.line cook",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Line Cook"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809479",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.prep cook svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.prep cook",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Prep Cook"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809480",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.grill cook svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.grill cook",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Grill Cook"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809481",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.sushi chef svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.sushi chef",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Sushi Chef"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809482",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.sous chef svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.sous chef",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Sous Chef"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809483",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.jr. sous chef svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.jr. sous chef",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Jr. Sous Chef"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809484",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.kitchen leader svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.kitchen leader",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Kitchen Leader"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809485",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.accelerated leadership program (back of house) svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.accelerated leadership program (back of house)",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Accelerated Leadership Program (Back of House)"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": "4809486",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.monday am svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.monday am",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Monday AM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809487",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.monday pm svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.monday pm",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Monday PM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809488",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.tuesday am svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.tuesday am",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Tuesday AM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809489",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.tuesday pm svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.tuesday pm",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Tuesday PM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809490",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.wednesday am svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.wednesday am",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Wednesday AM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809491",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.wednesday pm svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.wednesday pm",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Wednesday PM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809492",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.thursday am svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.thursday am",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Thursday AM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809493",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.thursday pm svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.thursday pm",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Thursday PM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809494",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.friday am svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.friday am",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Friday AM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809495",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.friday pm svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.friday pm",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Friday PM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809496",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.saturday am svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.saturday am",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Saturday AM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809497",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.saturday pm svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.saturday pm",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Saturday PM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809498",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.sunday am svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.sunday am",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Sunday AM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809499",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.sunday pm svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.sunday pm",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Sunday PM"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_G8Qum0l7rcqlOP2L",
-        "name": "4809500",
         "data_testid": null,
         "role": null,
         "data_field_path": null,
@@ -1048,19 +300,19 @@
       "field_type": "checkbox",
       "max_chars": null,
       "options": [
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser."
+        "applied in store",
+        "referred by a joey employee",
+        "invited online to apply in person",
+        "other"
       ],
-      "required": true,
+      "required": false,
       "dom": {
-        "tag": "div",
-        "type": null,
-        "id": "input_FbFgz0u9hOBISSoa",
-        "name": null,
+        "tag": "input",
+        "type": "checkbox",
+        "id": "input_ncMpu4TvRYQgh8Ef",
+        "name": "4809467",
         "data_testid": null,
-        "role": "group",
+        "role": null,
         "data_field_path": null,
         "placeholder": null,
         "min": null,
@@ -1073,31 +325,31 @@
       "field_type": "checkbox",
       "max_chars": null,
       "options": [
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser."
+        "guest services team",
+        "server liaison",
+        "server",
+        "bartender",
+        "shift manager",
+        "restaurant manager",
+        "accelerated leadership program (front of house)",
+        "dishwasher",
+        "line cook",
+        "prep cook",
+        "grill cook",
+        "sushi chef",
+        "sous chef",
+        "jr. sous chef",
+        "kitchen leader",
+        "accelerated leadership program (back of house)"
       ],
-      "required": true,
+      "required": false,
       "dom": {
-        "tag": "div",
-        "type": null,
-        "id": "input_LAW8x7zGOVTExxqm",
-        "name": null,
+        "tag": "input",
+        "type": "checkbox",
+        "id": "input_ystRKUevTVsmhVna",
+        "name": "4809471",
         "data_testid": null,
-        "role": "group",
+        "role": null,
         "data_field_path": null,
         "placeholder": null,
         "min": null,
@@ -1110,29 +362,49 @@
       "field_type": "checkbox",
       "max_chars": null,
       "options": [
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser."
+        "monday am",
+        "monday pm",
+        "tuesday am",
+        "tuesday pm",
+        "wednesday am",
+        "wednesday pm",
+        "thursday am",
+        "thursday pm",
+        "friday am",
+        "friday pm",
+        "saturday am",
+        "saturday pm",
+        "sunday am",
+        "sunday pm"
       ],
-      "required": true,
+      "required": false,
+      "dom": {
+        "tag": "input",
+        "type": "checkbox",
+        "id": "input_hQkGxdIB7l847N16",
+        "name": "4809487",
+        "data_testid": null,
+        "role": null,
+        "data_field_path": null,
+        "placeholder": null,
+        "min": null,
+        "max": null,
+        "question_prefix": null
+      }
+    },
+    {
+      "question": "phone",
+      "field_type": "select",
+      "max_chars": null,
+      "options": null,
+      "required": false,
       "dom": {
         "tag": "div",
         "type": null,
-        "id": "input_G8Qum0l7rcqlOP2L",
+        "id": null,
         "name": null,
         "data_testid": null,
-        "role": "group",
+        "role": "combobox",
         "data_field_path": null,
         "placeholder": null,
         "min": null,
@@ -1142,7 +414,5 @@
     }
   ],
   "controls": [],
-  "vet_notes": [
-    "Promoted by curated dual-oracle agree."
-  ]
+  "vet_notes": []
 }
