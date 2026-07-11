@@ -598,7 +598,16 @@ function profileMappingByPath(path) {
     return PROFILE_FIELD_MAPPINGS.find((mapping) => mapping.path === path) ?? null;
 }
 
+function isGreenhousePhoneCountryCombobox(dom) {
+    return dom?.id === 'country'
+        && dom?.role === 'combobox';
+}
+
 function resolveProfileMappingForDomHints(dom) {
+    if (isGreenhousePhoneCountryCombobox(dom)) {
+        return profileMappingByPath('_phone_country_dial');
+    }
+
     const hints = [dom?.id, dom?.name].filter(Boolean).join(' ').trim();
 
     if (!hints) {
@@ -1348,6 +1357,10 @@ export function resolveProfileMappingForLabel(label, profileData = null, dom = n
         return profileMappingByPath('city');
     }
 
+    if (isGreenhousePhoneCountryCombobox(dom)) {
+        return profileMappingByPath('_phone_country_dial');
+    }
+
     for (const mapping of PROFILE_FIELD_MAPPINGS) {
         if (mappingMatchesLabel(mapping, normalized)) {
             return mapping;
@@ -1875,7 +1888,8 @@ function identityPhoneApplyRank(answer) {
     }
 
     if (/country calling code|phone country code|calling code|dial code/.test(label)
-        || (pathHint.startsWith('+') && pathHint.length <= 5)) {
+        || (pathHint.startsWith('+') && pathHint.length <= 5)
+        || (answer?.dom?.id === 'country' && answer?.dom?.role === 'combobox')) {
         return 0;
     }
 

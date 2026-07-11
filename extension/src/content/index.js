@@ -1112,7 +1112,7 @@ const contentMessageListener = (message, sender, sendResponse) => {
                 const answerText = typeof answer?.answer === 'string' ? answer.answer : '';
                 const fieldType = answer?.field_type || '';
 
-                if (fieldType === 'tel') {
+                if (fieldType === 'tel' || fieldType === 'select') {
                     return 45_000;
                 }
 

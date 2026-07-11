@@ -828,6 +828,16 @@ const filtered = filterPendingFieldsForInventory(
 
 assert(filtered.length === 1 && filtered[0].label.includes('devon'), 'pending filter should match ref and label');
 
+const greenhouseCountryMapping = resolveProfileMappingForLabel('country', profileData, {
+    id: 'country',
+    role: 'combobox',
+});
+
+assert(
+    greenhouseCountryMapping?.path === '_phone_country_dial',
+    'Greenhouse #country combobox should map to phone country dial, not residence country',
+);
+
 console.log('test-pending-fields: all assertions passed');
 
 console.log('pending-fields tests passed');

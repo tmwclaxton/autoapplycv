@@ -1474,6 +1474,10 @@ const AutoCVApplyFormHeuristics = (() => {
             if (/^(first_name|last_name|email|phone)$/i.test(id)) {
                 return false;
             }
+
+            if (element.getAttribute?.('role') === 'combobox') {
+                return false;
+            }
         }
 
         if (isLeverJobsHost(element.ownerDocument || document)) {
@@ -1812,6 +1816,10 @@ const AutoCVApplyFormHeuristics = (() => {
             return readIndeedApplyComboboxValue(element);
         }
 
+        if (isGreenhousePhoneCountryCombobox(element)) {
+            return readGreenhousePhoneCountryValue(element);
+        }
+
         const shell = element.closest('.select-shell, .select__container');
         const control = element.closest('.select__control') || shell?.querySelector('.select__control');
 
@@ -1958,6 +1966,131 @@ const AutoCVApplyFormHeuristics = (() => {
 
         return /\blocation\s*\(\s*city\b/i.test(label)
             || (/\blocation\b/i.test(label) && /\b(?:city|town)\b/i.test(label));
+    }
+
+    function isGreenhousePhoneCountryCombobox(element) {
+        if (!element || !isGreenhouseApplyHost(element.ownerDocument || document)) {
+            return false;
+        }
+
+        return element.id === 'country'
+            && element.getAttribute?.('role') === 'combobox';
+    }
+
+    function getGreenhousePhoneCountryButton(element) {
+        const doc = element.ownerDocument || document;
+        const phoneInput = doc.getElementById('phone');
+        const scope = element.closest('.field-wrapper')
+            || phoneInput?.closest('.field-wrapper')
+            || element.closest('form')
+            || doc;
+
+        const listboxButton = scope.querySelector('button[aria-haspopup="listbox"]');
+
+        if (listboxButton) {
+            return listboxButton;
+        }
+
+        return Array.from(scope.querySelectorAll('button')).find((button) => (
+            /country/i.test(button.getAttribute('aria-label') || '')
+            || /country/i.test(button.textContent || '')
+        )) || null;
+    }
+
+    function readGreenhousePhoneCountryValue(element) {
+        const button = getGreenhousePhoneCountryButton(element);
+
+        if (!button) {
+            return String(element.value || '').trim() || null;
+        }
+
+        const aria = String(button.getAttribute('aria-label') || '');
+        const selectedMatch = aria.match(/\bselected\s+(.+)$/i);
+
+        if (selectedMatch?.[1]) {
+            return selectedMatch[1].replace(/\s+/g, ' ').trim();
+        }
+
+        return readPhoneCountryListboxValue(button);
+    }
+
+    async function setGreenhousePhoneCountryValue(element, value) {
+        const stringValue = String(value || '').trim();
+
+        if (!element || !stringValue) {
+            return false;
+        }
+
+        const current = readGreenhousePhoneCountryValue(element);
+
+        if (phoneCountryOptionMatches(current, stringValue)) {
+            return true;
+        }
+
+        const doc = element.ownerDocument || document;
+
+        element.focus();
+        dispatchPointerClick(element);
+        await fillTypeaheadSearchText(element, stringValue);
+
+        let options = await waitForComboboxOptions(doc, element, 1500);
+
+        if (options.length === 0) {
+            await fillTypeaheadSearchText(element, stringValue);
+            options = await waitForComboboxOptions(doc, element, 1500);
+        }
+
+        for (const option of options) {
+            const optionText = (option.textContent || option.getAttribute('aria-label') || '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (phoneCountryOptionMatches(optionText, stringValue)) {
+                dispatchPointerClick(option);
+                await sleep(120);
+                element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
+
+                const selection = readGreenhousePhoneCountryValue(element);
+
+                if (phoneCountryOptionMatches(selection, stringValue)) {
+                    heuristicsLog('info', 'apply.combobox', 'Greenhouse phone country option selected', {
+                        optionText,
+                        selection: selection?.slice(0, 80) || null,
+                    });
+
+                    return true;
+                }
+
+                heuristicsLog('info', 'apply.combobox', 'Greenhouse phone country option clicked', {
+                    optionText,
+                    selection: selection?.slice(0, 80) || null,
+                });
+
+                return true;
+            }
+        }
+
+        const button = getGreenhousePhoneCountryButton(element);
+
+        if (button) {
+            const filled = await setPhoneCountryListboxValue(button, stringValue);
+
+            heuristicsLog(filled ? 'info' : 'warn', 'apply.combobox', filled
+                ? 'Greenhouse phone country listbox value set via button'
+                : 'Greenhouse phone country listbox fill failed', {
+                valuePreview: stringValue.slice(0, 80),
+                selection: readGreenhousePhoneCountryValue(element)?.slice(0, 80) || null,
+            });
+
+            return filled;
+        }
+
+        heuristicsLog('warn', 'apply.combobox', 'Greenhouse phone country fill failed', {
+            valuePreview: stringValue.slice(0, 80),
+            optionCount: options.length,
+        });
+
+        return false;
     }
 
     async function commitGreenhouseLocationValue(element, value) {
@@ -4815,6 +4948,10 @@ const AutoCVApplyFormHeuristics = (() => {
 
         const actual = readSimpleFieldValue(target, fieldType);
 
+        if (isGreenhousePhoneCountryCombobox(target)) {
+            return phoneCountryOptionMatches(readGreenhousePhoneCountryValue(target), answer);
+        }
+
         return valueMatchesAnswer(actual, answer);
     }
 
@@ -5352,6 +5489,12 @@ const AutoCVApplyFormHeuristics = (() => {
         if (role === 'combobox') {
             if (isLinkedInGeoLocationCombobox(element)) {
                 const filled = await setLinkedInGeoLocationValue(element, value);
+
+                return filled && verifyFieldApplied(element, 'select', value);
+            }
+
+            if (isGreenhousePhoneCountryCombobox(element)) {
+                const filled = await setGreenhousePhoneCountryValue(element, value);
 
                 return filled && verifyFieldApplied(element, 'select', value);
             }
@@ -6302,7 +6445,11 @@ const AutoCVApplyFormHeuristics = (() => {
         } else if (target?.getAttribute?.('role') === 'listbox') {
             applied = setRoleListboxValue(target, answer);
         } else if (target?.getAttribute?.('role') === 'combobox') {
-            if (isIndeedApplyLocationCombobox(target)) {
+            if (isGreenhousePhoneCountryCombobox(target)) {
+                applied = await setGreenhousePhoneCountryValue(target, answer);
+            } else if (isLinkedInGeoLocationCombobox(target)) {
+                applied = await setLinkedInGeoLocationValue(target, answer);
+            } else if (isIndeedApplyLocationCombobox(target)) {
                 applied = await setIndeedApplyLocationComboboxValue(target, answer);
             } else if (isIndeedApplyResumeCombobox(target)) {
                 applied = await setIndeedApplyResumeComboboxValue(target, answer);
