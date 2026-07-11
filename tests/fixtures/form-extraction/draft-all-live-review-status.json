@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T11:25:00+01:00",
+  "updated_at": "2026-07-11T11:35:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -522,6 +522,39 @@
         "Resume file pending; location Wycombe without country",
         "Corpus: https-jobs-lever-co-civitech-7d31062f-8d78-4368-858e-e7d79fb1b1c3-apply"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/synthesia/848ccd2d-a001-436a-953f-452898f49ebe/application",
+      "ats": "ashby",
+      "title": "Senior Product Marketing Manager - Synthesia",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 8,
+      "reviewed_at": "2026-07-11T11:30:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-synthesia-848ccd2d-a001-436a-953f-452898f49ebe-applicatio",
+      "notes": [
+        "Ashby generic UK work-auth Yes + ongoing support No PASS for London location",
+        "Identity/LinkedIn/location London PASS; resume file pending",
+        "Ashby pill-button radios stored as hidden checkboxes in read_field_values",
+        "Corpus: https-jobs-ashbyhq-com-synthesia-848ccd2d-a001-436a-953f-452898f49ebe-applicatio"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/pointclickcare/ffa8caf0-bd7c-463c-8702-99e64908955f/apply",
+      "ats": "lever",
+      "title": "Sr. Product Manager - Senior Living - PointClickCare",
+      "result": "pass_with_notes",
+      "fields_filled": 16,
+      "inventory_count": 18,
+      "reviewed_at": "2026-07-11T11:35:00+01:00",
+      "fixture_id": "https-jobs-lever-co-pointclickcare-ffa8caf0-bd7c-463c-8702-99e64908955f-apply",
+      "notes": [
+        "US work auth No PASS; US sponsorship No PASS; identity/URLs PASS",
+        "Lever location autocomplete empty (required field gap); pronouns He/him LLM guess",
+        "Salary 50000 GBP on US role; EEO Prefer not to disclose PASS; disability eeo_clarify",
+        "Resume file pending",
+        "Corpus: https-jobs-lever-co-pointclickcare-ffa8caf0-bd7c-463c-8702-99e64908955f-apply"
+      ]
     }
   ],
   "fixes": [
@@ -698,7 +731,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 24,
+    "forms_tested_count": 26,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -708,9 +741,9 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "24 forms reviewed; Hatzfeld UK care gates PASS; Civitech Lever US auth No + dual EEO survey pattern captured.",
-    "queue_pending": 4215,
-    "queue_tested": 22,
+    "verdict": "26 forms reviewed; Ashby UK work-auth pattern + Lever PointClickCare US gates and EEO survey captured.",
+    "queue_pending": 4213,
+    "queue_tested": 24,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
     "corpus_capture": {
       "mandatory": true,
@@ -729,7 +762,9 @@
         "https-apply-workable-com-speexx-j-68dc6a85c7-apply",
         "https-apply-workable-com-joey-restaurants-1-j-99a2f8dc16-apply",
         "https-apply-workable-com-hatzfeld-care-j-f103a4de4c-apply",
-        "https-jobs-lever-co-civitech-7d31062f-8d78-4368-858e-e7d79fb1b1c3-apply"
+        "https-jobs-lever-co-civitech-7d31062f-8d78-4368-858e-e7d79fb1b1c3-apply",
+        "https-jobs-ashbyhq-com-synthesia-848ccd2d-a001-436a-953f-452898f49ebe-applicatio",
+        "https-jobs-lever-co-pointclickcare-ffa8caf0-bd7c-463c-8702-99e64908955f-apply"
       ]
     }
   },
