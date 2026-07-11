@@ -3,8 +3,8 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T09:20:00+01:00",
-  "extension_version": "2.25.34",
+  "updated_at": "2026-07-11T09:25:00+01:00",
+  "extension_version": "2.25.35",
   "forms_tested": [
     {
       "url": "https://jobs.lever.co/sunsrce/a5263daa-759c-417b-91d9-14135edbeac0/apply",
@@ -127,6 +127,17 @@
   "commits": [
     "9751c34",
     "a1e1148",
-    "54bc589"
-  ]
+    "54bc589",
+    "acb9817"
+  ],
+  "summary": {
+    "forms_tested_count": 4,
+    "ats_covered": [
+      "ashby",
+      "lever",
+      "workable"
+    ],
+    "commits_count": 4,
+    "verdict": "Draft All now fills preferences/agreements/EEO deterministically; clarifying questions restored for job-specific gaps; Ashby multi-checkbox over-select fixed."
+  }
 }
