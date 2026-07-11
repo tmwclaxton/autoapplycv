@@ -3282,6 +3282,39 @@ const AutoCVApplyFormHeuristics = (() => {
             .filter(Boolean);
     }
 
+    function isMutuallyExclusiveYesNoCheckboxGroup(checkboxes) {
+        if (checkboxes.length !== 2) {
+            return false;
+        }
+
+        const tokens = checkboxes.map((input) => {
+            const optionText = getOptionLabel(input);
+            const optionValue = String(input.value || '');
+
+            return extractBooleanAnswer(optionText) || extractBooleanAnswer(optionValue);
+        }).filter(Boolean);
+
+        if (tokens.length !== 2) {
+            return false;
+        }
+
+        const unique = new Set(tokens);
+
+        return unique.size === 2 && unique.has('yes') && unique.has('no');
+    }
+
+    function clearCheckboxGroupSelections(checkboxes) {
+        for (const checkbox of checkboxes) {
+            if (!checkbox.checked) {
+                continue;
+            }
+
+            setNativeChecked(checkbox, false);
+            checkbox.dispatchEvent(new Event('input', { bubbles: true }));
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
     function setCheckboxGroupValue(element, answer) {
         if (isConsentWildcardAnswer(answer) && element.type === 'checkbox' && markInputChecked(element)) {
             return true;
@@ -3338,6 +3371,23 @@ const AutoCVApplyFormHeuristics = (() => {
         let matched = 0;
         let applied = 0;
         const visibleCheckboxes = getGroupInputs(element).filter((input) => input.type === 'checkbox');
+        const yesNoExclusive = isMutuallyExclusiveYesNoCheckboxGroup(visibleCheckboxes);
+
+        if (yesNoExclusive) {
+            const booleanAnswers = answers
+                .map((candidate) => extractBooleanAnswer(candidate))
+                .filter(Boolean);
+
+            if (booleanAnswers.length > 1) {
+                answers = [booleanAnswers[booleanAnswers.length - 1]];
+            } else if (booleanAnswers.length === 1) {
+                answers = booleanAnswers;
+            } else {
+                answers = answers.slice(0, 1);
+            }
+
+            clearCheckboxGroupSelections(visibleCheckboxes);
+        }
 
         if (visibleCheckboxes.length === 1 && /^yes\b/i.test(String(answer).trim())) {
             return markInputChecked(visibleCheckboxes[0]);
@@ -3353,8 +3403,16 @@ const AutoCVApplyFormHeuristics = (() => {
 
             matched += 1;
 
+            if (yesNoExclusive) {
+                clearCheckboxGroupSelections(visibleCheckboxes);
+            }
+
             if (markInputChecked(checkbox)) {
                 applied += 1;
+            }
+
+            if (yesNoExclusive) {
+                break;
             }
         }
 
