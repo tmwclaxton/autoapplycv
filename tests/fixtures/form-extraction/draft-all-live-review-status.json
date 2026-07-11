@@ -180,6 +180,23 @@
       ]
     },
     {
+      "url": "https://apply.workable.com/hospitable/j/2C9EFD455D/apply",
+      "ats": "workable",
+      "title": "Product Engineer, Core & Connectivity - Hospitable",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 13,
+      "reviewed_at": "2026-07-11T10:45:00+01:00",
+      "fixture_id": "https-apply-workable-com-hospitable-j-2c9efd455d-apply",
+      "notes": [
+        "13-field clean inventory; SVG context on radios only",
+        "PRLM-T tech stack radio PASS (Laravel/React/Tailwind)",
+        "Devon fruit trap: screening_clarify pending but LLM guessed raspberry",
+        "Five tailored textareas PASS (Rapid7, CineArk, GrantGunner context)",
+        "Corpus: https-apply-workable-com-hospitable-j-2c9efd455d-apply"
+      ]
+    },
+    {
       "url": "https://apply.workable.com/applause-4/j/426ACF0F2D/apply/",
       "ats": "workable",
       "title": "Senior Product Manager - Applause",
@@ -208,26 +225,6 @@
         "Warsaw hybrid NOT auto-filled Tak (location_clarify) - correct for London profile",
         "CV file pending; consent f14 checked",
         "Inventory now 16 fields (f16 country listbox excluded from PhoneInput widget)"
-      ]
-    },
-    {
-      "url": "https://apply.workable.com/hospitable/j/2C9EFD455D/apply",
-      "ats": "workable",
-      "title": "Product Engineer, Core & Connectivity - Hospitable",
-      "result": "pass_with_notes",
-      "fields_filled": 12,
-      "inventory_count": 13,
-      "fill_rate": 0.92,
-      "reviewed_at": "2026-07-11T09:25:00+01:00",
-      "fixture_id": "live-review-workable-hospitable-devon-fruit-20260711",
-      "notes": [
-        "Inventory clean: 13 fields (identity, resume file, 2 screening radios, 5 textareas)",
-        "Identity PASS: Toby/Claxton/tmwclaxton@gmail.com, headline, London address",
-        "Tech stack radio PASS: PRLM-T (PHP/React/Laravel/MySQL/Tailwind)",
-        "Devon fruit screening_clarify PASS: sidebar prompts, LLM/memo guess blocked (DOM may retain prior selection until fresh page)",
-        "LLM textareas PASS: excitement, skills, production story, product engineering, remote work",
-        "Resume file still pending (known gap)",
-        "Corpus: live-review-workable-hospitable-devon-fruit-20260711 + propose-expectations"
       ]
     },
     {
