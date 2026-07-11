@@ -1563,6 +1563,18 @@ export function isPreferenceProfilePath(path) {
  * Required certification / terms checkboxes should be auto-accepted.
  * Skip marketing SMS / newsletter opt-ins unless they are the only consent copy.
  */
+export function isMarketingOrFutureConsentField(field) {
+    const label = String(field?.label || field?.question || '');
+    const optionsText = Array.isArray(field?.options) ? field.options.join(' ') : '';
+    const text = normalizeQuestionLabel(`${label} ${optionsText}`);
+
+    if (!text) {
+        return false;
+    }
+
+    return /\b(sms|text messages?|newsletter|marketing|promotional emails?|future job opportunities|contact me about|future recruitment|przyszł(?:ych|ym|e)\b.*rekrut)/i.test(text);
+}
+
 export function isAgreementCheckboxField(field) {
     if (String(field?.field_type || '').toLowerCase() !== 'checkbox') {
         return false;
@@ -1576,11 +1588,12 @@ export function isAgreementCheckboxField(field) {
         return false;
     }
 
-    if (/\b(sms|text messages?|newsletter|marketing|promotional emails?|future job opportunities|contact me about)\b/.test(text)) {
+    if (isMarketingOrFutureConsentField(field)) {
         return false;
     }
 
-    return /\b(i certify|i have read|i understand|i agree|applicant statement|terms (?:and|&) conditions|privacy policy|acknowledge|true complete and correct)\b/.test(text);
+    return /\b(i certify|i have read|i understand|i agree|applicant statement|terms (?:and|&) conditions|privacy policy|acknowledge|true complete and correct|wyrażam zgodę|polityk[aę] prywatności)\b/.test(text)
+        && !/\bprzyszł/.test(text);
 }
 
 export function resolveAgreementCheckboxAnswer(field) {
@@ -1903,11 +1916,20 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
         }
 
         if (!isMeaningfulAnswer(resolvedAnswer)) {
-            const declineOption = resolveEeoDeclineOption(field);
+            const preferenceFallback = resolvePreferenceProfileAnswer(field, profileData);
 
-            if (isMeaningfulAnswer(declineOption)) {
-                resolvedAnswer = declineOption;
+            if (isMeaningfulAnswer(preferenceFallback)) {
+                resolvedAnswer = preferenceFallback;
             }
+        }
+
+        // Never apply LLM "yes" to future-jobs / marketing opt-ins.
+        if (
+            isMeaningfulAnswer(resolvedAnswer)
+            && isMarketingOrFutureConsentField(field)
+            && /^(yes|true|1|tak|oui|ja)\b/i.test(String(resolvedAnswer).trim())
+        ) {
+            continue;
         }
 
         if (isMeaningfulAnswer(resolvedAnswer)) {
