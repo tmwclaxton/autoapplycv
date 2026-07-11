@@ -106,15 +106,18 @@
       "url": "https://11bitstudios.recruitee.com/o/lead-designer-unannounced-project/c/new",
       "ats": "recruitee",
       "title": "Lead Designer (Unannounced Project) - Polish",
-      "result": "pass_with_notes",
-      "fields_filled": 9,
+      "result": "fail_identity_pending_fix",
+      "fields_filled": 10,
       "pending_count": 3,
+      "reviewed_at": "2026-07-11T09:10:00+01:00",
       "notes": [
-        "LLM drafted hybrid Tak, team mgmt, combat design, portfolio link, source checkboxes",
-        "Current-role consent checked; future recruitment left unchecked (consent-fields fix OK)",
-        "Identity name/email/phone often empty or partial - slow React fill / batch timeout suspect",
-        "Polish salary + availability pending - added PL keyword mapping for preference path",
-        "CV file still pending"
+        "Re-verify after instant-fill: identity STILL empty (name/email); phone stuck at +48/+44 dial only",
+        "Root cause: identity APPLY_DRAFT_BATCH times out at 45s on f16 phone-country listbox before f0-f2 apply",
+        "Fix in progress: apply name/email before country; per-field 20s timeout; candidate.name DOM mapping",
+        "LLM job Qs OK when batch completes: hybrid Tak (WRONG for London profile - needs clarifying Q), combat/team prose",
+        "Salary bare 50000 not contract/net-gross format Polish question expects",
+        "Current consent checked; future recruitment unchecked (good)",
+        "CV file still pending; requires extension reload + re-test same form"
       ]
     },
     {
@@ -203,6 +206,10 @@
     {
       "id": "de-identity-keywords",
       "summary": "German vorname/nachname/land profile mapping keywords"
+    },
+    {
+      "id": "recruitee-identity-batch-order",
+      "summary": "Apply name/email before phone-country listbox; candidate.name DOM mapping; 20s per-field batch timeout"
     }
   ],
   "remaining_gaps": [
@@ -211,7 +218,7 @@
     "Lever location autocomplete often empty",
     "Job-specific hybrid/commute questions need clarifying when unanswered",
     "Accidental Teamtailor submit incident - monitor validation path",
-    "Recruitee identity React fill slow or incomplete in batch apply (instant-fill fix added, re-verify on 11 bit)",
+    "Recruitee identity: phone-country listbox blocks 45s identity batch (fix committed, reload extension to verify)",
     "Draft All pending sidebar bleeds stale fields from prior tab/session",
     "Workable screening trap questions (e.g. favourite fruit) need clarifying Q not random LLM guess",
     "form-heuristics.js still god-file (~6k lines) - next split: content/form/phone-country-listbox"

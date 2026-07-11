@@ -142,6 +142,9 @@ const PREFERENCE_PROFILE_PATHS = new Set([
 ]);
 
 const IDENTITY_DOM_PATTERNS = [
+    { path: 'full_name', pattern: /candidate\.name/i },
+    { path: 'email', pattern: /candidate\.email/i },
+    { path: 'phone', pattern: /candidate\.phone/i },
     { path: 'full_name.first', pattern: /(?:^|[\[\]_-])(?:first[_-]?name|given[_-]?name|forename)(?:$|[\[\]_-])/i },
     { path: 'full_name.last', pattern: /(?:^|[\[\]_-])(?:last[_-]?name|surname|family[_-]?name)(?:$|[\[\]_-])/i },
     { path: 'email', pattern: /(?:^|[\[\]_-])(?:email|e[_-]?mail)(?:$|[\[\]_-])/i },
@@ -1737,13 +1740,22 @@ export function partitionIdentityProfileFields(fields, profileData) {
 function identityPhoneApplyRank(answer) {
     const label = normalizeQuestionLabel(answer?.label || '');
     const pathHint = String(answer?.answer || '');
+    const domHint = [answer?.dom?.name, answer?.dom?.id].filter(Boolean).join(' ');
+
+    // Name and email first so a slow phone-country listbox cannot block the whole identity batch.
+    if (/^(full name|email address|first name|last name|email)$/.test(label)
+        || /candidate\.(name|email)/i.test(domHint)
+        || /^(first_name|last_name|email)$/i.test(domHint)) {
+        return -2;
+    }
 
     if (/country calling code|phone country code|calling code|dial code/.test(label)
         || (pathHint.startsWith('+') && pathHint.length <= 5)) {
         return 0;
     }
 
-    if (/^(phone|mobile|telephone|contact number|cell|telefon|mobile phone)/.test(label)) {
+    if (/^(phone|mobile|telephone|contact number|cell|telefon|mobile phone)/.test(label)
+        || /candidate\.phone/i.test(domHint)) {
         return 1;
     }
 

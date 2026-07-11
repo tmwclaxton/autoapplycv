@@ -1101,12 +1101,28 @@ const contentMessageListener = (message, sender, sendResponse) => {
                 return filled ? 1 : 0;
             }
 
+            const applyFieldTimeoutMs = 20_000;
+
             for (let index = 0; index < answers.length; index += 1) {
                 if (index > 0) {
                     await humanPause(240, 520);
                 }
 
-                applied += await applySingleAnswer(answers[index]);
+                const answer = answers[index];
+
+                applied += await Promise.race([
+                    applySingleAnswer(answer),
+                    new Promise((resolve) => {
+                        window.setTimeout(() => {
+                            contentLog('warn', 'apply.batch', 'Field apply timed out; continuing batch', {
+                                ref: answer?.ref,
+                                label: answer?.label,
+                                timeoutMs: applyFieldTimeoutMs,
+                            });
+                            resolve(0);
+                        }, applyFieldTimeoutMs);
+                    }),
+                ]);
             }
 
             contentLog('info', 'apply.batch', 'Batch apply complete', {
