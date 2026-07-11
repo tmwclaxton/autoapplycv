@@ -276,8 +276,17 @@ copyFileSync(
     join(SRC, 'shared/draft-all-optimizations.js'),
     join(DIST, 'draft-all-optimizations.js'),
 );
+mkdirSync(join(DIST, 'draft-all'), { recursive: true });
 copyFileSync(
-    join(SRC, 'shared/draft-all-pipeline.js'),
+    join(SRC, 'shared/draft-all/answer-utils.js'),
+    join(DIST, 'draft-all/answer-utils.js'),
+);
+copyFileSync(
+    join(SRC, 'shared/draft-all/consent-fields.js'),
+    join(DIST, 'draft-all/consent-fields.js'),
+);
+copyFileSync(
+    join(SRC, 'shared/draft-all/pipeline.js'),
     join(DIST, 'draft-all-pipeline.js'),
 );
 copyFileSync(

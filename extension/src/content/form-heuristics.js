@@ -1,5 +1,9 @@
 /**
  * Mechanical DOM helpers for job application forms: label discovery, ref-based fill, iframe traversal.
+ *
+ * Content-script form modules (incremental split under extension/src/content/form/):
+ * - phone-country-listbox (Recruitee PhoneInput) — next extraction target
+ * - labels / fill / field-scan — shared ATS logic vs platform adapters in *-auto-apply.js
  */
 const AutoCVApplyFormHeuristics = (() => {
     function heuristicsLog(level, phase, message, data) {

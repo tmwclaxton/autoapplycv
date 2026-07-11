@@ -1,5 +1,6 @@
 /**
  * Stagehand-style field inventory: stable refs, page snapshots, ref-based fill.
+ * Pairs with form-heuristics.js (fill) under extension/src/content/form/ as inventory grows.
  */
 const AutoCVApplyFieldInventory = (() => {
     function inventoryLog(level, phase, message, data) {

@@ -1,5 +1,12 @@
 import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
+import { isMeaningfulAnswer } from './draft-all/answer-utils.js';
+import {
+    isAgreementCheckboxField,
+    isMarketingOrFutureConsentField,
+} from './draft-all/consent-fields.js';
 import { normalizeQuestionLabel } from './draft-all-optimizations.js';
+
+export { isMeaningfulAnswer } from './draft-all/answer-utils.js';
 
 const SALARY_MAPPINGS = [
     {
@@ -61,6 +68,10 @@ const GENERIC_SALARY_KEYWORDS = [
     'base salary',
     'desired base salary',
     'desired compensation',
+    'oczekiwania finansowe',
+    'wynagrodzenie',
+    'kwota miesięczna',
+    'kwota roczna',
 ];
 
 const OPEN_ENDED_QUESTION_PATTERNS = [
@@ -152,15 +163,6 @@ const USER_SPECIFIC_LABEL_PATTERNS = [
     /earliest (?:start|availability)/i,
     /when can you start/i,
     /available to start/i,
-];
-
-const PLACEHOLDER_ANSWER_PATTERNS = [
-    /^choose one/i,
-    /^select\b/i,
-    /^please select/i,
-    /^-+$|^\.+$/,
-    /^n\/a$/i,
-    /^not applicable$/i,
 ];
 
 const EEO_QUESTION_PATTERNS = [
@@ -260,16 +262,6 @@ const BROAD_SALARY_PERIOD_KEYWORDS = new Set([
     'per year',
     '/year',
 ]);
-
-export function isMeaningfulAnswer(answer) {
-    if (answer === null || answer === undefined) {
-        return false;
-    }
-
-    const text = String(answer).trim();
-
-    return text !== '' && !PLACEHOLDER_ANSWER_PATTERNS.some((pattern) => pattern.test(text));
-}
 
 function salaryMappingByPath(path) {
     return SALARY_MAPPINGS.find((mapping) => mapping.path === path) ?? SALARY_MAPPINGS[2];
@@ -429,6 +421,9 @@ export function isAvailabilityQuestionLabel(label) {
         'available to start',
         'available from',
         'earliest availability',
+        'dostępność',
+        'okres wypowiedzenia',
+        'kiedy możesz dołączyć',
     ].some((keyword) => normalized.includes(keyword));
 }
 
@@ -1559,59 +1554,6 @@ export function isPreferenceProfilePath(path) {
     return PREFERENCE_PROFILE_PATHS.has(path);
 }
 
-/**
- * Required certification / terms checkboxes should be auto-accepted.
- * Skip marketing SMS / newsletter opt-ins unless they are the only consent copy.
- */
-export function isMarketingOrFutureConsentField(field) {
-    const label = String(field?.label || field?.question || '');
-    const optionsText = Array.isArray(field?.options) ? field.options.join(' ') : '';
-    const text = normalizeQuestionLabel(`${label} ${optionsText}`);
-
-    if (!text) {
-        return false;
-    }
-
-    return /\b(sms|text messages?|newsletter|marketing|promotional emails?|future job opportunities|contact me about|future recruitment|przyszł(?:ych|ym|e)\b.*rekrut)/i.test(text);
-}
-
-export function isAgreementCheckboxField(field) {
-    if (String(field?.field_type || '').toLowerCase() !== 'checkbox') {
-        return false;
-    }
-
-    const label = String(field.label || field.question || '');
-    const optionsText = Array.isArray(field.options) ? field.options.join(' ') : '';
-    const text = normalizeQuestionLabel(`${label} ${optionsText}`);
-
-    if (!text) {
-        return false;
-    }
-
-    if (isMarketingOrFutureConsentField(field)) {
-        return false;
-    }
-
-    return /\b(i certify|i have read|i understand|i agree|applicant statement|terms (?:and|&) conditions|privacy policy|acknowledge|true complete and correct|wyrażam zgodę|polityk[aę] prywatności)\b/.test(text)
-        && !/\bprzyszł/.test(text);
-}
-
-export function resolveAgreementCheckboxAnswer(field) {
-    if (!isAgreementCheckboxField(field)) {
-        return '';
-    }
-
-    const options = (Array.isArray(field.options) ? field.options : [])
-        .map((option) => String(option ?? '').trim())
-        .filter((option) => option !== '');
-
-    const affirmative = options.find((option) => (
-        /^(yes\b|i (?:agree|certify|have read|understand|accept|consent|provide))/i.test(option)
-    ));
-
-    return affirmative || options[0] || 'yes';
-}
-
 export function resolveIdentityProfileAnswer(field, profileData) {
     if (isThirdPartyContactField(field)) {
         return '';
@@ -1865,30 +1807,6 @@ export function partitionPreferenceProfileFields(fields, profileData) {
     }
 
     return { preferenceAnswers, remainingFields };
-}
-
-export function partitionAgreementCheckboxFields(fields) {
-    const agreementAnswers = [];
-    const remainingFields = [];
-
-    for (const field of fields || []) {
-        const answer = resolveAgreementCheckboxAnswer(field);
-
-        if (isMeaningfulAnswer(answer)) {
-            agreementAnswers.push({
-                ref: field.ref,
-                label: field.label || field.question || '',
-                field_type: field.field_type,
-                options: field.options ?? null,
-                dom: field.dom || null,
-                answer,
-            });
-        } else {
-            remainingFields.push(field);
-        }
-    }
-
-    return { agreementAnswers, remainingFields };
 }
 
 export function partitionBatchAnswers(answers, fieldsByRef, profileData) {

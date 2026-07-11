@@ -514,9 +514,16 @@ const { toApply: discordApply, pending: discordPending } = partitionBatchAnswers
     discordFullProfile,
 );
 
+const discordPendingLabels = discordPending.map((field) => field.label || field.question || '');
+
 assert(
-    discordPending.length === 0,
-    `Discord GH fixture with full profile and null AI answers should have 0 pending, got ${discordPending.length}`,
+    discordPendingLabels.some((label) => /\bgender\b/i.test(label)),
+    'Discord GH EEO fields should surface in sidebar when NanoGPT returns null',
+);
+
+assert(
+    !discordPendingLabels.some((label) => /^(first name|last name|email|phone)\b/i.test(label)),
+    'Discord GH identity fields should not be pending when profile is complete',
 );
 
 assert(

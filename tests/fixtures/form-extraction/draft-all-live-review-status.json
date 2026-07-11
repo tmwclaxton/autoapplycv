@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T08:33:00+01:00",
+  "updated_at": "2026-07-11T08:45:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -101,6 +101,21 @@
         "Cover letter wrongly said Aignostics (stale job context) - follow up",
         "Inventory previously hid filled radios - fixed includeFilled"
       ]
+    },
+    {
+      "url": "https://11bitstudios.recruitee.com/o/lead-designer-unannounced-project/c/new",
+      "ats": "recruitee",
+      "title": "Lead Designer (Unannounced Project) - Polish",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "pending_count": 3,
+      "notes": [
+        "LLM drafted hybrid Tak, team mgmt, combat design, portfolio link, source checkboxes",
+        "Current-role consent checked; future recruitment left unchecked (consent-fields fix OK)",
+        "Identity name/email/phone often empty or partial - slow React fill / batch timeout suspect",
+        "Polish salary + availability pending - added PL keyword mapping for preference path",
+        "CV file still pending"
+      ]
     }
   ],
   "fixes": [
@@ -145,8 +160,16 @@
       "summary": "Do not map US/DE/etc work-auth questions to generic legally_authorized - send to NanoGPT"
     },
     {
-      "id": "inventory-include-filled",
-      "summary": "get_field_inventory lists filled questions too so nothing looks unread"
+      "id": "block-future-recruitment-consent",
+      "summary": "Block LLM yes on marketing/future recruitment; Polish przyszłych rekrut pattern"
+    },
+    {
+      "id": "draft-all-module-split",
+      "summary": "shared/draft-all/{answer-utils,consent-fields,pipeline} - incremental structure refactor"
+    },
+    {
+      "id": "pl-availability-salary-keywords",
+      "summary": "Polish dostępność/wypowiedzenie and oczekiwania finansowe salary keywords"
     }
   ],
   "remaining_gaps": [
@@ -154,8 +177,31 @@
     "Greenhouse dipl\u00f4me select needs option match not free text",
     "Lever location autocomplete often empty",
     "Job-specific hybrid/commute questions need clarifying when unanswered",
-    "Accidental Teamtailor submit incident - monitor validation path"
+    "Accidental Teamtailor submit incident - monitor validation path",
+    "Recruitee identity React fill slow or incomplete in batch apply",
+    "form-heuristics.js still god-file (~6k lines) - next split: content/form/phone-country-listbox"
   ],
+  "extension_layout": {
+    "audited_at": "2026-07-11T08:40:00+01:00",
+    "layers": {
+      "content/form": "Generic ATS inventory + fill (form-heuristics, field-inventory, form-validation-errors) - splitting into form/ submodules",
+      "content/*-auto-apply": "Platform adapters (LinkedIn, Indeed, etc.)",
+      "shared/draft-all": "Draft All orchestration (pipeline, consent-fields, answer-utils)",
+      "shared/pending-fields": "Profile mapping + batch partition (trim incrementally into draft-all/)",
+      "shared/auto-apply-*": "Job-board orchestration (orchestrator still oversized)"
+    },
+    "god_files": [
+      "content/form-heuristics.js",
+      "shared/auto-apply-orchestrator.js",
+      "background/index.js",
+      "shared/pending-fields.js"
+    ],
+    "next_splits": [
+      "content/form/phone-country-listbox.js",
+      "shared/draft-all/profile-mapping.js",
+      "shared/draft-all/preference-fields.js"
+    ]
+  },
   "commits": [
     "9751c34",
     "a1e1148",
@@ -167,7 +213,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 11,
+    "forms_tested_count": 12,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -177,16 +223,16 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "User feedback applied: EEO+country work-auth to LLM; inventory reads filled fields; campaign continues to 20:00."
+    "verdict": "AI-first Draft All continues; shared/draft-all/ module split started; Polish Recruitee retested."
   },
   "user_feedback": {
-    "at": "2026-07-11T08:28:00+01:00",
-    "summary": "Prefer AI/NanoGPT over hardcoded responses; fix questions not being read (inventory/heuristics).",
+    "at": "2026-07-11T08:40:00+01:00",
+    "summary": "Prefer AI/NanoGPT; fix unread fields; break up large files with sensible extension structure.",
     "response": [
-      "Removed automatic EEO decline partition from Draft All - gender/race/etc now go to NanoGPT",
-      "Kept deterministic only for identity, clear visa/auth preferences, privacy/terms agreements, memo",
-      "Required EEO/education gaps can surface in sidebar if LLM leaves them empty",
-      "Continuing campaign with inventory checks on skipped/misread questions"
+      "Created extension/src/shared/draft-all/ (answer-utils, consent-fields, pipeline)",
+      "Documented content/form vs platform adapter layers in module headers + status JSON",
+      "Polish availability/salary keywords; consent future-jobs block verified on 11 bit",
+      "Next: content/form/phone-country-listbox extraction from form-heuristics"
     ]
   },
   "approach": {
