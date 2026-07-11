@@ -838,6 +838,13 @@ assert(
     'Greenhouse #country combobox should map to phone country dial, not residence country',
 );
 
+const citizenshipMapping = resolveProfileMappingForLabel('citizenship', profileData);
+
+assert(
+    citizenshipMapping?.path === 'country',
+    'citizenship label should map to profile country',
+);
+
 console.log('test-pending-fields: all assertions passed');
 
 console.log('pending-fields tests passed');

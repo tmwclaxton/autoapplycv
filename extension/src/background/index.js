@@ -60,6 +60,7 @@ import {
     normalizeDraftBatchAnswers,
 } from './draft-batch-chat.js';
 import { arrayBufferToBase64, base64ToBlob } from './file-transfer.js';
+import { buildCoverLetterPdfBytes, buildCoverLetterPdfFileName } from './cover-letter-pdf.js';
 import {
     applyDraftAnswerToTab,
     applyDraftBatchToTab,
@@ -510,6 +511,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     if (message.type === 'GET_CV_DOCUMENT') {
         getCvDocument().then(sendResponse).catch((err) => sendResponse({ error: err.message }));
+
+        return true;
+    }
+
+    if (message.type === 'GET_COVER_LETTER_DOCUMENT') {
+        getCoverLetterDocument(message.job || null).then(sendResponse).catch((err) => sendResponse({ error: err.message }));
 
         return true;
     }
@@ -2039,11 +2046,7 @@ async function runDraftAll(tabId, e2eOptions = null) {
                     : 'No fields required AI drafting.';
 
             if (!isAutoApplyRunning()) {
-                try {
-                    await sendTabMessage(tabId, { type: 'FILL_RESUME' }, formFrameId);
-                } catch {
-                    // Best-effort profile fill after memo-only apply.
-                }
+                await fillApplicationDocumentsOnTab(tabId, formFrameId, job);
             }
 
             const postValidation = await applyPostDraftValidation(tabId, formFrameId, pendingFields, message, {
@@ -2200,16 +2203,16 @@ async function runDraftAll(tabId, e2eOptions = null) {
 
                 if (!resumePromise && !isAutoApplyRunning()) {
                     perf.start('resume.fill');
-                    resumePromise = sendTabMessage(tabId, { type: 'FILL_RESUME' }, formFrameId)
-                        .then((resumeResult) => {
+                    resumePromise = fillApplicationDocumentsOnTab(tabId, formFrameId, job)
+                        .then(() => {
                             perf.end('resume.fill');
-                            logInfo('background', 'fill.resume', 'FILL_RESUME result', resumeResult || {}, tabId);
+                            logInfo('background', 'fill.resume', 'Application documents fill complete', {}, tabId);
 
-                            return resumeResult;
+                            return { success: true };
                         })
                         .catch((error) => {
                             perf.end('resume.fill');
-                            logWarn('background', 'fill.resume', 'FILL_RESUME failed (best-effort)', {
+                            logWarn('background', 'fill.resume', 'Application documents fill failed (best-effort)', {
                                 error: error instanceof Error ? error.message : error,
                             }, tabId);
 
@@ -2258,13 +2261,13 @@ async function runDraftAll(tabId, e2eOptions = null) {
         } else if (!isAutoApplyRunning()) {
             try {
                 perf.start('resume.fill');
-                logDebug('background', 'fill.resume', 'Sending FILL_RESUME to tab', { formFrameId }, tabId);
-                const resumeResult = await sendTabMessage(tabId, { type: 'FILL_RESUME' }, formFrameId);
+                logDebug('background', 'fill.resume', 'Sending application document fills to tab', { formFrameId }, tabId);
+                await fillApplicationDocumentsOnTab(tabId, formFrameId, job);
                 perf.end('resume.fill');
-                logInfo('background', 'fill.resume', 'FILL_RESUME result', resumeResult || {}, tabId);
+                logInfo('background', 'fill.resume', 'Application documents fill complete', {}, tabId);
             } catch (error) {
                 perf.end('resume.fill');
-                logWarn('background', 'fill.resume', 'FILL_RESUME failed (best-effort)', {
+                logWarn('background', 'fill.resume', 'Application documents fill failed (best-effort)', {
                     error: error instanceof Error ? error.message : error,
                 }, tabId);
             }
@@ -2502,6 +2505,71 @@ async function getCvDocument() {
     cachedCvDocumentAt = now;
 
     return cachedCvDocument;
+}
+
+function buildDraftCoverLetterText(profileData, job = {}) {
+    const profile = profileData?.profile || profileData || {};
+    const name = String(profile.full_name || 'Applicant').trim();
+    const headline = String(profile.headline || profile.title || '').trim();
+    const summary = String(profile.summary || profile.bio || '').trim();
+    const company = job?.company && job.company !== 'Unknown company' ? job.company : 'your organisation';
+    const title = String(job?.title || 'this role').trim();
+    const paragraphs = [
+        'Dear Hiring Manager,',
+        '',
+        `I am writing to apply for the ${title} position at ${company}.`,
+    ];
+
+    if (headline) {
+        paragraphs.push(headline.endsWith('.') ? headline : `${headline}.`);
+    }
+
+    if (summary) {
+        paragraphs.push(summary.split('\n').map((line) => line.trim()).filter(Boolean)[0]?.slice(0, 400) || '');
+    }
+
+    paragraphs.push(
+        '',
+        'Thank you for considering my application. I would welcome the opportunity to discuss how my experience fits your team.',
+        '',
+        'Yours sincerely,',
+        name,
+    );
+
+    return paragraphs.filter((line, index, lines) => !(line === '' && lines[index - 1] === '')).join('\n');
+}
+
+async function getCoverLetterDocument(job = null) {
+    const profileData = await getProfile();
+    const text = buildDraftCoverLetterText(profileData, job || {});
+    const bytes = buildCoverLetterPdfBytes(text, { profile: profileData, job: job || {} });
+
+    return {
+        base64: `data:application/pdf;base64,${arrayBufferToBase64(bytes)}`,
+        fileName: buildCoverLetterPdfFileName({
+            jobTitle: job?.title || null,
+            company: job?.company || null,
+        }),
+        mimeType: 'application/pdf',
+    };
+}
+
+async function fillApplicationDocumentsOnTab(tabId, formFrameId, job = null) {
+    if (isAutoApplyRunning()) {
+        return;
+    }
+
+    try {
+        await sendTabMessage(tabId, { type: 'FILL_RESUME' }, formFrameId);
+    } catch {
+        // Best-effort profile fill after draft apply.
+    }
+
+    try {
+        await sendTabMessage(tabId, { type: 'FILL_COVER_LETTER', job }, formFrameId);
+    } catch {
+        // Best-effort cover letter fill when the form has a cover letter upload.
+    }
 }
 
 async function assistCoverLetter(message) {

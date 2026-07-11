@@ -396,9 +396,102 @@ async function countDraftableFieldsInDocument() {
     };
 }
 
-async function fillResumeFileInput() {
-    contentLog('debug', 'fill.resume', 'Attempting resume file attach', {});
+function isResumeFileInput(input) {
+    const identity = `${input?.name || ''} ${input?.id || ''}`.toLowerCase();
 
+    return /resume|\.cv\b|\bcv\b/.test(identity);
+}
+
+function isCoverLetterFileInput(input) {
+    if (!input || input.type !== 'file' || isResumeFileInput(input)) {
+        return false;
+    }
+
+    const identity = `${input.name || ''} ${input.id || ''}`.toLowerCase();
+
+    if (/cover/i.test(identity)) {
+        return true;
+    }
+
+    const labelRoot = input.closest('.field-wrapper, .form-group, label, [class*="field"]');
+    const labelText = (labelRoot?.textContent || '').replace(/\s+/g, ' ').trim();
+
+    return /\bcover letter\b/i.test(labelText);
+}
+
+async function attachDocumentToFileInput(fileInput, messageType, logPhase) {
+    if (!fileInput || fileInput.files?.length > 0 || fileInput.value) {
+        contentLog('info', logPhase, 'File input skipped', {
+            foundInput: Boolean(fileInput),
+            hasFiles: fileInput?.files?.length > 0,
+            hasValue: Boolean(fileInput?.value),
+        });
+
+        return false;
+    }
+
+    try {
+        const ctx = extensionContext();
+        const result = await new Promise((resolve, reject) => {
+            const onResponse = (response) => {
+                if (response?.error) {
+                    reject(new Error(response.error));
+                } else {
+                    resolve(response);
+                }
+            };
+
+            if (!ctx) {
+                reject(new Error('Extension context unavailable.'));
+
+                return;
+            }
+
+            ctx.safeRuntimeSendCallback({ type: messageType }, onResponse);
+        });
+
+        if (!ctx) {
+            return false;
+        }
+
+        const fetchImpl = ctx.safeFetch;
+        const response = await fetchImpl(result.base64);
+        const blob = await response.blob();
+        const file = new File([blob], result.fileName || 'document.pdf', {
+            type: result.mimeType || blob.type || 'application/pdf',
+        });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+
+        const view = fileInput.ownerDocument?.defaultView || window;
+        const prototype = view.HTMLInputElement?.prototype;
+        const descriptor = prototype ? Object.getOwnPropertyDescriptor(prototype, 'files') : null;
+
+        if (descriptor?.set) {
+            descriptor.set.call(fileInput, dataTransfer.files);
+        } else {
+            fileInput.files = dataTransfer.files;
+        }
+
+        fileInput.dispatchEvent(new Event('input', { bubbles: true }));
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+        contentLog('info', logPhase, 'File attached', {
+            fileName: result.fileName,
+            mimeType: result.mimeType,
+        });
+
+        return true;
+    } catch (error) {
+        contentLog('warn', logPhase, 'File attach failed', {
+            error: error instanceof Error ? error.message : error,
+        });
+
+        return false;
+    }
+}
+
+function findResumeFileInput() {
     let fileInput = null;
 
     AutoCVApplyFormHeuristics.forEachIframeDocument((doc) => {
@@ -428,47 +521,95 @@ async function fillResumeFileInput() {
             || doc.querySelector('input[type="file"][name*="resume" i]:not([disabled])')
             || doc.querySelector('input[type="file"][id^="input_files_input"]:not([disabled])')
             || doc.querySelector('#resume, input[type="file"][id="input_files_input"]:not([disabled])')
-            || doc.querySelector('input[type="file"][accept*="pdf" i]:not([disabled])');
+            || Array.from(doc.querySelectorAll('input[type="file"]:not([disabled])')).find(isResumeFileInput);
     });
 
-    if (!fileInput || fileInput.files?.length > 0 || fileInput.value) {
-        contentLog('info', 'fill.resume', 'Resume input skipped', {
-            foundInput: Boolean(fileInput),
-            hasFiles: fileInput?.files?.length > 0,
-            hasValue: Boolean(fileInput?.value),
-        });
+    return fileInput;
+}
+
+function findCoverLetterFileInput() {
+    let fileInput = null;
+
+    AutoCVApplyFormHeuristics.forEachIframeDocument((doc) => {
+        if (fileInput) {
+            return;
+        }
+
+        for (const entry of doc.querySelectorAll('[data-field-path*="cover"], [aria-labelledby*="cover" i], [id*="cover-letter" i], [id*="upload-label-cover" i]')) {
+            if (!/cover letter/i.test(entry.textContent || entry.id || '')) {
+                continue;
+            }
+
+            const candidate = entry.querySelector('input[type="file"]:not([disabled])');
+
+            if (candidate && isCoverLetterFileInput(candidate)) {
+                fileInput = candidate;
+
+                return;
+            }
+        }
+
+        fileInput = doc.querySelector('input[type="file"][name="candidate.coverLetterFile"]:not([disabled])')
+            || doc.querySelector('input[type="file"][id*="coverLetter" i]:not([disabled])')
+            || doc.querySelector('input[type="file"]#cover_letter:not([disabled])')
+            || doc.querySelector('input[type="file"][name*="cover" i]:not([disabled])')
+            || Array.from(doc.querySelectorAll('input[type="file"]:not([disabled])')).find(isCoverLetterFileInput);
+    });
+
+    return fileInput;
+}
+
+async function fillResumeFileInput() {
+    contentLog('debug', 'fill.resume', 'Attempting resume file attach', {});
+
+    return attachDocumentToFileInput(findResumeFileInput(), 'GET_CV_DOCUMENT', 'fill.resume');
+}
+
+async function fillCoverLetterFileInput(job = null) {
+    contentLog('debug', 'fill.cover-letter', 'Attempting cover letter file attach', {});
+
+    const fileInput = findCoverLetterFileInput();
+
+    if (!fileInput) {
+        contentLog('info', 'fill.cover-letter', 'Cover letter input not found', {});
 
         return false;
     }
 
+    const ctx = extensionContext();
+
+    if (!ctx) {
+        return false;
+    }
+
     try {
-        const ctx = extensionContext();
         const result = await new Promise((resolve, reject) => {
-            const onResponse = (response) => {
+            ctx.safeRuntimeSendCallback({
+                type: 'GET_COVER_LETTER_DOCUMENT',
+                job: job || null,
+            }, (response) => {
                 if (response?.error) {
                     reject(new Error(response.error));
                 } else {
                     resolve(response);
                 }
-            };
-
-            if (!ctx) {
-                reject(new Error('Extension context unavailable.'));
-
-                return;
-            }
-
-            ctx.safeRuntimeSendCallback({ type: 'GET_CV_DOCUMENT' }, onResponse);
+            });
         });
 
-        if (!ctx) {
+        if (!fileInput || fileInput.files?.length > 0 || fileInput.value) {
+            contentLog('info', 'fill.cover-letter', 'Cover letter input skipped', {
+                foundInput: Boolean(fileInput),
+                hasFiles: fileInput?.files?.length > 0,
+                hasValue: Boolean(fileInput?.value),
+            });
+
             return false;
         }
 
         const fetchImpl = ctx.safeFetch;
         const response = await fetchImpl(result.base64);
         const blob = await response.blob();
-        const file = new File([blob], result.fileName || 'cv.pdf', {
+        const file = new File([blob], result.fileName || 'cover-letter.pdf', {
             type: result.mimeType || blob.type || 'application/pdf',
         });
         const dataTransfer = new DataTransfer();
@@ -487,14 +628,14 @@ async function fillResumeFileInput() {
         fileInput.dispatchEvent(new Event('input', { bubbles: true }));
         fileInput.dispatchEvent(new Event('change', { bubbles: true }));
 
-        contentLog('info', 'fill.resume', 'Resume file attached', {
+        contentLog('info', 'fill.cover-letter', 'Cover letter file attached', {
             fileName: result.fileName,
             mimeType: result.mimeType,
         });
 
         return true;
     } catch (error) {
-        contentLog('warn', 'fill.resume', 'Resume attach failed', {
+        contentLog('warn', 'fill.cover-letter', 'Cover letter attach failed', {
             error: error instanceof Error ? error.message : error,
         });
 
@@ -586,6 +727,7 @@ async function runFullFill() {
     });
 
     await fillResumeFileInput();
+    await fillCoverLetterFileInput();
 
     return {
         ok: true,
@@ -1404,6 +1546,12 @@ const contentMessageListener = (message, sender, sendResponse) => {
 
         if (message.type === 'FILL_RESUME') {
             sendResponse({ success: await fillResumeFileInput() });
+
+            return;
+        }
+
+        if (message.type === 'FILL_COVER_LETTER') {
+            sendResponse({ success: await fillCoverLetterFileInput(message.job || null) });
 
             return;
         }
