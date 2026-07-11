@@ -964,6 +964,18 @@ assert(
     'UK profile should answer No on US location question',
 );
 
+const propublicaUsWorkAuthField = {
+    ref: 'f8',
+    label: 'are you legally allowed to work in the united states?',
+    field_type: 'select',
+    dom: { id: 'question_4213956006', role: 'combobox' },
+};
+
+assert(
+    resolvePreferenceProfileAnswer(propublicaUsWorkAuthField, ukProfile) === 'No',
+    'legally allowed to work in the US should answer No for UK profile',
+);
+
 assert(
     shouldRejectPhoneAnswerOnField(
         { label: 'disability status', field_type: 'select', dom: { id: 'disability_status' } },

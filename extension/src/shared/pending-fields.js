@@ -1346,7 +1346,7 @@ const NAMED_WORK_AUTH_COUNTRIES = [
 function isWorkAuthorizationQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
-    if (!/\b(authori[sz](?:ed|ation)|eligible|right to work|work permit)\b/.test(normalized)) {
+    if (!/\b(authori[sz](?:ed|ation)|legally allowed|eligible|right to work|work permit)\b/.test(normalized)) {
         return false;
     }
 
@@ -1360,7 +1360,7 @@ function isWorkAuthorizationQuestionLabel(label) {
 function isCountrySpecificWorkAuthQuestion(label, context = '') {
     const haystack = `${label || ''} ${context || ''}`.toLowerCase();
 
-    if (!/\b(authori[sz](?:ed|ation)|eligible|right to work|sponsorship|visa|work permit)\b/.test(haystack)) {
+    if (!/\b(authori[sz](?:ed|ation)|legally allowed|eligible|right to work|sponsorship|visa|work permit)\b/.test(haystack)) {
         return false;
     }
 
