@@ -1284,14 +1284,11 @@ export function isProfileMappingMismatch(field, mapping) {
         return true;
     }
 
-    // Country-specific work auth / sponsorship must go through NanoGPT - a UK
+    // Country-specific legally authorized must go through NanoGPT - a UK
     // "legally authorized" setting must not answer "authorized to work in the US".
     if (
         mapping
-        && (
-            mapping.path === 'application_settings.legally_authorized'
-            || mapping.path === 'application_settings.visa_sponsorship'
-        )
+        && mapping.path === 'application_settings.legally_authorized'
         && isCountrySpecificWorkAuthQuestion(label, field?.context)
     ) {
         return true;
@@ -1901,13 +1898,88 @@ function identityPhoneApplyRank(answer) {
     return 2;
 }
 
+function isUsLocationConfirmationQuestion(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /based in the (?:usa|u\.s\.|united states)/i.test(normalized)
+        || /confirm you(?:'re| are) based in the (?:usa|u\.s\.)/i.test(normalized);
+}
+
+function resolveUsLocationConfirmationAnswer(field, profileData) {
+    const options = Array.isArray(field?.options) ? field.options : [];
+
+    if (options.length < 2) {
+        return '';
+    }
+
+    const country = normalizeCountryNameForApply(readProfileValue(profileData, 'country'));
+    const willingRaw = readProfileValue(profileData, 'application_settings.willing_to_relocate');
+    const willingRelocate = willingRaw === true
+        || /^yes\b/i.test(String(willingRaw || '').trim());
+    const isUs = /^(united states|usa|u\.s\.|u\.s\.a\.?)$/i.test(String(country || '').trim());
+
+    if (isUs) {
+        return options.find((option) => /yes,\s*i am based in the usa/i.test(String(option))) || '';
+    }
+
+    if (willingRelocate) {
+        return options.find((option) => /planning to relocate|open to relocating to the usa/i.test(String(option))) || '';
+    }
+
+    return options.find((option) => /nor am i open to relocating|not based in the usa, nor/i.test(String(option))) || '';
+}
+
+function resolveVisaSponsorshipPreferenceAnswer(field, profileData) {
+    const label = field?.label || field?.question || '';
+
+    if (!/\b(require|requiring)\b.*\bsponsorship\b/i.test(label)
+        && !/\bsponsorship\b.*\b(?:h-1b|visa|employer)\b/i.test(label)) {
+        return '';
+    }
+
+    const options = Array.isArray(field?.options) ? field.options : [];
+
+    if (!options.some((option) => /^yes$/i.test(String(option).trim()))
+        || !options.some((option) => /^no$/i.test(String(option).trim()))) {
+        return '';
+    }
+
+    const raw = readProfileValue(profileData, 'application_settings.visa_sponsorship');
+
+    if (raw === true || /^yes\b/i.test(String(raw || '').trim())) {
+        return 'Yes';
+    }
+
+    if (raw === false || /^no\b/i.test(String(raw || '').trim())) {
+        return 'No';
+    }
+
+    return '';
+}
+
 export function resolvePreferenceProfileAnswer(field, profileData) {
     if (isThirdPartyContactField(field)) {
         return '';
     }
 
+    const label = field?.label || field?.question || '';
+
+    if (isUsLocationConfirmationQuestion(label)) {
+        const usLocationAnswer = resolveUsLocationConfirmationAnswer(field, profileData);
+
+        if (isMeaningfulAnswer(usLocationAnswer)) {
+            return usLocationAnswer;
+        }
+    }
+
+    const sponsorshipAnswer = resolveVisaSponsorshipPreferenceAnswer(field, profileData);
+
+    if (isMeaningfulAnswer(sponsorshipAnswer)) {
+        return sponsorshipAnswer;
+    }
+
     const mapping = resolveProfileMappingForLabel(
-        field.label || field.question || '',
+        label,
         profileData,
         field.dom || null,
     );
@@ -1926,7 +1998,6 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
         return '';
     }
 
-    const label = field.label || field.question || '';
     const normalized = isStructuredSalaryFormatPrompt(label)
         ? formatStructuredSalaryAnswer(label, raw, profileData)
         : raw;

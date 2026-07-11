@@ -24,6 +24,7 @@ import {
     partitionBatchAnswers,
     resolveConciseLocationValue,
     resolveProfileMappingForLabel,
+    resolvePreferenceProfileAnswer,
     resolveIdentityProfileAnswer,
     resolveSalaryPeriodPath,
     shouldDeferFieldToAiDraft,
@@ -844,6 +845,37 @@ assert(
     citizenshipMapping?.path === 'country',
     'citizenship label should map to profile country',
 );
+
+const leverUsGateField = {
+    ref: 'f12',
+    label: "due to current team needs, we are only considering candidates based in the usa. please confirm you're based in the usa.",
+    field_type: 'radio',
+    options: [
+        'Yes, I am based in the USA.',
+        "No, I am not based in the USA, but I'm planning to relocate to the USA.",
+        'No, I am not based in the USA, nor am I open to relocating to the USA.',
+    ],
+};
+const ukProfile = {
+    profile: { country: 'United Kingdom' },
+    application_settings: { willing_to_relocate: false, visa_sponsorship: false },
+};
+const usGateAnswer = resolvePreferenceProfileAnswer(leverUsGateField, ukProfile);
+
+assert(
+    usGateAnswer === 'No, I am not based in the USA, nor am I open to relocating to the USA.',
+    'UK profile should decline USA-only location gate when not willing to relocate',
+);
+
+const leverVisaField = {
+    ref: 'f13',
+    label: 'will you now or in the future require sponsorship to work for a u.s. employer (e.g., h-1b, tn, e-3, f-1 visa status)?',
+    field_type: 'radio',
+    options: ['Yes', 'No'],
+};
+const visaAnswer = resolvePreferenceProfileAnswer(leverVisaField, ukProfile);
+
+assert(visaAnswer === 'No', 'profile visa_sponsorship false should answer No on US sponsorship question');
 
 console.log('test-pending-fields: all assertions passed');
 

@@ -1482,8 +1482,11 @@ const AutoCVApplyFormHeuristics = (() => {
 
         if (isLeverJobsHost(element.ownerDocument || document)) {
             const name = String(element.getAttribute?.('name') || element.name || '');
+            const id = String(element.id || element.getAttribute?.('id') || '');
 
-            if (/^(name|email|phone)$/i.test(name)) {
+            if (/^(name|email|phone|location|org)$/i.test(name)
+                || /^urls\[/i.test(name)
+                || id === 'location-input') {
                 return false;
             }
         }
