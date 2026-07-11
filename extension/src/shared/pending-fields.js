@@ -2121,12 +2121,8 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
             }
         }
 
-        // Never apply LLM "yes" to future-jobs / marketing opt-ins.
-        if (
-            isMeaningfulAnswer(resolvedAnswer)
-            && isMarketingOrFutureConsentField(field)
-            && /^(yes|true|1|tak|oui|ja)\b/i.test(String(resolvedAnswer).trim())
-        ) {
+        // Never auto-apply future-jobs / marketing opt-ins (unchecked is correct).
+        if (isMeaningfulAnswer(resolvedAnswer) && isMarketingOrFutureConsentField(field)) {
             continue;
         }
 

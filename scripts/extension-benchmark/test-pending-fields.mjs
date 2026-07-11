@@ -51,6 +51,10 @@ import {
     resolveEeoDeclineOption,
 } from '../../extension/src/shared/pending-fields.js';
 import { partitionFieldsByQuestionMemo } from '../../extension/src/shared/draft-all-optimizations.js';
+import {
+    isMarketingOrFutureConsentField,
+    partitionMarketingConsentFields,
+} from '../../extension/src/shared/draft-all/consent-fields.js';
 
 function assert(condition, message) {
     if (!condition) {
@@ -985,6 +989,50 @@ const leverVisaLlmBatch = partitionBatchAnswers(
 assert(
     leverVisaLlmBatch.toApply.length === 1 && leverVisaLlmBatch.toApply[0].answer === 'No',
     'LLM visa Yes must be overridden by profile preference No',
+);
+
+const coalfireMarketingField = {
+    ref: 'f31',
+    label: 'coalfire has my consent to contact me about future job opportunities.',
+    field_type: 'checkbox',
+    options: ['Coalfire has my consent to contact me about future job opportunities.'],
+};
+
+assert(
+    isMarketingOrFutureConsentField(coalfireMarketingField),
+    'Coalfire future jobs checkbox must be classified as marketing consent',
+);
+
+const coalfireMarketingBatch = partitionBatchAnswers(
+    [{
+        ref: 'f31',
+        label: coalfireMarketingField.label,
+        answer: 'Coalfire has my consent to contact me about future job opportunities.',
+        field_type: 'checkbox',
+    }],
+    new Map([['f31', coalfireMarketingField]]),
+    {},
+);
+
+assert(
+    coalfireMarketingBatch.toApply.length === 0,
+    'marketing consent checkbox text must not be auto-applied from LLM batch',
+);
+
+const coalfireMarketingMemo = partitionFieldsByQuestionMemo(
+    [coalfireMarketingField],
+    { [coalfireMarketingField.label]: 'Coalfire has my consent to contact me about future job opportunities.' },
+    {},
+);
+
+assert(
+    coalfireMarketingMemo.memoAnswers.length === 0,
+    'marketing consent must skip question memo partition',
+);
+
+assert(
+    partitionMarketingConsentFields([coalfireMarketingField, { ref: 'f1', label: 'full name', field_type: 'text' }]).remainingFields.length === 1,
+    'marketing consent must be excluded from LLM field list',
 );
 
 console.log('test-pending-fields: all assertions passed');

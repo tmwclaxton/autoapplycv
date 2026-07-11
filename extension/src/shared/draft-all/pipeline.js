@@ -9,7 +9,10 @@
  * Profile mapping and preference partitions remain in ../pending-fields.js for now.
  */
 import { compactFieldsForDraft, partitionFieldsByQuestionMemo } from './draft-all-optimizations.js';
-import { partitionAgreementCheckboxFields } from './draft-all/consent-fields.js';
+import {
+    partitionAgreementCheckboxFields,
+    partitionMarketingConsentFields,
+} from './draft-all/consent-fields.js';
 import {
     buildPendingFieldsFromProfileGaps,
     mergePendingFields,
@@ -65,6 +68,8 @@ export function buildDraftAllApplyPlan({
     const priorEmployerPartition = partitionPriorEmployerContactFields(remainingFields, profileData);
     remainingFields = priorEmployerPartition.remainingFields;
     pendingFields = mergePendingFields(pendingFields, priorEmployerPartition.pendingFields);
+
+    remainingFields = partitionMarketingConsentFields(remainingFields).remainingFields;
 
     const applyStages = [];
 

@@ -3,6 +3,7 @@ const TEXT_LIKE_FIELD_TYPES = new Set(['text', 'email', 'tel', 'url', 'number', 
 
 import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
 import { isMeaningfulAnswer } from './draft-all/answer-utils.js';
+import { isMarketingOrFutureConsentField } from './draft-all/consent-fields.js';
 import {
     isEmployerScreeningTrapLabel,
     resolvePreferenceProfileAnswer,
@@ -125,6 +126,11 @@ export function partitionFieldsByQuestionMemo(fields, questionMemo, profileData 
         }
 
         if (isMeaningfulAnswer(resolvePreferenceProfileAnswer(field, profileData))) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        if (isMarketingOrFutureConsentField(field)) {
             remainingFields.push(field);
             continue;
         }

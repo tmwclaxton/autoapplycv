@@ -81,3 +81,18 @@ export function partitionAgreementCheckboxFields(fields) {
 
     return { agreementAnswers, remainingFields };
 }
+
+/**
+ * Drop voluntary marketing / future-jobs opt-ins from LLM and memo apply paths.
+ */
+export function partitionMarketingConsentFields(fields) {
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        if (!isMarketingOrFutureConsentField(field)) {
+            remainingFields.push(field);
+        }
+    }
+
+    return { remainingFields };
+}
