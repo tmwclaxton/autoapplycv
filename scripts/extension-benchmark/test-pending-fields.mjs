@@ -942,6 +942,28 @@ assert(
     'country interest question should still map to profile country',
 );
 
+const discordUsWorkAuthField = {
+    ref: 'f13',
+    label: 'are you legally authorized to work in the united states for our company?',
+    field_type: 'select',
+    dom: { id: 'question_36758315002', role: 'combobox' },
+};
+const discordUsLocationField = {
+    ref: 'f15',
+    label: 'are you currently located in the us?',
+    field_type: 'select',
+    dom: { id: 'question_36758316002', role: 'combobox' },
+};
+
+assert(
+    resolvePreferenceProfileAnswer(discordUsWorkAuthField, ukProfile) === 'No',
+    'UK profile should answer No on US-specific work authorization question',
+);
+assert(
+    resolvePreferenceProfileAnswer(discordUsLocationField, ukProfile) === 'No',
+    'UK profile should answer No on US location question',
+);
+
 assert(
     shouldRejectPhoneAnswerOnField(
         { label: 'disability status', field_type: 'select', dom: { id: 'disability_status' } },

@@ -1360,11 +1360,53 @@ function isWorkAuthorizationQuestionLabel(label) {
 function isCountrySpecificWorkAuthQuestion(label, context = '') {
     const haystack = `${label || ''} ${context || ''}`.toLowerCase();
 
-    if (!/\b(authori[sz]ed|eligible|right to work|sponsorship|visa|work permit)\b/.test(haystack)) {
+    if (!/\b(authori[sz](?:ed|ation)|eligible|right to work|sponsorship|visa|work permit)\b/.test(haystack)) {
         return false;
     }
 
     return NAMED_WORK_AUTH_COUNTRIES.some((aliases) => aliases.some((alias) => haystack.includes(alias)));
+}
+
+function resolveCountrySpecificWorkAuthAnswer(field, profileData) {
+    if (!isCountrySpecificWorkAuthQuestion(field?.label, field?.context)) {
+        return '';
+    }
+
+    const label = `${field?.label || ''} ${field?.context || ''}`.toLowerCase();
+    const profileCountry = normalizeCountryNameForApply(readProfileValue(profileData, 'country')).toLowerCase();
+
+    for (const aliases of NAMED_WORK_AUTH_COUNTRIES) {
+        if (!aliases.some((alias) => label.includes(alias))) {
+            continue;
+        }
+
+        const profileInCountry = aliases.some(
+            (alias) => profileCountry.includes(alias) || alias.includes(profileCountry),
+        );
+        const yesNoAnswer = profileInCountry ? 'Yes' : 'No';
+
+        if (field?.field_type === 'radio' || field?.field_type === 'select' || field?.dom?.role === 'combobox') {
+            return yesNoAnswer;
+        }
+
+        return '';
+    }
+
+    return '';
+}
+
+function isUsLocationQuestion(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /\b(?:currently )?located in (?:the )?(?:usa|u\.s\.|us|united states)\b/i.test(normalized)
+        || /\b(?:currently )?(?:based|living|residing) in (?:the )?(?:usa|u\.s\.|us|united states)\b/i.test(normalized);
+}
+
+function resolveUsLocationAnswer(field, profileData) {
+    const country = normalizeCountryNameForApply(readProfileValue(profileData, 'country'));
+    const isUs = /^(united states|usa|u\.s\.|u\.s\.a\.?)$/i.test(String(country || '').trim());
+
+    return isUs ? 'Yes' : 'No';
 }
 
 export function resolveProfileMappingForLabel(label, profileData = null, dom = null) {
@@ -2047,6 +2089,20 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
         if (isMeaningfulAnswer(usResidenceAnswer)) {
             return usResidenceAnswer;
         }
+    }
+
+    if (isUsLocationQuestion(label)) {
+        const usLocationAnswer = resolveUsLocationAnswer(field, profileData);
+
+        if (isMeaningfulAnswer(usLocationAnswer)) {
+            return usLocationAnswer;
+        }
+    }
+
+    const countrySpecificWorkAuthAnswer = resolveCountrySpecificWorkAuthAnswer(field, profileData);
+
+    if (isMeaningfulAnswer(countrySpecificWorkAuthAnswer)) {
+        return countrySpecificWorkAuthAnswer;
     }
 
     const sponsorshipAnswer = resolveVisaSponsorshipPreferenceAnswer(field, profileData);

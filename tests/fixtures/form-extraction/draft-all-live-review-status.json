@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T10:25:00+01:00",
+  "updated_at": "2026-07-11T10:40:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -88,6 +88,43 @@
       "pending_count": 2,
       "notes": [
         "Resume + Twitter pending; no validation errors; stayed on apply URL"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/givedirectly/jobs/4129255005",
+      "ats": "greenhouse",
+      "title": "General Interest - GiveDirectly",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 14,
+      "inventory_count": 21,
+      "reviewed_at": "2026-07-11T10:35:00+01:00",
+      "commits": ["ed2b1a2f"],
+      "fixture_id": "https-job-boards-greenhouse-io-givedirectly-jobs-4129255005",
+      "notes": [
+        "job-boards URL stays on apply form",
+        "Work auth poison fixed: was United Kingdom, now preference Yes (combobox MCP gap)",
+        "Tailored impact/value textareas PASS; EEO eeo_clarify pending",
+        "Function/contractor/languages comboboxes pending LLM",
+        "Corpus: https-job-boards-greenhouse-io-givedirectly-jobs-4129255005"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/discord/jobs/8571766002",
+      "ats": "greenhouse",
+      "title": "Director of Engineering, Safety - Discord",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 16,
+      "inventory_count": 26,
+      "reviewed_at": "2026-07-11T10:40:00+01:00",
+      "commits": ["ed2b1a2f"],
+      "fixture_id": "https-job-boards-greenhouse-io-discord-jobs-8571766002",
+      "notes": [
+        "job-boards URL stays on apply; 26-field inventory clean",
+        "US work auth + US location preference No PASS (country-specific resolver)",
+        "Education school/degree/discipline PASS; why Discord textarea tailored",
+        "Greenhouse combobox display gap on US gates; EEO required fields eeo_clarify",
+        "Bay area relocate pending; phone country combobox empty in MCP read",
+        "Corpus: https-job-boards-greenhouse-io-discord-jobs-8571766002"
       ]
     },
     {
@@ -388,6 +425,10 @@
     {
       "id": "pending-ref-label-filter",
       "summary": "Pending fields keyed by ref+label; filterPendingFieldsForInventory on Draft All start"
+    },
+    {
+      "id": "work-auth-country-preference",
+      "summary": "Work authorization labels route to legally_authorized; country-specific US gates answer No for UK profile"
     },
     {
       "id": "marketing-consent-block",
