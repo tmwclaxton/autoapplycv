@@ -2770,8 +2770,7 @@ const AutoCVApplyFormHeuristics = (() => {
             || /\bi have read\b/.test(normalized)
             || /\bi understand\b/.test(normalized)
             || /\bapplicant statement\b/.test(normalized)
-            || /^yes\b/.test(normalized)
-            || /\bfuture job\b/.test(normalized);
+            || /^yes\b/.test(normalized);
     }
 
     function resolveCheckboxClickTargets(input) {

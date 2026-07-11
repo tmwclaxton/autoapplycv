@@ -1467,7 +1467,7 @@ export function isAgreementCheckboxField(field) {
         return false;
     }
 
-    if (/\b(sms|text messages?|newsletter|marketing|promotional emails?)\b/.test(text)) {
+    if (/\b(sms|text messages?|newsletter|marketing|promotional emails?|future job opportunities|contact me about)\b/.test(text)) {
         return false;
     }
 

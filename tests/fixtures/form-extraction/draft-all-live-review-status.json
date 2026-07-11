@@ -3,8 +3,8 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T09:05:00+01:00",
-  "extension_version": "2.25.33",
+  "updated_at": "2026-07-11T09:20:00+01:00",
+  "extension_version": "2.25.34",
   "forms_tested": [
     {
       "url": "https://jobs.lever.co/sunsrce/a5263daa-759c-417b-91d9-14135edbeac0/apply",
@@ -45,6 +45,21 @@
         "Identity filled; address falls back to city/country when address_line_1 empty",
         "Required video link should clarify (not invent prose) - added URL-shape gate",
         "Clarifying-question gate restored for job-specific missing answers"
+      ]
+    },
+    {
+      "url": "https://jobs.eu.lever.co/adaptovate/fb6540a4-4d6a-4048-9faa-6b070e95ba95/apply",
+      "ats": "lever",
+      "title": "ADAPTOVATE - Associate Consultant | Warsaw",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "pending_count": 1,
+      "notes": [
+        "Visa No + legally authorized Yes + salary 50000 applied from preferences",
+        "LinkedIn/company/identity filled",
+        "Lever location autocomplete still empty",
+        "Marketing future-jobs consent was auto-checked via consent wildcard - removing future job wildcard",
+        "Noise pending on mislabeled Other URL field labeled adaptovate"
       ]
     }
   ],
@@ -104,10 +119,14 @@
     "LLM draft-all stream sometimes returns 0 batches (NanoGPT flakiness) - deterministic stages mitigate",
     "Ashby tel mask formats UK numbers as US (783) pattern",
     "Ashby age radio sometimes filled by LLM as Under 30 instead of EEO decline",
-    "Ashby Yes/No sponsorship button verification via hidden checkbox is unreliable in read_field_values"
+    "Ashby Yes/No sponsorship button verification via hidden checkbox is unreliable in read_field_values",
+    "Lever location autocomplete often stays empty after identity fill",
+    "Country-specific work authorization (e.g. Poland) currently uses generic legally_authorized",
+    "Mislabeled optional URL fields can create noisy clarifying questions"
   ],
   "commits": [
     "9751c34",
-    "a1e1148"
+    "a1e1148",
+    "54bc589"
   ]
 }
