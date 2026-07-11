@@ -17,6 +17,7 @@ import {
     buildPendingFieldsFromProfileGaps,
     mergePendingFields,
     partitionBatchAnswers,
+    partitionCitySpecificRelocateFields,
     partitionEeoDeclineFields,
     partitionIdentityProfileFields,
     partitionPreferenceProfileFields,
@@ -56,6 +57,10 @@ export function buildDraftAllApplyPlan({
 
     const identityPartition = partitionIdentityProfileFields(remainingFields, profileData);
     remainingFields = identityPartition.remainingFields;
+
+    const cityRelocatePartition = partitionCitySpecificRelocateFields(remainingFields, profileData);
+    remainingFields = cityRelocatePartition.remainingFields;
+    pendingFields = mergePendingFields(pendingFields, cityRelocatePartition.pendingFields);
 
     const preferencePartition = partitionPreferenceProfileFields(remainingFields, profileData);
     remainingFields = preferencePartition.remainingFields;

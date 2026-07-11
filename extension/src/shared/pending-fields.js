@@ -426,8 +426,42 @@ export function isStructuredSalaryFormatPrompt(label) {
 export function isOnSiteCommuteQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
+    if (/relocate to\b/.test(normalized)) {
+        return true;
+    }
+
     return /(hybryd|hybrid|office|biur|on[- ]site|commute|relocate)/.test(normalized)
         && /(warszaw|warsaw|london|berlin|paris|office in|u nas w)/.test(normalized);
+}
+
+function isCitySpecificRelocateQuestion(label) {
+    return isOnSiteCommuteQuestionLabel(label) && /relocate/.test(normalizeQuestionLabel(label));
+}
+
+function profileNearRelocateDestination(label, profileLocation) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (/billings/.test(normalized) || /,\s*mt\b/.test(normalized)) {
+        return /billings|montana|\bmt\b/.test(profileLocation);
+    }
+
+    if (/warszaw|warsaw/.test(normalized)) {
+        return /warszaw|warsaw|mazowieck|poland|polska/.test(profileLocation);
+    }
+
+    const match = normalized.match(/relocate to\s+([^,?]+)/);
+
+    if (!match) {
+        return true;
+    }
+
+    const destination = match[1];
+
+    return destination.split(/\s+/).some((token) => token.length > 2 && profileLocation.includes(token));
+}
+
+function isAffirmativeRelocateAnswer(answer) {
+    return /^(yes|true|1|tak|oui|ja)\b/i.test(String(answer || '').trim());
 }
 
 function profileLocationTokens(profileData) {
@@ -480,9 +514,17 @@ export function shouldClarifyLocationCommute(field, answer, profileData) {
     const profileInUk = /london|england|united kingdom|uk\b|britain/.test(profileLocation);
 
     if (requiresWarsaw && profileInUk && !profileInWarsaw) {
-        const affirmative = /^(yes|true|1|tak|oui|ja)\b/i.test(String(answer || '').trim());
+        const affirmative = isAffirmativeRelocateAnswer(answer);
 
         return affirmative;
+    }
+
+    if (/relocate to\b/.test(normalizedLabel) && profileInUk) {
+        const mentionsUsDestination = /billings|,\s*mt\b|\bmontana\b/.test(normalizedLabel);
+
+        if (mentionsUsDestination && isAffirmativeRelocateAnswer(answer) && !profileNearRelocateDestination(label, profileLocation)) {
+            return true;
+        }
     }
 
     return false;
@@ -2157,6 +2199,14 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
         ? formatStructuredSalaryAnswer(label, raw, profileData)
         : raw;
 
+    if (mapping.path === 'application_settings.willing_to_relocate' && isCitySpecificRelocateQuestion(label)) {
+        const profileLocation = profileLocationTokens(profileData);
+
+        if (isAffirmativeRelocateAnswer(normalized) && !profileNearRelocateDestination(label, profileLocation)) {
+            return '';
+        }
+    }
+
     return normalizeFieldAnswerForQuestion(
         label,
         normalized,
@@ -2165,6 +2215,36 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
             options: field.options,
         },
     );
+}
+
+export function partitionCitySpecificRelocateFields(fields, profileData) {
+    const pendingFields = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const label = field?.label || field?.question || '';
+
+        if (!isCitySpecificRelocateQuestion(label)) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        const profileLocation = profileLocationTokens(profileData);
+        const willingRaw = readProfileValue(profileData, 'application_settings.willing_to_relocate');
+        const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
+
+        if (wouldApplyYes && !profileNearRelocateDestination(label, profileLocation)) {
+            pendingFields.push(createPendingField(
+                field,
+                resolvePendingProfileMapping(field, profileData),
+                'location_clarify',
+            ));
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { pendingFields, remainingFields };
 }
 
 export function partitionScreeningTrapFields(fields, profileData) {

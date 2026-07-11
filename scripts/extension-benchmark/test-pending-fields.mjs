@@ -22,6 +22,7 @@ import {
     isProfileMappingMismatch,
     isSalaryQuestionLabel,
     partitionBatchAnswers,
+    partitionCitySpecificRelocateFields,
     partitionPreferenceProfileFields,
     partitionScreeningTrapFields,
     resolveConciseLocationValue,
@@ -1045,6 +1046,40 @@ assert(
     perfectServeIdentity.length === 0,
     'PerfectServe SMS consent must be excluded from identity apply batch',
 );
+
+const ukRelocateProfile = {
+    location: 'London, England',
+    city: 'London',
+    country: 'United Kingdom',
+    application_settings: {
+        willing_to_relocate: 'Yes',
+        visa_sponsorship: 'No',
+    },
+};
+
+const tactacamRelocateField = {
+    ref: 'f10',
+    label: 'are you willing to relocate to billings, mt?',
+    field_type: 'select',
+    dom: { id: 'question_6056242009', role: 'combobox' },
+};
+
+assert(
+    resolvePreferenceProfileAnswer(tactacamRelocateField, ukRelocateProfile) === '',
+    'UK profile must not auto-apply willing_to_relocate Yes to Billings MT',
+);
+
+const { pendingFields: tactacamRelocatePending, remainingFields: tactacamRelocateRemaining } = partitionCitySpecificRelocateFields(
+    [tactacamRelocateField],
+    ukRelocateProfile,
+);
+
+assert(
+    tactacamRelocatePending.length === 1 && tactacamRelocatePending[0].reason === 'location_clarify',
+    'Billings MT relocate should become location_clarify for UK profile with willing_to_relocate Yes',
+);
+
+assert(tactacamRelocateRemaining.length === 0, 'city-specific relocate mismatch should not reach LLM');
 
 const leverDisabilityField = {
     ref: 'f20',
