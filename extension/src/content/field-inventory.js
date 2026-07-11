@@ -316,6 +316,24 @@ const AutoCVApplyFieldInventory = (() => {
             }
         }
 
+        // Teamtailor and similar: question title includes "*Required" beside the control.
+        const questionRoot = anchor.closest(
+            'fieldset, [class*="question"], [class*="Question"], [data-question], .form-group',
+        );
+
+        if (questionRoot) {
+            const heading = (questionRoot.querySelector('label, legend, h1, h2, h3, h4, p, span')?.textContent
+                || questionRoot.textContent
+                || '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .slice(0, 180);
+
+            if (/\*\s*required\b|\brequired\s*\*/i.test(heading) || /\S\*\s*required\b/i.test(heading)) {
+                return true;
+            }
+        }
+
         return false;
     }
 

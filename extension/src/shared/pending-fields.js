@@ -79,18 +79,18 @@ const OPEN_ENDED_QUESTION_PATTERNS = [
 
 const PROFILE_FIELD_MAPPINGS = [
     { path: 'full_name', label: 'Full name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['full name', 'applicant name', 'your name', 'candidate name'], exactLabels: ['name'] },
-    { path: 'full_name.first', label: 'First name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['first name', 'given name', 'forename', 'fornamn', 'förnamn'] },
-    { path: 'full_name.last', label: 'Last name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['last name', 'surname', 'family name', 'efternamn'] },
+    { path: 'full_name.first', label: 'First name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['first name', 'given name', 'forename', 'fornamn', 'förnamn', 'prénom', 'prenom'], exactLabels: ['prénom', 'prenom'] },
+    { path: 'full_name.last', label: 'Last name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['last name', 'surname', 'family name', 'efternamn', 'nom de famille'], exactLabels: ['nom'] },
     { path: '_phone_country_dial', label: 'Phone country code', dashboard_tab: 'profile', dashboard_anchor: 'field-phone', keywords: ['phone country code', 'country calling code', 'calling code', 'country code', 'dial code'] },
     { path: '_phone_national', label: 'Mobile phone number', dashboard_tab: 'profile', dashboard_anchor: 'field-phone', keywords: ['mobile phone number', 'mobile phone', 'mobile number', 'national number'] },
-    { path: 'email', label: 'Email', dashboard_tab: 'profile', dashboard_anchor: 'field-email', keywords: ['email', 'e-mail', 'personal email', 'e post', 'epost'] },
-    { path: 'phone', label: 'Phone', dashboard_tab: 'profile', dashboard_anchor: 'field-phone', keywords: ['phone', 'mobile', 'telephone', 'contact number', 'cell', 'telefon'] },
-    { path: 'linkedin_url', label: 'LinkedIn', dashboard_tab: 'profile', dashboard_anchor: 'field-linkedin-url', keywords: ['linkedin'] },
+    { path: 'email', label: 'Email', dashboard_tab: 'profile', dashboard_anchor: 'field-email', keywords: ['email', 'e-mail', 'personal email', 'e post', 'epost', 'adresse e-mail', 'adresse email'] },
+    { path: 'phone', label: 'Phone', dashboard_tab: 'profile', dashboard_anchor: 'field-phone', keywords: ['phone', 'mobile', 'telephone', 'contact number', 'cell', 'telefon', 'téléphone', 'telephone'] },
+    { path: 'linkedin_url', label: 'LinkedIn', dashboard_tab: 'profile', dashboard_anchor: 'field-linkedin-url', keywords: ['linkedin', 'profil linkedin'] },
     { path: 'city', label: 'City', dashboard_tab: 'profile', dashboard_anchor: 'field-city', keywords: ['city', 'current city', 'town', 'stad', 'ort'] },
     { path: 'location', label: 'Location', dashboard_tab: 'profile', dashboard_anchor: 'field-location', keywords: ['location', 'current location'] },
     { path: 'postcode', label: 'Postcode', dashboard_tab: 'profile', dashboard_anchor: 'field-postcode', keywords: ['postcode', 'postal code', 'zip code', 'zip'] },
     { path: 'structured_data.address_line_1', label: 'Address line 1', dashboard_tab: 'profile', dashboard_anchor: 'field-address-line-1', keywords: ['street address', 'address line 1', 'address line', 'street', 'home address', 'mailing address'], exactLabels: ['address'] },
-    { path: 'country', label: 'Country', dashboard_tab: 'profile', dashboard_anchor: 'field-country', keywords: ['country', 'country of residence'] },
+    { path: 'country', label: 'Country', dashboard_tab: 'profile', dashboard_anchor: 'field-country', keywords: ['country', 'country of residence', 'pays'] },
     { path: 'application_settings.years_of_experience', label: 'Years of experience', dashboard_tab: 'preferences', dashboard_anchor: 'field-years-of-experience', keywords: ['years of experience', 'years experience', 'total experience'] },
     { path: 'application_settings.visa_sponsorship', label: 'Visa sponsorship', dashboard_tab: 'preferences', dashboard_anchor: 'field-visa-sponsorship', keywords: ['visa sponsorship', 'immigration sponsorship', 'require sponsorship', 'work authorisation', 'work authorization'] },
     { path: 'application_settings.legally_authorized', label: 'Legally authorized to work', dashboard_tab: 'preferences', dashboard_anchor: 'field-legally-authorized', keywords: ['legally authorized', 'right to work', 'eligible to work', 'work permit', 'authorized to work', 'authorised to work'] },
@@ -127,6 +127,7 @@ const PREFERENCE_PROFILE_PATHS = new Set([
     'application_settings.drivers_license',
     'application_settings.years_of_experience',
     'application_settings.notice_period',
+    'computed_earliest_start',
 ]);
 
 const IDENTITY_DOM_PATTERNS = [
@@ -720,7 +721,7 @@ export function isEeoQuestionLabel(label) {
     return EEO_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
-const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|self|disclose)|i decline|none of the above/i;
+const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|respond|self|disclose)|i decline|none of the above/i;
 
 export function resolveEeoDeclineOption(field) {
     const label = field?.label || field?.question || '';
@@ -1359,6 +1360,32 @@ export function resolvePhoneCountryListboxAnswer(profileData) {
     return PHONE_DIAL_TO_COUNTRY_NAME[digits] || dial;
 }
 
+function normalizeCountryNameForApply(value) {
+    const raw = String(value || '').trim();
+
+    if (!raw) {
+        return '';
+    }
+
+    const normalized = raw.toLowerCase().replace(/\./g, '');
+
+    if (
+        normalized === 'england'
+        || normalized === 'scotland'
+        || normalized === 'wales'
+        || normalized === 'northern ireland'
+        || normalized === 'great britain'
+        || normalized === 'britain'
+        || normalized === 'uk'
+        || normalized === 'u.k'
+        || normalized === 'gb'
+    ) {
+        return 'United Kingdom';
+    }
+
+    return raw;
+}
+
 function resolvePhoneNationalForApply(profileData) {
     const formatted = formatPhoneForForm(profileData, readProfileValue(profileData, 'phone'));
 
@@ -1575,6 +1602,10 @@ function profileValueForApply(mapping, profileData, field = null) {
 
     if (mapping.path === '_phone_national') {
         return resolvePhoneNationalForApply(profileData);
+    }
+
+    if (mapping.path === 'country') {
+        return normalizeCountryNameForApply(value);
     }
 
     if (mapping.path === 'city' || mapping.path === 'location') {
