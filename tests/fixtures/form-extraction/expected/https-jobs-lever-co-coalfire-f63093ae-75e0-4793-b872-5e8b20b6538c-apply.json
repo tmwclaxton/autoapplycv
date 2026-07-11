@@ -1,7 +1,7 @@
 {
   "id": "https-jobs-lever-co-coalfire-f63093ae-75e0-4793-b872-5e8b20b6538c-apply",
-  "min_fields": 32,
-  "exact_field_count": 32,
+  "min_fields": 34,
+  "exact_field_count": 34,
   "fields": [
     {
       "question": "resume/cv",
@@ -620,6 +620,46 @@
       }
     },
     {
+      "question": "name",
+      "field_type": "text",
+      "max_chars": null,
+      "options": null,
+      "required": true,
+      "dom": {
+        "tag": "input",
+        "type": "text",
+        "id": null,
+        "name": "eeo[disabilitySignature]",
+        "data_testid": null,
+        "role": null,
+        "data_field_path": null,
+        "placeholder": "Enter your full name",
+        "min": null,
+        "max": null,
+        "question_prefix": null
+      }
+    },
+    {
+      "question": "date",
+      "field_type": "text",
+      "max_chars": null,
+      "options": null,
+      "required": true,
+      "dom": {
+        "tag": "input",
+        "type": "text",
+        "id": null,
+        "name": "eeo[disabilitySignatureDate]",
+        "data_testid": null,
+        "role": null,
+        "data_field_path": null,
+        "placeholder": "MM/DD/YYYY",
+        "min": null,
+        "max": null,
+        "question_prefix": null
+      }
+    },
+    {
       "question": "what is your age range?",
       "field_type": "radio",
       "max_chars": null,
@@ -728,7 +768,5 @@
     }
   ],
   "controls": [],
-  "vet_notes": [
-    "Promoted by curated dual-oracle agree."
-  ]
+  "vet_notes": []
 }
