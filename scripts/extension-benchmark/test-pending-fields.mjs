@@ -22,6 +22,7 @@ import {
     isProfileMappingMismatch,
     isSalaryQuestionLabel,
     partitionBatchAnswers,
+    partitionPreferenceProfileFields,
     partitionScreeningTrapFields,
     resolveConciseLocationValue,
     resolveProfileMappingForLabel,
@@ -1006,6 +1007,43 @@ assert(
         '+447837370669',
     ),
     'PerfectServe SMS consent combobox must reject phone answers',
+);
+
+const perfectServeSmsField = {
+    ref: 'f12',
+    label: 'by selecting yes, i consent to receive recruiting sms messages from perfectserve at the phone number provided on my job application.',
+    field_type: 'select',
+    dom: { id: 'question_19119501004' },
+};
+
+assert(
+    resolvePreferenceProfileAnswer(perfectServeSmsField, tobyProfile) === '',
+    'PerfectServe SMS consent must not receive phone from preference profile mapping',
+);
+
+const { preferenceAnswers: perfectServePreference } = partitionPreferenceProfileFields(
+    [perfectServeSmsField],
+    tobyProfile,
+);
+
+assert(
+    perfectServePreference.length === 0,
+    'PerfectServe SMS consent must be excluded from preference apply batch',
+);
+
+assert(
+    resolveIdentityProfileAnswer(perfectServeSmsField, tobyProfile) === '',
+    'PerfectServe SMS consent must not receive phone from identity profile mapping',
+);
+
+const { identityAnswers: perfectServeIdentity } = partitionIdentityProfileFields(
+    [perfectServeSmsField],
+    tobyProfile,
+);
+
+assert(
+    perfectServeIdentity.length === 0,
+    'PerfectServe SMS consent must be excluded from identity apply batch',
 );
 
 const leverDisabilityField = {

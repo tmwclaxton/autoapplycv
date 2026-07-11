@@ -1426,6 +1426,10 @@ export function resolveProfileMappingForLabel(label, profileData = null, dom = n
         return resolveProfileMappingForDomHints(dom);
     }
 
+    if (isSmsOrMarketingConsentField({ label }) || isMarketingOrFutureConsentField({ label })) {
+        return null;
+    }
+
     if (isContaminatedQuestionLabel(label)) {
         return resolveProfileMappingForDomHints(dom);
     }
@@ -1787,6 +1791,10 @@ export function resolveIdentityProfileAnswer(field, profileData) {
         return '';
     }
 
+    if (isSmsOrMarketingConsentField(field) || isMarketingOrFutureConsentField(field)) {
+        return '';
+    }
+
     const mapping = resolveProfileMappingForLabel(
         field.label || field.question || '',
         profileData,
@@ -1952,7 +1960,7 @@ export function partitionIdentityProfileFields(fields, profileData) {
 
         const answer = resolveIdentityProfileAnswer(field, profileData);
 
-        if (isMeaningfulAnswer(answer)) {
+        if (isMeaningfulAnswer(answer) && !shouldRejectPhoneAnswerOnField(field, answer)) {
             identityAnswers.push({
                 ref: field.ref,
                 label: field.label || field.question || '',
@@ -2083,6 +2091,10 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
         return '';
     }
 
+    if (isSmsOrMarketingConsentField(field) || isMarketingOrFutureConsentField(field)) {
+        return '';
+    }
+
     const label = field?.label || field?.question || '';
 
     if (isUsLocationConfirmationQuestion(label)) {
@@ -2183,7 +2195,7 @@ export function partitionPreferenceProfileFields(fields, profileData) {
     for (const field of fields || []) {
         const answer = resolvePreferenceProfileAnswer(field, profileData);
 
-        if (isMeaningfulAnswer(answer)) {
+        if (isMeaningfulAnswer(answer) && !shouldRejectPhoneAnswerOnField(field, answer)) {
             preferenceAnswers.push({
                 ref: field.ref,
                 label: field.label || field.question || '',
