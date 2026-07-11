@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T12:05:00+01:00",
+  "updated_at": "2026-07-11T12:10:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -626,6 +626,21 @@
         "Resume file pending",
         "Corpus: https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/litmus/9608b815-8da1-4b34-91c8-ca1b0eca6cec/application",
+      "ats": "ashby",
+      "title": "GTM Enablement Manager - Litmus",
+      "result": "pass_with_notes",
+      "fields_filled": 5,
+      "inventory_count": 6,
+      "reviewed_at": "2026-07-11T12:10:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application",
+      "notes": [
+        "Minimal 6-field Ashby form; identity/phone/location London/LinkedIn PASS",
+        "Resume file pending; no work-auth or EEO questions",
+        "Corpus: https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application"
+      ]
     }
   ],
   "fixes": [
@@ -806,7 +821,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 30,
+    "forms_tested_count": 31,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -816,9 +831,9 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "30 forms reviewed; Finom Yes+No checkbox fix shipped; Real India gates + Kindred DEI survey captured.",
-    "queue_pending": 4209,
-    "queue_tested": 28,
+    "verdict": "31 forms reviewed; Litmus minimal Ashby captured; continuing Greenhouse queue.",
+    "queue_pending": 4208,
+    "queue_tested": 29,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
     "corpus_capture": {
       "mandatory": true,
@@ -843,7 +858,8 @@
         "https-apply-workable-com-nogigiddy-j-a1bfc28ad5-apply",
         "https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply",
         "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
-        "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application"
+        "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application",
+        "https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application"
       ]
     }
   },
