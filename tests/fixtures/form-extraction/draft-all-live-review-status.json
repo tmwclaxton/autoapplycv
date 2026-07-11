@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T11:35:00+01:00",
+  "updated_at": "2026-07-11T11:45:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -555,6 +555,46 @@
         "Resume file pending",
         "Corpus: https-jobs-lever-co-pointclickcare-ffa8caf0-bd7c-463c-8702-99e64908955f-apply"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/nogigiddy/j/A1BFC28AD5/apply",
+      "ats": "workable",
+      "title": "Remote Customer Service Rep - NoGigiddy",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 6,
+      "reviewed_at": "2026-07-11T11:40:00+01:00",
+      "fixture_id": "https-apply-workable-com-nogigiddy-j-a1bfc28ad5-apply",
+      "notes": [
+        "Identity/phone PASS; Daily Drop newsletter opt-in correctly set to No (marketing-consent-block)",
+        "Edge case: long marketing copy disguised as optional job-hunting question",
+        "Corpus: https-apply-workable-com-nogigiddy-j-a1bfc28ad5-apply"
+      ]
+    },
+    {
+      "url": "https://jobs.eu.lever.co/pnlfin/23ffb215-7dcb-4b67-847e-c2a7c789951e/apply",
+      "ats": "lever",
+      "title": "Customer Care Specialist German - Finom",
+      "result": "pass_with_notes",
+      "fields_filled": 13,
+      "inventory_count": 18,
+      "reviewed_at": "2026-07-11T11:45:00+01:00",
+      "fixture_id": "https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply",
+      "notes": [
+        "Poland/Cyprus location select empty; Lever location autocomplete empty",
+        "Work-auth textarea wrongly Yes (should be UK RTW prose); customer care Yes+No both checked BUG",
+        "German native language checkbox empty on German-speaking role; AI textarea pending",
+        "English C2 + fluent Yes; salary ack Yes; GDPR store consent Yes; future-jobs marketing unchecked PASS",
+        "Corpus: https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/fetchpackage/a1d3ac20-fe47-416d-a305-54364fa52927/apply",
+      "ats": "lever",
+      "result": "skipped",
+      "notes": [
+        "404 Not found at review time"
+      ]
     }
   ],
   "fixes": [
@@ -731,7 +771,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 26,
+    "forms_tested_count": 28,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -741,9 +781,9 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "26 forms reviewed; Ashby UK work-auth pattern + Lever PointClickCare US gates and EEO survey captured.",
-    "queue_pending": 4213,
-    "queue_tested": 24,
+    "verdict": "28 forms reviewed; NoGigiddy marketing trap No PASS; Finom Lever checkbox Yes+No bug flagged.",
+    "queue_pending": 4211,
+    "queue_tested": 26,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
     "corpus_capture": {
       "mandatory": true,
@@ -764,7 +804,9 @@
         "https-apply-workable-com-hatzfeld-care-j-f103a4de4c-apply",
         "https-jobs-lever-co-civitech-7d31062f-8d78-4368-858e-e7d79fb1b1c3-apply",
         "https-jobs-ashbyhq-com-synthesia-848ccd2d-a001-436a-953f-452898f49ebe-applicatio",
-        "https-jobs-lever-co-pointclickcare-ffa8caf0-bd7c-463c-8702-99e64908955f-apply"
+        "https-jobs-lever-co-pointclickcare-ffa8caf0-bd7c-463c-8702-99e64908955f-apply",
+        "https-apply-workable-com-nogigiddy-j-a1bfc28ad5-apply",
+        "https-jobs-eu-lever-co-pnlfin-23ffb215-7dcb-4b67-847e-c2a7c789951e-apply"
       ]
     }
   },

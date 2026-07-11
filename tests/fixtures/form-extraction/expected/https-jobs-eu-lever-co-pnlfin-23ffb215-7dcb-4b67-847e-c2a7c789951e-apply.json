@@ -242,7 +242,7 @@
         "Yes",
         "No"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "checkbox",
@@ -267,7 +267,7 @@
         "German",
         "Dutch"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "checkbox",
@@ -290,7 +290,7 @@
         "Yes",
         "No"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "checkbox",
@@ -333,7 +333,7 @@
         "Yes",
         "No"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "checkbox",
@@ -371,7 +371,7 @@
       }
     },
     {
-      "question": "finom has my consent to contact me about future job opportunities. finom has my consent to contact me about future job opportunities. finom has my consent to retain my data for the purpose of considering me for employment and for up to 1 year thereafter. i understand i may withdraw my consent at any time.",
+      "question": "finom has my consent to contact me about future job opportunities.",
       "field_type": "checkbox",
       "max_chars": null,
       "options": [
@@ -394,7 +394,5 @@
     }
   ],
   "controls": [],
-  "vet_notes": [
-    "Promoted by curated dual-oracle agree."
-  ]
+  "vet_notes": []
 }

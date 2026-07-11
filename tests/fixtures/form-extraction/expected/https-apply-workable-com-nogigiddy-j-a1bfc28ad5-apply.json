@@ -1,7 +1,7 @@
 {
   "id": "https-apply-workable-com-nogigiddy-j-a1bfc28ad5-apply",
-  "min_fields": 5,
-  "exact_field_count": 5,
+  "min_fields": 6,
+  "exact_field_count": 6,
   "fields": [
     {
       "question": "first name",
@@ -88,14 +88,14 @@
       "field_type": "radio",
       "max_chars": null,
       "options": [
-        "Yes",
-        "No"
+        "yes",
+        "no"
       ],
       "required": false,
       "dom": {
         "tag": "input",
         "type": "radio",
-        "id": "jRHL2mROJS1fds9e",
+        "id": "MrVNd8wwOH7dfHfD",
         "name": "CA_50509",
         "data_testid": null,
         "role": null,
@@ -105,10 +105,28 @@
         "max": null,
         "question_prefix": null
       }
+    },
+    {
+      "question": "phone",
+      "field_type": "select",
+      "max_chars": null,
+      "options": null,
+      "required": false,
+      "dom": {
+        "tag": "div",
+        "type": null,
+        "id": null,
+        "name": null,
+        "data_testid": null,
+        "role": "combobox",
+        "data_field_path": null,
+        "placeholder": null,
+        "min": null,
+        "max": null,
+        "question_prefix": null
+      }
     }
   ],
   "controls": [],
-  "vet_notes": [
-    "Promoted by curated dual-oracle agree."
-  ]
+  "vet_notes": []
 }
