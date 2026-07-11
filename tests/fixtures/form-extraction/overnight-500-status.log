@@ -54,3 +54,51 @@
 2026-07-11T01:06:26Z HEARTBEAT agrees=485 new=321 2026-07-11T00:59:34.693Z END oracle-url-queue-batch-21 exit=0 agrees_batch=29 disagree=5 error=16 cumulative=466 new=302 tabs_closed=reuse-one
 2026-07-11T01:09:05.551Z END oracle-url-queue-batch-22 exit=0 agrees_batch=27 disagree=6 error=17 cumulative=491 new=327 tabs_closed=reuse-one
 2026-07-11T01:09:05.555Z DONE overnight chain agrees=491 new=327 target=664
+2026-07-11T01:11:22Z CHAIN_10_22_DONE agrees=491 new=327 (manual resume)
+
+> extension:build-reload
+> npm run build:extension && npm run extension:reload
+
+
+> build:extension
+> node scripts/build-extension.mjs
+
+Building AutoCVApply extension...
+  Generating extension icons from /Users/toby.claxton/Projects/autocvapply/public/favicon.svg...
+- [32mI|resvg-js[39m: /Users/toby.claxton/Projects/autocvapply/extension/icons/icon16.png
+- [32mI|resvg-js[39m: /Users/toby.claxton/Projects/autocvapply/extension/icons/icon32.png
+- [32mI|resvg-js[39m: /Users/toby.claxton/Projects/autocvapply/extension/icons/icon48.png
+- [32mI|resvg-js[39m: /Users/toby.claxton/Projects/autocvapply/extension/icons/icon128.png
+Extension built to /Users/toby.claxton/Projects/autocvapply/extension/dist/
+  Chrome zip:  /Users/toby.claxton/Projects/autocvapply/public/extension/autoapplycv-chrome.zip
+  Firefox zip: /Users/toby.claxton/Projects/autocvapply/public/extension/autoapplycv-firefox.zip
+
+> extension:reload
+> node scripts/extension-bridge/reload-extension.mjs
+
+Connected extension v2.25.23. Requesting reload to pick up dist v2.25.23…
+Extension reload scheduled.
+[wait] Extension disconnected (reloading)…
+[wait] Extension reconnected v2.25.23
+Extension reloaded successfully (v2.25.23).
+2026-07-11T01:13:09Z START overnight-chain batches 23-40
+2026-07-11T01:13:09.280Z START oracle-url-queue-batch-23 cumulative=491 new=327
+2026-07-11T01:23:35.689Z END oracle-url-queue-batch-23 exit=0 agrees_batch=22 disagree=6 error=22 cumulative=513 new=349 tabs_closed=reuse-one
+2026-07-11T01:23:35.776Z START oracle-url-queue-batch-24 cumulative=513 new=349
+2026-07-11T01:32:54.880Z END oracle-url-queue-batch-24 exit=0 agrees_batch=26 disagree=4 error=20 cumulative=539 new=375 tabs_closed=reuse-one
+2026-07-11T01:32:54.962Z START oracle-url-queue-batch-25 cumulative=539 new=375
+2026-07-11T01:42:42.420Z END oracle-url-queue-batch-25 exit=0 agrees_batch=37 disagree=1 error=12 cumulative=575 new=411 tabs_closed=reuse-one
+2026-07-11T01:42:42.519Z START oracle-url-queue-batch-26 cumulative=575 new=411
+2026-07-11T01:45:33.609Z END oracle-url-queue-batch-26 exit=0 agrees_batch=8 disagree=0 error=3 cumulative=582 new=418 tabs_closed=reuse-one
+2026-07-11T01:45:33.687Z START oracle-url-queue-batch-27 cumulative=582 new=418
+2026-07-11T01:56:30.161Z END oracle-url-queue-batch-27 exit=0 agrees_batch=22 disagree=14 error=14 cumulative=604 new=440 tabs_closed=reuse-one
+2026-07-11T01:56:30.250Z START oracle-url-queue-batch-28 cumulative=604 new=440
+2026-07-11T02:07:49.088Z END oracle-url-queue-batch-28 exit=0 agrees_batch=19 disagree=12 error=19 cumulative=623 new=459 tabs_closed=reuse-one
+2026-07-11T02:07:49.185Z START oracle-url-queue-batch-29 cumulative=623 new=459
+2026-07-11T02:19:12.739Z END oracle-url-queue-batch-29 exit=0 agrees_batch=19 disagree=16 error=15 cumulative=642 new=478 tabs_closed=reuse-one
+2026-07-11T02:19:12.844Z START oracle-url-queue-batch-30 cumulative=642 new=478
+2026-07-11T02:30:49.024Z END oracle-url-queue-batch-30 exit=0 agrees_batch=20 disagree=13 error=17 cumulative=662 new=498 tabs_closed=reuse-one
+2026-07-11T02:30:49.212Z START oracle-url-queue-batch-31 cumulative=662 new=498
+2026-07-11T02:31:52.454Z END oracle-url-queue-batch-31 exit=0 agrees_batch=2 disagree=2 error=1 cumulative=664 new=500 tabs_closed=reuse-one
+2026-07-11T02:31:52.458Z STOP target reached agrees=664 new=500
+2026-07-11T02:31:52.465Z DONE overnight chain agrees=664 new=500 target=664
