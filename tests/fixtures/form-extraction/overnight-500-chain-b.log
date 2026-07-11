@@ -2630,3 +2630,764 @@ Capture failed: Agree with too few fields (0) - skip empty/login wall
 Capture failed: Agree with too few fields (0) - skip empty/login wall
 
 === Capture 5/50 (https://framestore.recruitee.com/o/freelance-flame-los-angeles) ===
+AGREE -> https-framestore-recruitee-com-o-freelance-flame-los-angeles-c-new
+  detector=15 ai=15 jaccard=0.875
+  campaign: 415/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-freelance-flame-los-angeles-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 6/50 (https://hyprspace-1708613410.teamtailor.com/jobs/3723261-spontaneous-application-candidature-spontanee/applications/new) ===
+DISAGREE -> https-hyprspace-1708613410-teamtailor-com-jobs-3723261-spontaneous-application-c
+  reasons: type agreement 0.000 below 0.6 on 2 matched pairs
+  ai_only empty - treat detector_only as secondary (often truncated AI HTML); move on after a quick check.
+
+=== Capture 7/50 (https://jobs.smartrecruiters.com/DigitalForgeCyberAssuranceGroup/743999789059880-senior-front-end-application-developer-javascript-react-angular?oga=true&trid=8dc3fc18-7d27-474f-af15-47b783076ace) ===
+DISAGREE -> https-jobs-smartrecruiters-com-oneclick-ui-company-digitalforgecyberassurancegro
+  reasons: label Jaccard 0.208 below 0.7; type agreement 0.500 below 0.6 on 6 matched pairs
+  ai_only backlog (9): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 8/50 (https://jobs.ashbyhq.com/halter/ad889a09-5563-4f60-a510-6671795eb49b/application?utm_source=swoopd.ai&utm_medium=referral) ===
+DISAGREE -> https-jobs-ashbyhq-com-halter-ad889a09-5563-4f60-a510-6671795eb49b-application
+  reasons: field count delta 10 exceeds tolerance 2 (detector=18, ai=8); label Jaccard 0.130 below 0.7
+  ai_only backlog (1): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 9/50 (https://jobs.lever.co/fetchpackage/a1d3ac20-fe47-416d-a305-54364fa52927/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 10/50 (https://job-boards.greenhouse.io/lacarguy/jobs/5161171007/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 11/50 (https://fsc.jobs.personio.de/job/2605307) ===
+AGREE -> https-fsc-jobs-personio-de-job-2605307
+  detector=10 ai=10 jaccard=0.25
+  campaign: 416/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-fsc-jobs-personio-de-job-2605307 --check-validity --check-a11y --check-errors
+
+=== Capture 12/50 (https://framestore.recruitee.com/o/freelance-nuke-chicago) ===
+AGREE -> https-framestore-recruitee-com-o-freelance-nuke-chicago-c-new
+  detector=15 ai=15 jaccard=0.875
+  campaign: 417/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-freelance-nuke-chicago-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 13/50 (https://inforcer.teamtailor.com/jobs/7747111-m365-solutions-engineer/applications/new) ===
+DISAGREE -> https-inforcer-teamtailor-com-jobs-7747111-m365-solutions-engineer-applications-
+  reasons: field count delta 5 exceeds tolerance 2 (detector=15, ai=10); label Jaccard 0.389 below 0.7
+  ai_only backlog (2): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 14/50 (https://jobs.smartrecruiters.com/DOCO1/744000133913920-preparador-a-montador-a-tren-de-lavado-dishwash-?oga=true) ===
+DISAGREE -> https-jobs-smartrecruiters-com-oneclick-ui-company-doco1-publication-09575382-d2
+  reasons: label Jaccard 0.130 below 0.7; type agreement 0.333 below 0.6 on 3 matched pairs
+  ai_only backlog (10): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 15/50 (https://jobs.ashbyhq.com/helion/27648fb4-e835-47db-b697-06b994b1ca91/application?utm_source=xJBkn28zZa) ===
+AGREE -> https-jobs-ashbyhq-com-helion-27648fb4-e835-47db-b697-06b994b1ca91-application
+  detector=20 ai=20 jaccard=1
+  campaign: 418/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-helion-27648fb4-e835-47db-b697-06b994b1ca91-application --check-validity --check-a11y --check-errors
+
+=== Capture 16/50 (https://jobs.lever.co/field-ai/5aa0a3ef-b693-4404-829a-63d8b9dad776/apply) ===
+AGREE -> https-jobs-lever-co-field-ai-5aa0a3ef-b693-4404-829a-63d8b9dad776-apply
+  detector=31 ai=29 jaccard=0.9355
+  campaign: 419/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-field-ai-5aa0a3ef-b693-4404-829a-63d8b9dad776-apply --check-validity --check-a11y --check-errors
+
+=== Capture 17/50 (https://job-boards.greenhouse.io/reddit/jobs/7792848/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 18/50 (https://fsc.jobs.personio.de/job/2626327?language=en) ===
+AGREE -> https-fsc-jobs-personio-de-job-2626327
+  detector=14 ai=14 jaccard=0.2174
+  campaign: 420/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-fsc-jobs-personio-de-job-2626327 --check-validity --check-a11y --check-errors
+
+=== Capture 19/50 (https://framestore.recruitee.com/o/freelance-nuke-los-angeles) ===
+AGREE -> https-framestore-recruitee-com-o-freelance-nuke-los-angeles-c-new
+  detector=15 ai=15 jaccard=0.875
+  campaign: 421/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-freelance-nuke-los-angeles-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 20/50 (https://iqm.teamtailor.com/jobs/7797596-firmware-developer-for-qec-applications/applications/new) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 21/50 (https://jobs.smartrecruiters.com/Eateam1/743999700251668-sr-python-developer?oga=true&trid=8dc3fc18-7d27-474f-af15-47b783076ace) ===
+DISAGREE -> https-jobs-smartrecruiters-com-oneclick-ui-company-eateam1-publication-07bf8211-
+  reasons: label Jaccard 0.217 below 0.7; type agreement 0.500 below 0.6 on 6 matched pairs
+  ai_only backlog (9): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 22/50 (https://jobs.ashbyhq.com/hinge-health/ed38858d-d8cc-46a5-ab4e-d29f73fa0aa3/application) ===
+AGREE -> https-jobs-ashbyhq-com-hinge-health-ed38858d-d8cc-46a5-ab4e-d29f73fa0aa3-applica
+  detector=11 ai=11 jaccard=1
+  campaign: 422/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-hinge-health-ed38858d-d8cc-46a5-ab4e-d29f73fa0aa3-applica --check-validity --check-a11y --check-errors
+
+=== Capture 23/50 (https://jobs.lever.co/figma/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 24/50 (https://job-boards.greenhouse.io/reddit/jobs/7922994/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 25/50 (https://gesis.jobs.personio.de/job/1896153?language=en) ===
+AGREE -> https-gesis-jobs-personio-de-job-1896153
+  detector=17 ai=17 jaccard=0.7
+  campaign: 423/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-gesis-jobs-personio-de-job-1896153 --check-validity --check-a11y --check-errors
+
+=== Capture 26/50 (https://framestore.recruitee.com/o/freelance-vfx-producers-chicago) ===
+AGREE -> https-framestore-recruitee-com-o-freelance-vfx-producers-chicago-c-new
+  detector=12 ai=12 jaccard=0.8462
+  campaign: 424/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-freelance-vfx-producers-chicago-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 27/50 (https://iqm.teamtailor.com/jobs/7850776-technical-sales-engineer-solutions-consultant-south-korea/applications/new) ===
+AGREE -> https-iqm-teamtailor-com-jobs-7850776-technical-sales-engineer-solutions-consult
+  detector=9 ai=4 jaccard=0.4444
+  campaign: 425/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-iqm-teamtailor-com-jobs-7850776-technical-sales-engineer-solutions-consult --check-validity --check-a11y --check-errors
+
+=== Capture 28/50 (https://jobs.smartrecruiters.com/Eurofins/744000131094767-software-engineer) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 29/50 (https://jobs.ashbyhq.com/horizon3ai/d521754c-826d-4164-9f0a-321494b3586e/application?embed=js) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 30/50 (https://jobs.lever.co/get-vocal-pbc/838149da-9106-4ce3-8836-f2734bd4640e/apply?lever-origin=applied&lever-source%5B%5D=Jobgether&utm_campaign=search&utm_medium=website) ===
+AGREE -> https-jobs-lever-co-get-vocal-pbc-838149da-9106-4ce3-8836-f2734bd4640e-apply
+  detector=22 ai=22 jaccard=1
+  campaign: 426/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-get-vocal-pbc-838149da-9106-4ce3-8836-f2734bd4640e-apply --check-validity --check-a11y --check-errors
+
+=== Capture 31/50 (https://job-boards.greenhouse.io/reddit/jobs/7991536/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 32/50 (https://get-e.jobs.personio.com/job/2568030?apply) ===
+AGREE -> https-get-e-jobs-personio-com-job-2568030
+  detector=14 ai=14 jaccard=0.2174
+  campaign: 427/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-get-e-jobs-personio-com-job-2568030 --check-validity --check-a11y --check-errors
+
+=== Capture 33/50 (https://framestore.recruitee.com/o/freelance-vfx-producers-los-angeles) ===
+AGREE -> https-framestore-recruitee-com-o-freelance-vfx-producers-los-angeles-c-new
+  detector=13 ai=12 jaccard=0.9231
+  campaign: 428/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-freelance-vfx-producers-los-angeles-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 34/50 (https://jcdavispowerllc.na.teamtailor.com/jobs/588327-outside-sales-dfw/applications/new) ===
+AGREE -> https-jcdavispowerllc-na-teamtailor-com-jobs-588327-outside-sales-dfw-applicatio
+  detector=12 ai=8 jaccard=0.6667
+  campaign: 429/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jcdavispowerllc-na-teamtailor-com-jobs-588327-outside-sales-dfw-applicatio --check-validity --check-a11y --check-errors
+
+=== Capture 35/50 (https://jobs.smartrecruiters.com/EverestOps/3743990012712237-delivery-driver) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 36/50 (https://jobs.ashbyhq.com/imprint/2f3485de-1c77-4aba-81e7-2fc9f6dd7960/application?employmentType=FullTime&utm_source=aRoGLll8KW) ===
+AGREE -> https-jobs-ashbyhq-com-imprint-2f3485de-1c77-4aba-81e7-2fc9f6dd7960-application
+  detector=17 ai=11 jaccard=0.5556
+  campaign: 430/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-imprint-2f3485de-1c77-4aba-81e7-2fc9f6dd7960-application --check-validity --check-a11y --check-errors
+
+=== Capture 37/50 (https://jobs.lever.co/get-vocal-pbc/c6a5ee3b-0f67-443f-857e-413c5e787de5/apply) ===
+AGREE -> https-jobs-lever-co-get-vocal-pbc-c6a5ee3b-0f67-443f-857e-413c5e787de5-apply
+  detector=14 ai=14 jaccard=1
+  campaign: 431/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-get-vocal-pbc-c6a5ee3b-0f67-443f-857e-413c5e787de5-apply --check-validity --check-a11y --check-errors
+
+=== Capture 38/50 (https://job-boards.greenhouse.io/reddit/jobs/8012700/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 39/50 (https://gisma.jobs.personio.de/job/2609925?language=en) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 40/50 (https://framestore.recruitee.com/o/fx-td-2027) ===
+AGREE -> https-framestore-recruitee-com-o-fx-td-2027-c-new
+  detector=17 ai=16 jaccard=0.9412
+  campaign: 432/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-fx-td-2027-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 41/50 (https://keepit.teamtailor.com/jobs/7306237-operations-engineer-linux/applications/new) ===
+Capture failed: Tab drifted from keepit.teamtailor.com to careers.keepit.com (https://careers.keepit.com/jobs/7306237-operations-engineer-linux/applications/new)
+
+=== Capture 42/50 (https://jobs.smartrecruiters.com/EVERSANA1/744000116109904-developer-adf-sql-?oga=true) ===
+DISAGREE -> https-jobs-smartrecruiters-com-oneclick-ui-company-eversana1-publication-68fe679
+  reasons: label Jaccard 0.227 below 0.7; type agreement 0.500 below 0.6 on 6 matched pairs
+  ai_only backlog (8): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 43/50 (https://jobs.ashbyhq.com/imprint/816eed41-be98-4ea4-b35c-18aa5e740124/application) ===
+AGREE -> https-jobs-ashbyhq-com-imprint-816eed41-be98-4ea4-b35c-18aa5e740124-application
+  detector=17 ai=10 jaccard=0.5882
+  campaign: 433/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-imprint-816eed41-be98-4ea4-b35c-18aa5e740124-application --check-validity --check-a11y --check-errors
+
+=== Capture 44/50 (https://jobs.lever.co/getpoint/4cdeaefb-0ee7-44bb-be52-d051a23acda4/apply) ===
+AGREE -> https-jobs-lever-co-getpoint-4cdeaefb-0ee7-44bb-be52-d051a23acda4-apply
+  detector=11 ai=11 jaccard=1
+  campaign: 434/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-getpoint-4cdeaefb-0ee7-44bb-be52-d051a23acda4-apply --check-validity --check-a11y --check-errors
+
+=== Capture 45/50 (https://job-boards.greenhouse.io/reddit/jobs/8015018/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 46/50 (https://gisma.jobs.personio.de/job/2693200?language=en) ===
+AGREE -> https-gisma-jobs-personio-de-job-2693200
+  detector=13 ai=13 jaccard=0.5294
+  campaign: 435/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-gisma-jobs-personio-de-job-2693200 --check-validity --check-a11y --check-errors
+
+=== Capture 47/50 (https://framestore.recruitee.com/o/fx-technical-director-short-term-contract-2-3) ===
+AGREE -> https-framestore-recruitee-com-o-fx-technical-director-short-term-contract-2-3-c
+  detector=15 ai=15 jaccard=0.875
+  campaign: 436/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-fx-technical-director-short-term-contract-2-3-c --check-validity --check-a11y --check-errors
+
+=== Capture 48/50 (https://kinetic.teamtailor.com/jobs/7141233-business-development-manager-new-logo-us-higher-education/applications/new) ===
+DISAGREE -> https-kinetic-teamtailor-com-jobs-7141233-business-development-manager-new-logo-
+  reasons: field count delta 6 exceeds tolerance 2 (detector=17, ai=11); label Jaccard 0.556 below 0.7
+  ai_only backlog (1): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 49/50 (https://jobs.smartrecruiters.com/Fastmarkets/744000125787909-principal-software-engineer) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 50/50 (https://jobs.ashbyhq.com/infinity-constellation/2a1e7a73-339b-4d6b-a61e-f8d5ade944ba/application) ===
+AGREE -> https-jobs-ashbyhq-com-infinity-constellation-2a1e7a73-339b-4d6b-a61e-f8d5ade944
+  detector=4 ai=4 jaccard=1
+  campaign: 437/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-infinity-constellation-2a1e7a73-339b-4d6b-a61e-f8d5ade944 --check-validity --check-a11y --check-errors
+
+=== Session summary ===
+{
+  "agree": 25,
+  "disagree": 8,
+  "error": 17,
+  "captured": 50,
+  "report": "/Users/toby.claxton/Projects/autocvapply/tests/fixtures/form-extraction/curated-oracle-report.json",
+  "campaign_agrees": 437,
+  "campaign_target": 664,
+  "triage_count": 232
+}
+2026-07-11T00:48:44.056Z END oracle-url-queue-batch-20 exit=0 agrees_batch=25 disagree=8 error=17 cumulative=437 new=273 tabs_closed=reuse-one
+2026-07-11T00:48:44.151Z START oracle-url-queue-batch-21 cumulative=437 new=273
+Curated dual-oracle capture: limit=50, mode=url-list
+URLs file: /Users/toby.claxton/Projects/autocvapply/tests/fixtures/form-extraction/oracle-url-queue-batch-21.json (50 urls), batch_id=oracle-url-queue-batch-21
+Navigate Ashby/Lever/Workable/Personio to the real apply form before each capture.
+Campaign progress: 437/664 agrees
+
+=== Capture 1/50 (https://jobs.lever.co/getwingapp/641cab32-08a2-4052-a797-779840e40c2c/apply) ===
+AGREE -> https-jobs-lever-co-getwingapp-641cab32-08a2-4052-a797-779840e40c2c-apply
+  detector=13 ai=13 jaccard=1
+  campaign: 438/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-getwingapp-641cab32-08a2-4052-a797-779840e40c2c-apply --check-validity --check-a11y --check-errors
+
+=== Capture 2/50 (https://job-boards.greenhouse.io/twilio/jobs/7781659/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 3/50 (https://goodcarbon.jobs.personio.de/job/2602875?language=en) ===
+AGREE -> https-goodcarbon-jobs-personio-de-job-2602875
+  detector=11 ai=11 jaccard=0.2222
+  campaign: 439/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-goodcarbon-jobs-personio-de-job-2602875 --check-validity --check-a11y --check-errors
+
+=== Capture 4/50 (https://framestore.recruitee.com/o/launchpad-decouverte-stage-non-remunere-2026-launchpad-insights-unpaid-work-experience-2026) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 5/50 (https://kolsquareteamblue.teamtailor.com/jobs/7883778-senior-product-manager/applications/new) ===
+AGREE -> https-kolsquareteamblue-teamtailor-com-jobs-7883778-senior-product-manager-appli
+  detector=11 ai=7 jaccard=0.6364
+  campaign: 440/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-kolsquareteamblue-teamtailor-com-jobs-7883778-senior-product-manager-appli --check-validity --check-a11y --check-errors
+
+=== Capture 6/50 (https://jobs.smartrecruiters.com/FiveToNine/743999955455933-business-development-representative) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 7/50 (https://jobs.ashbyhq.com/inherent/8ae679ae-b8f0-4372-a23c-fedeb6c23bbc/application) ===
+AGREE -> https-jobs-ashbyhq-com-inherent-8ae679ae-b8f0-4372-a23c-fedeb6c23bbc-application
+  detector=4 ai=5 jaccard=0.8
+  campaign: 441/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-inherent-8ae679ae-b8f0-4372-a23c-fedeb6c23bbc-application --check-validity --check-a11y --check-errors
+
+=== Capture 8/50 (https://jobs.lever.co/getwingapp/d49227dd-1046-4c2f-a258-2261657d0e38/apply) ===
+AGREE -> https-jobs-lever-co-getwingapp-d49227dd-1046-4c2f-a258-2261657d0e38-apply
+  detector=13 ai=13 jaccard=1
+  campaign: 442/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-getwingapp-d49227dd-1046-4c2f-a258-2261657d0e38-apply --check-validity --check-a11y --check-errors
+
+=== Capture 9/50 (https://job-boards.greenhouse.io/twilio/jobs/7927688/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 10/50 (https://guestresearcher.jobs.personio.com/job/2491001?language=en&display=en) ===
+AGREE -> https-guestresearcher-jobs-personio-com-job-2491001
+  detector=24 ai=24 jaccard=0.1429
+  campaign: 443/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-guestresearcher-jobs-personio-com-job-2491001 --check-validity --check-a11y --check-errors
+
+=== Capture 11/50 (https://framestore.recruitee.com/o/launchpad-decouverte-stage-non-remunere-2026-launchpad-insights-unpaid-work-experience-2026?lang=en) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 12/50 (https://leaseweb.teamtailor.com/jobs/7323229-level-1-support-m-w-d/applications/new) ===
+AGREE -> https-leaseweb-teamtailor-com-jobs-7323229-level-1-support-m-w-d-applications-ne
+  detector=11 ai=6 jaccard=0.5455
+  campaign: 444/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-leaseweb-teamtailor-com-jobs-7323229-level-1-support-m-w-d-applications-ne --check-validity --check-a11y --check-errors
+
+=== Capture 13/50 (https://jobs.smartrecruiters.com/FiveToNine/743999955455933-business-development-representative?oga=true&trid=8dc3fc18-7d27-474f-af15-47b783076ace) ===
+DISAGREE -> https-jobs-smartrecruiters-com-oneclick-ui-company-fivetonine-publication-a2b19c
+  reasons: label Jaccard 0.217 below 0.7; type agreement 0.500 below 0.6 on 6 matched pairs
+  ai_only backlog (8): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 14/50 (https://jobs.ashbyhq.com/ironcladhq/11a49de7-4a92-482e-8788-bd1dfd72aace/application) ===
+AGREE -> https-jobs-ashbyhq-com-ironcladhq-11a49de7-4a92-482e-8788-bd1dfd72aace-applicati
+  detector=22 ai=15 jaccard=0.6818
+  campaign: 445/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-ironcladhq-11a49de7-4a92-482e-8788-bd1dfd72aace-applicati --check-validity --check-a11y --check-errors
+
+=== Capture 15/50 (https://jobs.lever.co/github/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 16/50 (https://job-boards.greenhouse.io/twilio/jobs/7936698/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 17/50 (https://holocene-gmbh.jobs.personio.com/job/2598790?language=en) ===
+AGREE -> https-holocene-gmbh-jobs-personio-com-job-2598790
+  detector=8 ai=8 jaccard=0.4545
+  campaign: 446/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-holocene-gmbh-jobs-personio-com-job-2598790 --check-validity --check-a11y --check-errors
+
+=== Capture 18/50 (https://framestore.recruitee.com/o/lighting-td-expression-of-interest-2) ===
+AGREE -> https-framestore-recruitee-com-o-lighting-td-expression-of-interest-2-c-new
+  detector=18 ai=17 jaccard=0.9444
+  campaign: 447/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-lighting-td-expression-of-interest-2-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 19/50 (https://lineten.teamtailor.com/jobs/6656105-application-support-specialist/applications/new) ===
+AGREE -> https-lineten-teamtailor-com-jobs-6656105-application-support-specialist-applica
+  detector=11 ai=8 jaccard=0.7273
+  campaign: 448/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-lineten-teamtailor-com-jobs-6656105-application-support-specialist-applica --check-validity --check-a11y --check-errors
+
+=== Capture 20/50 (https://jobs.smartrecruiters.com/FortuneBrands/744000040620830-atm-application?oga=true&trid=8dc3fc18-7d27-474f-af15-47b783076ace) ===
+DISAGREE -> https-jobs-smartrecruiters-com-oneclick-ui-company-fortunebrands-publication-54e
+  reasons: label Jaccard 0.238 below 0.7; type agreement 0.500 below 0.6 on 6 matched pairs
+  ai_only backlog (8): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 21/50 (https://jobs.ashbyhq.com/ironcladhq/186a9b25-0d54-43d9-a637-c54208dbe415/application) ===
+AGREE -> https-jobs-ashbyhq-com-ironcladhq-186a9b25-0d54-43d9-a637-c54208dbe415-applicati
+  detector=25 ai=21 jaccard=0.84
+  campaign: 449/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-ironcladhq-186a9b25-0d54-43d9-a637-c54208dbe415-applicati --check-validity --check-a11y --check-errors
+
+=== Capture 22/50 (https://jobs.lever.co/gopuff/456bc1b3-aa59-4dcc-9b01-03aa7b260caa/apply) ===
+AGREE -> https-jobs-lever-co-gopuff-456bc1b3-aa59-4dcc-9b01-03aa7b260caa-apply
+  detector=31 ai=15 jaccard=0.4839
+  campaign: 450/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-gopuff-456bc1b3-aa59-4dcc-9b01-03aa7b260caa-apply --check-validity --check-a11y --check-errors
+
+=== Capture 23/50 (https://job-boards.greenhouse.io/twilio/jobs/7967998/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 24/50 (https://icscentre.jobs.personio.de/job/2672920?apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 25/50 (https://framestore.recruitee.com/o/senior-animator-film-episodic) ===
+AGREE -> https-framestore-recruitee-com-o-senior-animator-film-episodic-c-new
+  detector=15 ai=14 jaccard=0.9333
+  campaign: 451/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-senior-animator-film-episodic-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 26/50 (https://marketpartner.teamtailor.com/jobs/4595160-open-application-administrative-assistant/applications/new) ===
+AGREE -> https-marketpartner-teamtailor-com-jobs-4595160-open-application-administrative-
+  detector=8 ai=5 jaccard=0.625
+  campaign: 452/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-marketpartner-teamtailor-com-jobs-4595160-open-application-administrative- --check-validity --check-a11y --check-errors
+
+=== Capture 27/50 (https://jobs.smartrecruiters.com/FortuneBrands/744000117713316-lead-mobile-application-developer?oga=true&trid=8dc3fc18-7d27-474f-af15-47b783076ace) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 28/50 (https://jobs.ashbyhq.com/ironcladhq/18ac97be-a2dd-49c2-a334-ae77d85d4dd0/application) ===
+AGREE -> https-jobs-ashbyhq-com-ironcladhq-18ac97be-a2dd-49c2-a334-ae77d85d4dd0-applicati
+  detector=25 ai=21 jaccard=0.84
+  campaign: 453/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-ironcladhq-18ac97be-a2dd-49c2-a334-ae77d85d4dd0-applicati --check-validity --check-a11y --check-errors
+
+=== Capture 29/50 (https://jobs.lever.co/goswift/06a73dca-bc19-4389-90f6-73958c45e906/apply) ===
+AGREE -> https-jobs-lever-co-goswift-06a73dca-bc19-4389-90f6-73958c45e906-apply
+  detector=21 ai=21 jaccard=1
+  campaign: 454/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-goswift-06a73dca-bc19-4389-90f6-73958c45e906-apply --check-validity --check-a11y --check-errors
+
+=== Capture 30/50 (https://job-boards.greenhouse.io/twilio/jobs/7984917/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 31/50 (https://impower.jobs.personio.com/job/2625961?language=en) ===
+AGREE -> https-impower-jobs-personio-com-job-2625961
+  detector=11 ai=11 jaccard=0.375
+  campaign: 455/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-impower-jobs-personio-com-job-2625961 --check-validity --check-a11y --check-errors
+
+=== Capture 32/50 (https://framestore.recruitee.com/o/senior-cloud-dev) ===
+AGREE -> https-framestore-recruitee-com-o-senior-cloud-dev-c-new
+  detector=14 ai=13 jaccard=0.9286
+  campaign: 456/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-senior-cloud-dev-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 33/50 (https://maxusacorp.na.teamtailor.com/jobs/176811-regional-sales-associate-new-england/applications/new) ===
+DISAGREE -> https-maxusacorp-na-teamtailor-com-jobs-176811-regional-sales-associate-new-engl
+  reasons: label Jaccard 0.333 below 0.7
+  ai_only backlog (2): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 34/50 (https://jobs.smartrecruiters.com/FortuneBrands/744000118886345-lead-it-application-analyst-blue-yonder-wms) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 35/50 (https://jobs.ashbyhq.com/ironcladhq/b5d4466f-ffe3-4b31-9463-22a926206ece/application) ===
+AGREE -> https-jobs-ashbyhq-com-ironcladhq-b5d4466f-ffe3-4b31-9463-22a926206ece-applicati
+  detector=25 ai=21 jaccard=0.84
+  campaign: 457/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-ironcladhq-b5d4466f-ffe3-4b31-9463-22a926206ece-applicati --check-validity --check-a11y --check-errors
+
+=== Capture 36/50 (https://jobs.lever.co/goswift/764b77ec-f006-4043-a099-edfdd0fb6bfd/apply) ===
+AGREE -> https-jobs-lever-co-goswift-764b77ec-f006-4043-a099-edfdd0fb6bfd-apply
+  detector=19 ai=19 jaccard=1
+  campaign: 458/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-goswift-764b77ec-f006-4043-a099-edfdd0fb6bfd-apply --check-validity --check-a11y --check-errors
+
+=== Capture 37/50 (https://boards.eu.greenhouse.io/ebury/jobs/4787998101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/ebury/jobs/4787998101)
+
+=== Capture 38/50 (https://investforwomen.jobs.personio.com/job/2136199?language=en&apply) ===
+AGREE -> https-investforwomen-jobs-personio-com-job-2136199
+  detector=8 ai=8 jaccard=0.6
+  campaign: 459/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-investforwomen-jobs-personio-com-job-2136199 --check-validity --check-a11y --check-errors
+
+=== Capture 39/50 (https://framestore.recruitee.com/o/senior-compositor-4) ===
+AGREE -> https-framestore-recruitee-com-o-senior-compositor-expression-of-interest-3-c-ne
+  detector=18 ai=17 jaccard=0.9444
+  campaign: 460/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-senior-compositor-expression-of-interest-3-c-ne --check-validity --check-a11y --check-errors
+
+=== Capture 40/50 (https://maxwoodfurniture.na.teamtailor.com/jobs/632047-database-administrator-dba/applications/new) ===
+DISAGREE -> https-maxwoodfurniture-na-teamtailor-com-jobs-632047-database-administrator-dba-
+  reasons: field count delta 4 exceeds tolerance 2 (detector=14, ai=10); label Jaccard 0.600 below 0.7
+  ai_only backlog (1): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 41/50 (https://jobs.smartrecruiters.com/FortuneBrands/744000118886345-lead-it-application-analyst-blue-yonder-wms?oga=true&trid=8dc3fc18-7d27-474f-af15-47b783076ace) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 42/50 (https://jobs.ashbyhq.com/jane/3b61a7a4-2c1b-47d1-b54e-28e373e54daa/application) ===
+AGREE -> https-jobs-ashbyhq-com-jane-3b61a7a4-2c1b-47d1-b54e-28e373e54daa-application
+  detector=15 ai=9 jaccard=0.6
+  campaign: 461/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-jane-3b61a7a4-2c1b-47d1-b54e-28e373e54daa-application --check-validity --check-a11y --check-errors
+
+=== Capture 43/50 (https://jobs.lever.co/goswift/c71cbfaa-bec4-42f7-a0b5-ed502ec9f034/apply) ===
+AGREE -> https-jobs-lever-co-goswift-c71cbfaa-bec4-42f7-a0b5-ed502ec9f034-apply
+  detector=21 ai=21 jaccard=1
+  campaign: 462/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-goswift-c71cbfaa-bec4-42f7-a0b5-ed502ec9f034-apply --check-validity --check-a11y --check-errors
+
+=== Capture 44/50 (https://boards.eu.greenhouse.io/ebury/jobs/4875397101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/ebury/jobs/4875397101)
+
+=== Capture 45/50 (https://jedox.jobs.personio.de/job/2641818?language=en) ===
+AGREE -> https-jedox-jobs-personio-de-job-2641818
+  detector=14 ai=14 jaccard=0.2174
+  campaign: 463/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jedox-jobs-personio-de-job-2641818 --check-validity --check-a11y --check-errors
+
+=== Capture 46/50 (https://framestore.recruitee.com/o/senior-visual-development-artist) ===
+AGREE -> https-framestore-recruitee-com-o-senior-visual-development-artist-c-new
+  detector=15 ai=14 jaccard=0.9333
+  campaign: 464/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-senior-visual-development-artist-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 47/50 (https://milientsoftware.teamtailor.com/jobs/4634674-open-application/applications/new) ===
+AGREE -> https-milientsoftware-teamtailor-com-jobs-4634674-open-application-applications-
+  detector=8 ai=5 jaccard=0.625
+  campaign: 465/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-milientsoftware-teamtailor-com-jobs-4634674-open-application-applications- --check-validity --check-a11y --check-errors
+
+=== Capture 48/50 (https://jobs.ashbyhq.com/jane/5afa9ff4-20b6-4a3c-91d3-54e2785d815e/application) ===
+DISAGREE -> https-jobs-ashbyhq-com-jane-5afa9ff4-20b6-4a3c-91d3-54e2785d815e-application
+  reasons: field count delta 5 exceeds tolerance 2 (detector=32, ai=27)
+  ai_only backlog (1): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 49/50 (https://jobs.lever.co/greenlight/869114ab-b040-4665-84e1-93580ffd9be7/apply?lever-origin=applied&lever-source%5B%5D=BuiltInNationwide) ===
+AGREE -> https-jobs-lever-co-greenlight-869114ab-b040-4665-84e1-93580ffd9be7-apply
+  detector=19 ai=19 jaccard=1
+  campaign: 466/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-greenlight-869114ab-b040-4665-84e1-93580ffd9be7-apply --check-validity --check-a11y --check-errors
+
+=== Capture 50/50 (https://boards.eu.greenhouse.io/ebury/jobs/4888880101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/ebury/jobs/4888880101)
+
+=== Session summary ===
+{
+  "agree": 29,
+  "disagree": 5,
+  "error": 16,
+  "captured": 50,
+  "report": "/Users/toby.claxton/Projects/autocvapply/tests/fixtures/form-extraction/curated-oracle-report.json",
+  "campaign_agrees": 466,
+  "campaign_target": 664,
+  "triage_count": 237
+}
+2026-07-11T00:59:34.693Z END oracle-url-queue-batch-21 exit=0 agrees_batch=29 disagree=5 error=16 cumulative=466 new=302 tabs_closed=reuse-one
+2026-07-11T00:59:34.768Z START oracle-url-queue-batch-22 cumulative=466 new=302
+Curated dual-oracle capture: limit=50, mode=url-list
+URLs file: /Users/toby.claxton/Projects/autocvapply/tests/fixtures/form-extraction/oracle-url-queue-batch-22.json (50 urls), batch_id=oracle-url-queue-batch-22
+Navigate Ashby/Lever/Workable/Personio to the real apply form before each capture.
+Campaign progress: 466/664 agrees
+
+=== Capture 1/50 (https://johner-institut-gmbh.jobs.personio.de/job/475542?language=en) ===
+AGREE -> https-johner-institut-gmbh-jobs-personio-de-job-475542
+  detector=10 ai=10 jaccard=0.25
+  campaign: 467/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-johner-institut-gmbh-jobs-personio-de-job-475542 --check-validity --check-a11y --check-errors
+
+=== Capture 2/50 (https://framestore.recruitee.com/o/superviseure-de-lanimationanimation-supervisor) ===
+AGREE -> https-framestore-recruitee-com-o-superviseure-de-lanimationanimation-supervisor-
+  detector=16 ai=15 jaccard=0.9375
+  campaign: 468/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-superviseure-de-lanimationanimation-supervisor- --check-validity --check-a11y --check-errors
+
+=== Capture 3/50 (https://mintos.teamtailor.com/jobs/6882286-open-application-at-mintos/applications/new) ===
+AGREE -> https-mintos-teamtailor-com-jobs-6882286-open-application-at-mintos-applications
+  detector=9 ai=5 jaccard=0.5556
+  campaign: 469/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-mintos-teamtailor-com-jobs-6882286-open-application-at-mintos-applications --check-validity --check-a11y --check-errors
+
+=== Capture 4/50 (https://jobs.ashbyhq.com/jane/693dbc0a-a4dd-4827-a068-29965c9935dd/application) ===
+AGREE -> https-jobs-ashbyhq-com-jane-693dbc0a-a4dd-4827-a068-29965c9935dd-application
+  detector=16 ai=9 jaccard=0.5625
+  campaign: 470/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-jane-693dbc0a-a4dd-4827-a068-29965c9935dd-application --check-validity --check-a11y --check-errors
+
+=== Capture 5/50 (https://jobs.lever.co/greenlight/b0617a86-5b6c-4c26-bd02-5063653aa2fc/apply?lever-origin=applied&lever-source%5B%5D=BuiltInNationwide) ===
+AGREE -> https-jobs-lever-co-greenlight-b0617a86-5b6c-4c26-bd02-5063653aa2fc-apply
+  detector=20 ai=20 jaccard=1
+  campaign: 471/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-greenlight-b0617a86-5b6c-4c26-bd02-5063653aa2fc-apply --check-validity --check-a11y --check-errors
+
+=== Capture 6/50 (https://boards.eu.greenhouse.io/ebury/jobs/4894675101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/ebury)
+
+=== Capture 7/50 (https://justaddai.jobs.personio.de/job/1714234?language=en&apply) ===
+AGREE -> https-justaddai-jobs-personio-de-job-1714234
+  detector=17 ai=17 jaccard=0.4167
+  campaign: 472/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-justaddai-jobs-personio-de-job-1714234 --check-validity --check-a11y --check-errors
+
+=== Capture 8/50 (https://framestore.recruitee.com/o/unpaid-work-experience) ===
+AGREE -> https-framestore-recruitee-com-o-unpaid-work-experience-c-new
+  detector=24 ai=10 jaccard=0.36
+  campaign: 473/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-unpaid-work-experience-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 9/50 (https://mintos.teamtailor.com/jobs/7731894-senior-product-marketing-specialist/applications/new) ===
+AGREE -> https-mintos-teamtailor-com-jobs-7731894-senior-product-marketing-specialist-app
+  detector=9 ai=5 jaccard=0.5556
+  campaign: 474/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-mintos-teamtailor-com-jobs-7731894-senior-product-marketing-specialist-app --check-validity --check-a11y --check-errors
+
+=== Capture 10/50 (https://jobs.ashbyhq.com/jane/e2db8a66-0616-4731-b6fa-725fb01abfe6/application) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 11/50 (https://jobs.lever.co/highlandfleets-2/b968764c-731d-45ef-a332-51b31c5e9ed0/apply?lever-origin=applied&lever-source%5B%5D=BuiltInNationwide) ===
+AGREE -> https-jobs-lever-co-highlandfleets-2-b968764c-731d-45ef-a332-51b31c5e9ed0-apply
+  detector=17 ai=17 jaccard=1
+  campaign: 475/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-highlandfleets-2-b968764c-731d-45ef-a332-51b31c5e9ed0-apply --check-validity --check-a11y --check-errors
+
+=== Capture 12/50 (https://boards.eu.greenhouse.io/feverup/jobs/4917476101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/feverup/jobs/4917476101)
+
+=== Capture 13/50 (https://juston.jobs.personio.com/job/91095?language=fr) ===
+AGREE -> https-juston-jobs-personio-com-job-91095
+  detector=7 ai=7 jaccard=0.75
+  campaign: 476/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-juston-jobs-personio-com-job-91095 --check-validity --check-a11y --check-errors
+
+=== Capture 14/50 (https://framestore.recruitee.com/o/vfx-production-coordinator-07-2026) ===
+AGREE -> https-framestore-recruitee-com-o-vfx-production-coordinator-07-2026-c-new
+  detector=14 ai=13 jaccard=0.9286
+  campaign: 477/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-framestore-recruitee-com-o-vfx-production-coordinator-07-2026-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 15/50 (https://moleculent-1651476998.teamtailor.com/jobs/8007305-computational-biology-scientist-moleculent-applications-team/applications/new) ===
+DISAGREE -> https-moleculent-1651476998-teamtailor-com-jobs-8007305-computational-biology-sc
+  reasons: field count delta 5 exceeds tolerance 2 (detector=13, ai=8); label Jaccard 0.500 below 0.7
+  ai_only backlog (1): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 16/50 (https://jobs.ashbyhq.com/kindred/8868c144-1909-47f2-9c1c-e59a9e4ddce0/application?utm_source=57133knwx9&source=LinkedIn) ===
+AGREE -> https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application
+  detector=20 ai=10 jaccard=0.5
+  campaign: 478/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application --check-validity --check-a11y --check-errors
+
+=== Capture 17/50 (https://jobs.lever.co/hightechhigh/b2454d13-6a37-4921-b8f8-ec5476deb271/apply) ===
+DISAGREE -> https-jobs-lever-co-hightechhigh-b2454d13-6a37-4921-b8f8-ec5476deb271-apply
+  reasons: field count delta 39 exceeds tolerance 2 (detector=66, ai=27); label Jaccard 0.298 below 0.7
+  ai_only backlog (2): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 18/50 (https://boards.eu.greenhouse.io/financialtimes33/jobs/4919796101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/financialtimes33/jobs/4919796101)
+
+=== Capture 19/50 (https://juston.jobs.personio.com/job/91095?language=fr&apply) ===
+AGREE -> https-juston-jobs-personio-com-job-91095
+  detector=7 ai=7 jaccard=0.75
+  campaign: 478/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-juston-jobs-personio-com-job-91095 --check-validity --check-a11y --check-errors
+
+=== Capture 20/50 (https://funex.recruitee.com/o/part-time-laser-tag-leader) ===
+AGREE -> https-funex-recruitee-com-o-part-time-laser-tag-leader-c-new
+  detector=18 ai=17 jaccard=0.9444
+  campaign: 479/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-funex-recruitee-com-o-part-time-laser-tag-leader-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 21/50 (https://native.teamtailor.com/jobs/7332637-advertising-sales-executive/applications/new) ===
+AGREE -> https-native-teamtailor-com-jobs-7332637-advertising-sales-executive-application
+  detector=11 ai=8 jaccard=0.7273
+  campaign: 480/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-native-teamtailor-com-jobs-7332637-advertising-sales-executive-application --check-validity --check-a11y --check-errors
+
+=== Capture 22/50 (https://jobs.ashbyhq.com/kindred/ecbed50a-956c-4057-928f-bd181ebe2634/application?utm_source=bandana) ===
+DISAGREE -> https-jobs-ashbyhq-com-kindred-ecbed50a-956c-4057-928f-bd181ebe2634-application
+  reasons: field count delta 11 exceeds tolerance 2 (detector=20, ai=9); label Jaccard 0.381 below 0.7
+  ai_only backlog (1): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 23/50 (https://jobs.lever.co/includedhealth/d25e620b-fbd9-4c89-8517-e2a5f660148c/apply?lever-source=marit) ===
+AGREE -> https-jobs-lever-co-includedhealth-d25e620b-fbd9-4c89-8517-e2a5f660148c-apply
+  detector=30 ai=20 jaccard=0.6129
+  campaign: 481/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-includedhealth-d25e620b-fbd9-4c89-8517-e2a5f660148c-apply --check-validity --check-a11y --check-errors
+
+=== Capture 24/50 (https://boards.eu.greenhouse.io/flaconi/jobs/4819677101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to flaconi.de (https://www.flaconi.de/karriere/en/stellenangebote/)
+
+=== Capture 25/50 (https://kcx.jobs.personio.de/job/2604017?language=en) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 26/50 (https://gerardbertrand.recruitee.com/o/candidature-spontanee?lang=en) ===
+DISAGREE -> https-gerardbertrand-recruitee-com-o-candidature-spontanee-c-new
+  reasons: label Jaccard 0.667 below 0.7
+  ai_only backlog (1): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 27/50 (https://navinci.teamtailor.com/jobs/7959271-field-application-scientist/applications/new) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 28/50 (https://jobs.ashbyhq.com/kinship/67487601-5ca8-434a-be61-3344f17b2b5c/application) ===
+AGREE -> https-jobs-ashbyhq-com-kinship-67487601-5ca8-434a-be61-3344f17b2b5c-application
+  detector=16 ai=18 jaccard=0.8889
+  campaign: 482/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-kinship-67487601-5ca8-434a-be61-3344f17b2b5c-application --check-validity --check-a11y --check-errors
+
+=== Capture 29/50 (https://jobs.lever.co/intersect/664a7907-bbab-42b9-ad62-096ff4d94a9c/apply) ===
+AGREE -> https-jobs-lever-co-intersect-664a7907-bbab-42b9-ad62-096ff4d94a9c-apply
+  detector=19 ai=19 jaccard=1
+  campaign: 483/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-lever-co-intersect-664a7907-bbab-42b9-ad62-096ff4d94a9c-apply --check-validity --check-a11y --check-errors
+
+=== Capture 30/50 (https://boards.eu.greenhouse.io/heliosx/jobs/4877684101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/heliosx/jobs/4877684101)
+
+=== Capture 31/50 (https://kertos.jobs.personio.de/job/2690956?apply) ===
+AGREE -> https-kertos-jobs-personio-de-job-2690956
+  detector=12 ai=12 jaccard=0.3333
+  campaign: 484/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-kertos-jobs-personio-de-job-2690956 --check-validity --check-a11y --check-errors
+
+=== Capture 32/50 (https://gustileder.recruitee.com/o/purchasing-assistant-sialkotlahore) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 33/50 (https://nexerinfrastructure.teamtailor.com/jobs/6362670-linux-systemadministrator/applications/new) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 34/50 (https://jobs.ashbyhq.com/knock/924e2fb4-4073-473a-90a4-dda00a565df9/application) ===
+AGREE -> https-jobs-ashbyhq-com-knock-924e2fb4-4073-473a-90a4-dda00a565df9-application
+  detector=5 ai=5 jaccard=1
+  campaign: 485/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-knock-924e2fb4-4073-473a-90a4-dda00a565df9-application --check-validity --check-a11y --check-errors
+
+=== Capture 35/50 (https://jobs.lever.co/kobie/4caade52-9ba8-4fdf-92b3-5ec9d82ed1b6/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 36/50 (https://boards.eu.greenhouse.io/ibanfirst/jobs/4905776101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/ibanfirst/jobs/4905776101)
+
+=== Capture 37/50 (https://kipu-quantum.jobs.personio.de/job/2542677) ===
+AGREE -> https-kipu-quantum-jobs-personio-de-job-2542677
+  detector=11 ai=11 jaccard=0.4667
+  campaign: 486/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-kipu-quantum-jobs-personio-de-job-2542677 --check-validity --check-a11y --check-errors
+
+=== Capture 38/50 (https://hamelin.recruitee.com/l/fr/o/candidature-spontanee?lang=fr) ===
+AGREE -> https-hamelin-recruitee-com-l-fr-o-candidature-spontanee-c-new
+  detector=7 ai=7 jaccard=0.75
+  campaign: 487/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-hamelin-recruitee-com-l-fr-o-candidature-spontanee-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 39/50 (https://nexerinfrastructure.teamtailor.com/jobs/7813629-onsite-tekniker/applications/new) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 40/50 (https://jobs.ashbyhq.com/limelight-steel/da1984ac-3930-4b07-b3dd-12644da1de40/application) ===
+AGREE -> https-jobs-ashbyhq-com-limelight-steel-da1984ac-3930-4b07-b3dd-12644da1de40-appl
+  detector=9 ai=9 jaccard=1
+  campaign: 488/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-limelight-steel-da1984ac-3930-4b07-b3dd-12644da1de40-appl --check-validity --check-a11y --check-errors
+
+=== Capture 41/50 (https://jobs.lever.co/leverdemo-8/037ba90f-543e-49dd-abe5-74442f86409b/apply) ===
+DISAGREE -> https-jobs-lever-co-leverdemo-8-037ba90f-543e-49dd-abe5-74442f86409b-apply
+  reasons: field count delta 3 exceeds tolerance 2 (detector=21, ai=18); label Jaccard 0.696 below 0.7
+  ai_only backlog (2): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Capture 42/50 (https://boards.eu.greenhouse.io/jdsportsfr/jobs/4737877101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/jdsportsfr/jobs/4737877101)
+
+=== Capture 43/50 (https://kiutra.jobs.personio.com/job/2674494?apply) ===
+AGREE -> https-kiutra-jobs-personio-com-job-2674494
+  detector=12 ai=12 jaccard=0.5
+  campaign: 489/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-kiutra-jobs-personio-com-job-2674494 --check-validity --check-a11y --check-errors
+
+=== Capture 44/50 (https://hamelin.recruitee.com/l/sv/o/candidature-spontanee?lang=en) ===
+AGREE -> https-hamelin-recruitee-com-l-sv-o-candidature-spontanee-c-new
+  detector=8 ai=7 jaccard=0.6667
+  campaign: 490/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-hamelin-recruitee-com-l-sv-o-candidature-spontanee-c-new --check-validity --check-a11y --check-errors
+
+=== Capture 45/50 (https://nexerinfrastructure.teamtailor.com/jobs/7813629-onsite-tekniker/applications/new?promotion=2025768-arbetsformedlingen) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 46/50 (https://jobs.ashbyhq.com/limelight-steel/da1984ac-3930-4b07-b3dd-12644da1de40/application?embed=js) ===
+AGREE -> https-jobs-ashbyhq-com-limelight-steel-da1984ac-3930-4b07-b3dd-12644da1de40-appl
+  detector=9 ai=10 jaccard=0.9
+  campaign: 490/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-jobs-ashbyhq-com-limelight-steel-da1984ac-3930-4b07-b3dd-12644da1de40-appl --check-validity --check-a11y --check-errors
+
+=== Capture 47/50 (https://jobs.lever.co/lyft/apply) ===
+Capture failed: Agree with too few fields (0) - skip empty/login wall
+
+=== Capture 48/50 (https://boards.eu.greenhouse.io/jjfr/jobs/4861565101) ===
+Capture failed: Tab drifted from boards.eu.greenhouse.io to job-boards.eu.greenhouse.io (https://job-boards.eu.greenhouse.io/jjfr)
+
+=== Capture 49/50 (https://knime.jobs.personio.com/job/2649750) ===
+AGREE -> https-knime-jobs-personio-com-job-2649750
+  detector=11 ai=11 jaccard=0.4667
+  campaign: 491/664
+  next: node scripts/form-corpus/run-fill-verify-curated.mjs --id=https-knime-jobs-personio-com-job-2649750 --check-validity --check-a11y --check-errors
+
+=== Capture 50/50 (https://hamelin.recruitee.com/o/candidature-spontanee?lang=fr) ===
+DISAGREE -> https-hamelin-recruitee-com-o-candidature-spontanee-c-new
+  reasons: label Jaccard 0.556 below 0.7
+  ai_only backlog (2): fix heuristics/inventory, rebuild/reload, re-run curated-oracle on this page.
+
+=== Session summary ===
+{
+  "agree": 27,
+  "disagree": 6,
+  "error": 17,
+  "captured": 50,
+  "report": "/Users/toby.claxton/Projects/autocvapply/tests/fixtures/form-extraction/curated-oracle-report.json",
+  "campaign_agrees": 491,
+  "campaign_target": 664,
+  "triage_count": 243
+}
+2026-07-11T01:09:05.551Z END oracle-url-queue-batch-22 exit=0 agrees_batch=27 disagree=6 error=17 cumulative=491 new=327 tabs_closed=reuse-one
+2026-07-11T01:09:05.555Z DONE overnight chain agrees=491 new=327 target=664

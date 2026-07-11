@@ -45,3 +45,12 @@
 2026-07-11T00:36:25Z HEARTBEAT agrees=410 new=246 2026-07-11T00:26:47.356Z END oracle-url-queue-batch-18 exit=0 agrees_batch=22 disagree=10 error=18 cumulative=383 new=219 tabs_closed=reuse-one
 2026-07-11T00:37:29.578Z END oracle-url-queue-batch-19 exit=0 agrees_batch=30 disagree=7 error=13 cumulative=412 new=248 tabs_closed=reuse-one
 2026-07-11T00:37:29.659Z START oracle-url-queue-batch-20 cumulative=412 new=248
+2026-07-11T00:46:26Z HEARTBEAT agrees=431 new=267 2026-07-11T00:37:29.578Z END oracle-url-queue-batch-19 exit=0 agrees_batch=30 disagree=7 error=13 cumulative=412 new=248 tabs_closed=reuse-one
+2026-07-11T00:48:44.056Z END oracle-url-queue-batch-20 exit=0 agrees_batch=25 disagree=8 error=17 cumulative=437 new=273 tabs_closed=reuse-one
+2026-07-11T00:48:44.151Z START oracle-url-queue-batch-21 cumulative=437 new=273
+2026-07-11T00:56:26Z HEARTBEAT agrees=456 new=292 2026-07-11T00:48:44.056Z END oracle-url-queue-batch-20 exit=0 agrees_batch=25 disagree=8 error=17 cumulative=437 new=273 tabs_closed=reuse-one
+2026-07-11T00:59:34.693Z END oracle-url-queue-batch-21 exit=0 agrees_batch=29 disagree=5 error=16 cumulative=466 new=302 tabs_closed=reuse-one
+2026-07-11T00:59:34.768Z START oracle-url-queue-batch-22 cumulative=466 new=302
+2026-07-11T01:06:26Z HEARTBEAT agrees=485 new=321 2026-07-11T00:59:34.693Z END oracle-url-queue-batch-21 exit=0 agrees_batch=29 disagree=5 error=16 cumulative=466 new=302 tabs_closed=reuse-one
+2026-07-11T01:09:05.551Z END oracle-url-queue-batch-22 exit=0 agrees_batch=27 disagree=6 error=17 cumulative=491 new=327 tabs_closed=reuse-one
+2026-07-11T01:09:05.555Z DONE overnight chain agrees=491 new=327 target=664
