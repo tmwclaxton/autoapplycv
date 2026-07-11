@@ -42,6 +42,10 @@ import {
     formatStructuredSalaryAnswer,
     partitionIdentityProfileFields,
     isReactPhoneInputCompanionCountryField,
+    isEmployerScreeningTrapLabel,
+    shouldClarifyScreeningTrap,
+    filterPendingFieldsForInventory,
+    partitionEeoDeclineFields,
 } from '../../extension/src/shared/pending-fields.js';
 
 function assert(condition, message) {
@@ -790,6 +794,39 @@ assert(
     /Gross/.test(structuredSalary) && /GBP/.test(structuredSalary),
     'partial LLM salary prefix should rebuild from profile',
 );
+
+assert(
+    isEmployerScreeningTrapLabel("What is Devon's favourite fruit?"),
+    'Devon fruit should be a screening trap label',
+);
+
+const devonField = { ref: 'f6', label: "what is devon's favourite fruit?", field_type: 'radio', options: ['Raspberry'] };
+const { toApply: devonApply, pending: devonPending } = partitionBatchAnswers(
+    [{ ref: 'f6', label: devonField.label, answer: 'Raspberry', field_type: 'radio' }],
+    new Map([['f6', devonField]]),
+    profileData,
+);
+
+assert(devonApply.length === 0 && devonPending.length === 1, 'screening trap guess should become clarifying pending');
+assert(devonPending[0].reason === 'screening_clarify', 'screening trap pending reason');
+
+const { eeoAnswers, remainingFields: eeoRemaining } = partitionEeoDeclineFields([
+    { ref: 'f12', label: 'gender', field_type: 'select', options: ['Male', 'Female', 'Decline to self-identify'] },
+    { ref: 'f9', label: 'why do you want this job?', field_type: 'textarea' },
+]);
+
+assert(eeoAnswers.length === 1 && eeoAnswers[0].answer === 'Decline to self-identify', 'EEO gender should decline');
+assert(eeoRemaining.length === 1 && eeoRemaining[0].ref === 'f9', 'non-EEO fields stay for LLM');
+
+const filtered = filterPendingFieldsForInventory(
+    [
+        { ref: 'f5', label: 'warsaw hybrid question', question: 'warsaw hybrid question' },
+        { ref: 'f5', label: 'devon favourite fruit', question: 'devon favourite fruit' },
+    ],
+    [{ ref: 'f5', label: 'devon favourite fruit', field_type: 'radio' }],
+);
+
+assert(filtered.length === 1 && filtered[0].label.includes('devon'), 'pending filter should match ref and label');
 
 console.log('test-pending-fields: all assertions passed');
 

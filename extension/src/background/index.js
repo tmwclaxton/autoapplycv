@@ -74,6 +74,7 @@ import {
 } from './form-frame-messaging.js';
 import {
     buildPendingFieldsFromUnfilledSnapshot,
+    filterPendingFieldsForInventory,
     formatProfileSaveValue,
     isMeaningfulAnswer,
     mergePendingFields,
@@ -1929,8 +1930,7 @@ async function runDraftAll(tabId, e2eOptions = null) {
         const { fields, job, formFrameId } = resolved;
         const profileData = await getProfile();
         const fieldsByRef = new Map(fields.map((field) => [field.ref, field]));
-        const currentRefs = new Set(fields.map((field) => field.ref).filter(Boolean));
-        let pendingFields = (await loadPendingFields(tabId)).filter((field) => currentRefs.has(field.ref));
+        let pendingFields = filterPendingFieldsForInventory(await loadPendingFields(tabId), fields);
 
         // Draft All never keyword-maps profile values into fields. Profile context goes to the LLM;
         // question memo applies only explicit user-saved answers; pending-fields sidebar prompts for gaps.
@@ -1965,7 +1965,7 @@ async function runDraftAll(tabId, e2eOptions = null) {
             let answersToApply = stage.answers;
 
             if (stage.type === 'memo') {
-                ({ toApply: answersToApply } = partitionDraftAllBatchAnswers(
+                const partitioned = partitionDraftAllBatchAnswers(
                     stage.answers.map(({ ref, label, answer, field_type }) => ({
                         ref,
                         label,
@@ -1974,7 +1974,9 @@ async function runDraftAll(tabId, e2eOptions = null) {
                     })),
                     fieldsByRef,
                     profileData,
-                ));
+                );
+                answersToApply = partitioned.toApply;
+                pendingFields = mergePendingFields(pendingFields, partitioned.pending);
             }
 
             const perfPhase = stage.type === 'memo'

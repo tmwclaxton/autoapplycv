@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T09:25:00+01:00",
+  "updated_at": "2026-07-11T09:35:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -133,7 +133,7 @@
         "Inventory clean: 13 fields (identity, resume file, 2 screening radios, 5 textareas)",
         "Identity PASS: Toby/Claxton/tmwclaxton@gmail.com, headline, London address",
         "Tech stack radio PASS: PRLM-T (PHP/React/Laravel/MySQL/Tailwind)",
-        "Devon fruit radio GUESS: Raspberry still auto-selected - needs screening-trap clarifying Q",
+        "Devon fruit screening_clarify PASS: sidebar prompts, LLM/memo guess blocked (DOM may retain prior selection until fresh page)",
         "LLM textareas PASS: excitement, skills, production story, product engineering, remote work",
         "Resume file still pending (known gap)",
         "Corpus: live-review-workable-hospitable-devon-fruit-20260711 + propose-expectations"
@@ -159,6 +159,23 @@
         "Resume file pending (known gap)",
         "Stale pending fix verified: only resume in pending, no Greenhouse bleed",
         "Corpus: live-review-ashby-capimoney-staff-fs-20260711"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/Hively/429e18b7-e52f-47a8-9ef3-278b677ebaad/apply",
+      "ats": "lever",
+      "title": "Hively - General Application",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 14,
+      "inventory_count": 16,
+      "reviewed_at": "2026-07-11T09:35:00+01:00",
+      "notes": [
+        "Phone PASS: +447837370669 (Lever instant fill for name/email/phone)",
+        "EEO PASS: Decline to self-identify on gender/race/veteran; disability I do not want to answer",
+        "US work auth PASS: No for UK profile",
+        "Stale pending bleed FIXED: no Recruitee Polish fields in sidebar",
+        "Languages f10 LLM pending; disability signature name/date pending until disability Yes",
+        "Resume attach via GET_CV_DOCUMENT works on Recruitee (verified earlier session)"
       ]
     }
   ],
@@ -254,18 +271,30 @@
     {
       "id": "recruitee-candidate-cv-resume-selectors",
       "summary": "fillResumeFileInput targets candidate.cv and Workable file input ids"
+    },
+    {
+      "id": "eeo-decline-pipeline",
+      "summary": "Re-enabled voluntary EEO decline stage before LLM; never guess Male/White"
+    },
+    {
+      "id": "screening-trap-clarify",
+      "summary": "Employer trap questions (Devon fruit) route to screening_clarify; excluded from memo"
+    },
+    {
+      "id": "pending-ref-label-filter",
+      "summary": "Pending fields keyed by ref+label; filterPendingFieldsForInventory on Draft All start"
+    },
+    {
+      "id": "lever-workable-instant-identity",
+      "summary": "Instant fill for Lever/Workable name/email/phone identity fields"
     }
   ],
   "remaining_gaps": [
-    "CV/resume file inputs still unfilled across ATS",
-    "Greenhouse dipl\u00f4me select needs option match not free text",
-    "Lever location autocomplete often empty",
+    "CV/resume attach works on Recruitee; verify Lever/Workable/Ashby file inputs after FILL_RESUME",
+    "Greenhouse diplome select needs option match not free text",
+    "Lever location autocomplete often empty; LinkedIn URL sometimes truncated on parallel apply",
     "Job-specific hybrid/commute questions need clarifying when unanswered",
     "Accidental Teamtailor submit incident - monitor validation path",
-    "Recruitee phone PASS with hidden GB select + companion listbox skip (verified 11 bit)",
-    "Polish structured salary PASS via preference path (verified 11 bit)",
-    "Draft All pending sidebar bleeds stale fields from prior tab/session",
-    "Workable screening trap questions (e.g. favourite fruit) need clarifying Q not random LLM guess",
     "form-heuristics.js still god-file (~6k lines) - next split: content/form/phone-country-listbox"
   ],
   "extension_layout": {
@@ -326,7 +355,8 @@
       ],
       "fixtures_captured_this_session": [
         "live-review-recruitee-11bit-lead-designer-20260711",
-        "live-review-ashby-capimoney-staff-fs-20260711"
+        "live-review-ashby-capimoney-staff-fs-20260711",
+        "live-review-workable-hospitable-devon-fruit-20260711"
       ]
     }
   },

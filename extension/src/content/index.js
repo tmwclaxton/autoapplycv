@@ -422,10 +422,13 @@ async function fillResumeFileInput() {
 
         fileInput = doc.querySelector('input[type="file"][name="candidate.cv"]:not([disabled])')
             || doc.querySelector('input[type="file"][id*="candidate.cv" i]:not([disabled])')
+            || doc.querySelector('input[type="file"]#resume-upload-input:not([disabled])')
+            || doc.querySelector('input[type="file"][name="resume"]:not([disabled])')
             || doc.querySelector('input[type="file"][id*="resume" i]:not([disabled])')
             || doc.querySelector('input[type="file"][name*="resume" i]:not([disabled])')
+            || doc.querySelector('input[type="file"][id^="input_files_input"]:not([disabled])')
             || doc.querySelector('#resume, input[type="file"][id="input_files_input"]:not([disabled])')
-            || doc.querySelector('input[type="file"]:not([disabled])');
+            || doc.querySelector('input[type="file"][accept*="pdf" i]:not([disabled])');
     });
 
     if (!fileInput || fileInput.files?.length > 0 || fileInput.value) {

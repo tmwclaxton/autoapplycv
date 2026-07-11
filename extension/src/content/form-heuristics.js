@@ -1476,6 +1476,24 @@ const AutoCVApplyFormHeuristics = (() => {
             }
         }
 
+        if (isLeverJobsHost(element.ownerDocument || document)) {
+            const name = String(element.getAttribute?.('name') || element.name || '');
+
+            if (/^(name|email|phone)$/i.test(name)) {
+                return false;
+            }
+        }
+
+        if (isWorkableApplyHost(element.ownerDocument || document)) {
+            const name = String(element.getAttribute?.('name') || element.name || '');
+            const id = String(element.id || element.getAttribute?.('id') || '');
+
+            if (/^(firstname|lastname|email|phone)$/i.test(name)
+                || /^(firstname|lastname|email)$/i.test(id)) {
+                return false;
+            }
+        }
+
         return stringValue.length <= CHAR_BY_CHAR_MAX_LENGTH;
     }
 

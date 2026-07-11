@@ -405,6 +405,29 @@ function profileLocationTokens(profileData) {
     return parts.join(' ');
 }
 
+/** Employer-specific screening traps with no profile answer (e.g. Devon's favourite fruit). */
+export function isEmployerScreeningTrapLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (!normalized) {
+        return false;
+    }
+
+    return /favourite fruit|favorite fruit|devon.{0,12}fruit/.test(normalized)
+        || (/what is .{2,40} favourite/.test(normalized) && /fruit|colour|color|pet|mascot/.test(normalized));
+}
+
+/** Never apply an LLM guess to employer screening traps. */
+export function shouldClarifyScreeningTrap(field, answer) {
+    const label = field?.label || field?.question || '';
+
+    if (!isEmployerScreeningTrapLabel(label)) {
+        return false;
+    }
+
+    return isMeaningfulAnswer(answer);
+}
+
 /** Block auto yes/Tak when job requires a specific office city and profile location does not match. */
 export function shouldClarifyLocationCommute(field, answer, profileData) {
     const label = field?.label || field?.question || '';
@@ -840,8 +863,7 @@ export function resolveEeoDeclineOption(field) {
 }
 
 /**
- * @deprecated Draft All sends EEO questions to the LLM instead of hardcoding declines.
- * Kept for unit tests / optional tooling only.
+ * Voluntary EEO fields with a decline option - apply before LLM so we never guess Male/White.
  */
 export function partitionEeoDeclineFields(fields) {
     const eeoAnswers = [];
@@ -1974,6 +1996,23 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
             resolvedAnswer = formatStructuredSalaryAnswer(field.label || field.question || '', resolvedAnswer, profileData);
         }
 
+        if (isEeoQuestionLabel(field.label || field.question || '')) {
+            const decline = resolveEeoDeclineOption(field);
+
+            if (decline) {
+                resolvedAnswer = decline;
+            }
+        }
+
+        if (isMeaningfulAnswer(resolvedAnswer) && shouldClarifyScreeningTrap(field, resolvedAnswer)) {
+            pending.push(createPendingField(
+                field,
+                resolvePendingProfileMapping(field, profileData),
+                'screening_clarify',
+            ));
+            continue;
+        }
+
         if (isMeaningfulAnswer(resolvedAnswer) && shouldClarifyLocationCommute(field, resolvedAnswer, profileData)) {
             pending.push(createPendingField(
                 field,
@@ -2069,6 +2108,26 @@ export function buildPendingFieldsFromUnfilledSnapshot(elements, profileData, ex
     return pending;
 }
 
+export function pendingFieldKey(field) {
+    const ref = String(field?.ref || '').trim();
+    const label = normalizeQuestionLabel(field?.label || field?.question || '');
+
+    return `${ref}::${label}`;
+}
+
+export function filterPendingFieldsForInventory(pendingFields, fields) {
+    const keys = new Set(
+        (fields || [])
+            .filter((field) => field?.ref)
+            .map((field) => pendingFieldKey({
+                ref: field.ref,
+                label: field.label || field.question || '',
+            })),
+    );
+
+    return (pendingFields || []).filter((field) => keys.has(pendingFieldKey(field)));
+}
+
 export function mergePendingFields(existing, incoming) {
     const merged = new Map();
 
@@ -2077,7 +2136,7 @@ export function mergePendingFields(existing, incoming) {
             continue;
         }
 
-        merged.set(field.ref, field);
+        merged.set(pendingFieldKey(field), field);
     }
 
     return Array.from(merged.values());

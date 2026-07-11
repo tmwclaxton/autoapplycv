@@ -2,6 +2,7 @@ const CHOICE_FIELD_TYPES = new Set(['radio', 'checkbox', 'select']);
 const TEXT_LIKE_FIELD_TYPES = new Set(['text', 'email', 'tel', 'url', 'number', 'textarea']);
 
 import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
+import { isEmployerScreeningTrapLabel } from './pending-fields.js';
 
 const ATS_URL_PATTERNS = [
     { pattern: /jobs\.ashbyhq\.com\/([^/?#]+)/i, source: 'ashby' },
@@ -111,6 +112,11 @@ export function partitionFieldsByQuestionMemo(fields, questionMemo) {
     const remainingFields = [];
 
     for (const field of fields || []) {
+        if (isEmployerScreeningTrapLabel(field.label || field.question || '')) {
+            remainingFields.push(field);
+            continue;
+        }
+
         const answer = matchMemoAnswer(questionMemo, field.label);
 
         if (answer) {
