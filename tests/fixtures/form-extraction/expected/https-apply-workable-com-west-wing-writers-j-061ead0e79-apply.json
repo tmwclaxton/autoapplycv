@@ -1,7 +1,7 @@
 {
   "id": "https-apply-workable-com-west-wing-writers-j-061ead0e79-apply",
-  "min_fields": 29,
-  "exact_field_count": 29,
+  "min_fields": 19,
+  "exact_field_count": 19,
   "fields": [
     {
       "question": "first name",
@@ -112,7 +112,7 @@
       "dom": {
         "tag": "input",
         "type": "file",
-        "id": "input_files_input_MAC9bE13fWDJC4vl",
+        "id": "input_files_input_KvQFMJ6VGN2TSoFR",
         "name": null,
         "data_testid": null,
         "role": null,
@@ -152,7 +152,7 @@
       "dom": {
         "tag": "input",
         "type": "file",
-        "id": "input_files_input_tjFOEL9kCHAyOv7k",
+        "id": "input_files_input_EfXg2GfjcnKT5UBQ",
         "name": null,
         "data_testid": null,
         "role": null,
@@ -248,14 +248,14 @@
       "field_type": "radio",
       "max_chars": null,
       "options": [
-        "YES",
-        "NO"
+        "yes",
+        "no"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "radio",
-        "id": "EqgMUqwtVDbYDaC6",
+        "id": "RHB1S86eQCo9tieQ",
         "name": "QA_3179252",
         "data_testid": null,
         "role": null,
@@ -267,62 +267,20 @@
       }
     },
     {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.hybrid in the greater washington, dc area svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.hybrid in the greater washington, dc area",
+      "question": "what location would you prefer to work from?",
       "field_type": "checkbox",
       "max_chars": null,
       "options": [
-        "Hybrid in the greater Washington, DC area"
+        "hybrid in the greater washington, dc area",
+        "hybrid in the greater new york city area",
+        "fully remote"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "checkbox",
-        "id": "input_Tlw8IQ4k2S8seKGb",
+        "id": "input_TfdaEiP06KGKWwZC",
         "name": "3194231",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.hybrid in the greater new york city area svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.hybrid in the greater new york city area",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Hybrid in the greater New York City area"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_Tlw8IQ4k2S8seKGb",
-        "name": "3194232",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.fully remote svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.fully remote",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "Fully remote"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_Tlw8IQ4k2S8seKGb",
-        "name": "3194233",
         "data_testid": null,
         "role": null,
         "data_field_path": null,
@@ -353,172 +311,25 @@
       }
     },
     {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.interaction with a current or former west wing writer svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.interaction with a current or former west wing writer",
+      "question": "how did you hear about us?",
       "field_type": "checkbox",
       "max_chars": null,
       "options": [
-        "interaction with a current or former West Wing Writer"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": "1555741",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.professor/classmate svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.professor/classmate",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "professor/classmate"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": "1555742",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.colleague/employer svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.colleague/employer",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "colleague/employer"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": "1555743",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.web search svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.web search",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "web search"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": "1555744",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.news article svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.news article",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "news article"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": "1555745",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.online/email job listing (e.g. inclusv) svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.online/email job listing (e.g. inclusv)",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "online/email job listing (e.g. Inclusv)"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": "1555746",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.social media (twitter, facebook) svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.social media (twitter, facebook)",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "social media (Twitter, Facebook)"
-      ],
-      "required": true,
-      "dom": {
-        "tag": "input",
-        "type": "checkbox",
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": "1555747",
-        "data_testid": null,
-        "role": null,
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "svgs not supported by this browser.svgs not supported by this browser.other svgs not supported by this browser.svgs not supported by this browser.svgs not supported by this browser.other",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
+        "interaction with a current or former west wing writer",
+        "professor/classmate",
+        "colleague/employer",
+        "web search",
+        "news article",
+        "online/email job listing (e.g. inclusv)",
+        "social media (twitter, facebook)",
         "other"
       ],
-      "required": true,
+      "required": false,
       "dom": {
         "tag": "input",
         "type": "checkbox",
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": "1555748",
+        "id": "input_yUmHKEe4uLd4fUX4",
+        "name": "1555741",
         "data_testid": null,
         "role": null,
         "data_field_path": null,
@@ -569,51 +380,18 @@
       }
     },
     {
-      "question": "what location would you prefer to work from?",
-      "field_type": "checkbox",
+      "question": "phone",
+      "field_type": "select",
       "max_chars": null,
-      "options": [
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser."
-      ],
-      "required": true,
+      "options": null,
+      "required": false,
       "dom": {
         "tag": "div",
         "type": null,
-        "id": "input_Tlw8IQ4k2S8seKGb",
+        "id": null,
         "name": null,
         "data_testid": null,
-        "role": "group",
-        "data_field_path": null,
-        "placeholder": null,
-        "min": null,
-        "max": null,
-        "question_prefix": null
-      }
-    },
-    {
-      "question": "how did you hear about us?",
-      "field_type": "checkbox",
-      "max_chars": null,
-      "options": [
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser.",
-        "SVGs not supported by this browser.SVGs not supported by this browser.SVGs not supported by this browser."
-      ],
-      "required": true,
-      "dom": {
-        "tag": "div",
-        "type": null,
-        "id": "input_jKWQh5qbhtW1Cf9d",
-        "name": null,
-        "data_testid": null,
-        "role": "group",
+        "role": "combobox",
         "data_field_path": null,
         "placeholder": null,
         "min": null,
@@ -623,7 +401,5 @@
     }
   ],
   "controls": [],
-  "vet_notes": [
-    "Promoted by curated dual-oracle agree."
-  ]
+  "vet_notes": []
 }

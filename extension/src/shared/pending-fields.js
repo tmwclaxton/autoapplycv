@@ -1404,7 +1404,7 @@ export function isProfileMappingMismatch(field, mapping) {
 }
 
 const NAMED_WORK_AUTH_COUNTRIES = [
-    ['united states', 'usa', 'u.s.', 'u.s.a', 'america'],
+    ['united states', 'usa', 'u.s.', 'u.s.a', 'america', 'us'],
     ['united kingdom', 'u.k.', 'britain', 'england', 'scotland', 'wales'],
     ['germany', 'deutschland'],
     ['france'],
@@ -1418,6 +1418,24 @@ const NAMED_WORK_AUTH_COUNTRIES = [
     ['india'],
     ['singapore'],
 ];
+
+function haystackMentionsWorkAuthCountry(haystack, aliases) {
+    for (const alias of aliases) {
+        if (alias === 'us') {
+            if (/\b(?:the |in )?us\b/.test(haystack)) {
+                return true;
+            }
+
+            continue;
+        }
+
+        if (haystack.includes(alias)) {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 function isWorkAuthorizationQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
@@ -1440,7 +1458,7 @@ function isCountrySpecificWorkAuthQuestion(label, context = '') {
         return false;
     }
 
-    return NAMED_WORK_AUTH_COUNTRIES.some((aliases) => aliases.some((alias) => haystack.includes(alias)));
+    return NAMED_WORK_AUTH_COUNTRIES.some((aliases) => haystackMentionsWorkAuthCountry(haystack, aliases));
 }
 
 function resolveCountrySpecificWorkAuthAnswer(field, profileData) {
@@ -1452,7 +1470,7 @@ function resolveCountrySpecificWorkAuthAnswer(field, profileData) {
     const profileCountry = normalizeCountryNameForApply(readProfileValue(profileData, 'country')).toLowerCase();
 
     for (const aliases of NAMED_WORK_AUTH_COUNTRIES) {
-        if (!aliases.some((alias) => label.includes(alias))) {
+        if (!haystackMentionsWorkAuthCountry(label, aliases)) {
             continue;
         }
 

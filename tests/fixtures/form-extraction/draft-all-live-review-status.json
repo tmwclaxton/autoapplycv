@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T10:52:00+01:00",
+  "updated_at": "2026-07-11T11:12:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -405,6 +405,73 @@
       ]
     },
     {
+      "url": "https://apply.workable.com/radicalio/j/B36047949F/apply",
+      "ats": "workable",
+      "title": "General Interest - SimpliCity Digital (Radicalio)",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 15,
+      "reviewed_at": "2026-07-11T11:05:00+01:00",
+      "fixture_id": "https-apply-workable-com-radicalio-j-b36047949f-apply",
+      "notes": [
+        "Canada work auth No PASS; identity/address/summary PASS",
+        "Experience intermediate; contract+permanent checkboxes; agency Yes",
+        "Salary 50000; position/optional textareas filled in DOM",
+        "Resume file pending",
+        "Corpus: https-apply-workable-com-radicalio-j-b36047949f-apply"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/west-wing-writers/j/061EAD0E79/apply",
+      "ats": "workable",
+      "title": "General Interest Form - West Wing Writers",
+      "result": "pass_with_notes",
+      "fields_filled": 13,
+      "inventory_count": 19,
+      "reviewed_at": "2026-07-11T11:10:00+01:00",
+      "fixture_id": "https-apply-workable-com-west-wing-writers-j-061ead0e79-apply",
+      "notes": [
+        "US work auth No PASS (united states label); four writing textareas filled",
+        "Location: DC hybrid checked for UK profile - questionable (should prefer fully remote)",
+        "Hear-about: writer interaction + other checked; outreach detail empty",
+        "Pronouns/internship empty; resume file pending",
+        "Corpus: https-apply-workable-com-west-wing-writers-j-061ead0e79-apply"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/julieproducts/jobs/4253390005",
+      "ats": "greenhouse",
+      "title": "Julie General Interest Form",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "inventory_count": 17,
+      "reviewed_at": "2026-07-11T11:00:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-julieproducts-jobs-4253390005",
+      "notes": [
+        "Identity/phone/country PASS; two career textareas PASS (Rapid7/CineArk context)",
+        "Interest checkbox group empty (Product Development etc.) - pending like Blip",
+        "LinkedIn/website PASS; EEO eeo_clarify; resume file pending",
+        "Corpus: https-job-boards-greenhouse-io-julieproducts-jobs-4253390005"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/formbio/jobs/4001910006",
+      "ats": "greenhouse",
+      "title": "Join Form Bio - Form Bio",
+      "result": "pass_after_fix",
+      "fields_filled": 13,
+      "inventory_count": 19,
+      "reviewed_at": "2026-07-11T10:55:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-formbio-jobs-4001910006",
+      "notes": [
+        "US work auth No PASS after haystackMentionsWorkAuthCountry fix (was Yes via legally_authorized bleed)",
+        "US sponsorship No PASS; identity/education/LinkedIn/website PASS",
+        "Ideal role textarea tailored to Form Bio; EEO gender/veteran/disability eeo_clarify",
+        "Resume/cover letter file pending",
+        "Corpus: https-job-boards-greenhouse-io-formbio-jobs-4001910006"
+      ]
+    },
+    {
       "url": "https://apply.workable.com/hello-rache/j/CBF7BC8B46/apply",
       "ats": "workable",
       "title": "Healthcare Virtual Assistant - Hello Rache",
@@ -463,6 +530,10 @@
     {
       "id": "country-specific-work-auth-to-llm",
       "summary": "Do not map US/DE/etc work-auth questions to generic legally_authorized - send to NanoGPT"
+    },
+    {
+      "id": "us-work-auth-the-us-alias",
+      "summary": "haystackMentionsWorkAuthCountry matches \"work in the us\"; Formbio was bleeding legally_authorized Yes"
     },
     {
       "id": "block-future-recruitment-consent",
@@ -593,7 +664,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 18,
+    "forms_tested_count": 22,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -605,7 +676,7 @@
     ],
     "verdict": "Slow keen-eye MCP review per form; Workable Hospitable 12/13 filled; Greenhouse label + instant-fill fixes ready to commit.",
     "queue_pending": 4217,
-    "queue_tested": 16,
+    "queue_tested": 20,
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
     "corpus_capture": {
       "mandatory": true,

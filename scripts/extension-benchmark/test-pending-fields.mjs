@@ -991,6 +991,18 @@ assert(
     'legally allowed to work in the US should answer No for UK profile',
 );
 
+const formbioUsWorkAuthField = {
+    ref: 'f12',
+    label: 'are you authorized to work in the us for any employer?',
+    field_type: 'select',
+    dom: { id: 'question_4005281006', role: 'combobox' },
+};
+
+assert(
+    resolvePreferenceProfileAnswer(formbioUsWorkAuthField, ukProfile) === 'No',
+    'Formbio "work in the us" authorization should answer No for UK profile',
+);
+
 assert(
     shouldRejectPhoneAnswerOnField(
         { label: 'disability status', field_type: 'select', dom: { id: 'disability_status' } },
