@@ -50,6 +50,7 @@ import {
     shouldRejectPhoneAnswerOnField,
     resolveEeoDeclineOption,
 } from '../../extension/src/shared/pending-fields.js';
+import { partitionFieldsByQuestionMemo } from '../../extension/src/shared/draft-all-optimizations.js';
 
 function assert(condition, message) {
     if (!condition) {
@@ -954,6 +955,36 @@ const leverGenderBatch = partitionBatchAnswers(
 assert(
     leverGenderBatch.toApply.length === 0 && leverGenderBatch.pending[0]?.reason === 'eeo_clarify',
     'EEO gender without decline option must not apply AI guesses',
+);
+
+const leverVisaMemoPartition = partitionFieldsByQuestionMemo(
+    [leverVisaField],
+    {
+        'will you now or in the future require sponsorship to work for a u.s. employer (e.g., h-1b, tn, e-3, f-1 visa status)?': 'Yes',
+    },
+    ukProfile,
+);
+
+assert(
+    leverVisaMemoPartition.memoAnswers.length === 0 && leverVisaMemoPartition.remainingFields.length === 1,
+    'stale memo must not override visa sponsorship preference fields',
+);
+
+const leverVisaLlmBatch = partitionBatchAnswers(
+    [{
+        ref: 'f13',
+        label: leverVisaField.label,
+        answer: 'Yes',
+        field_type: 'radio',
+        options: ['Yes', 'No'],
+    }],
+    new Map([['f13', leverVisaField]]),
+    ukProfile,
+);
+
+assert(
+    leverVisaLlmBatch.toApply.length === 1 && leverVisaLlmBatch.toApply[0].answer === 'No',
+    'LLM visa Yes must be overridden by profile preference No',
 );
 
 console.log('test-pending-fields: all assertions passed');

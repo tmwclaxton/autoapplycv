@@ -45,7 +45,7 @@ export function buildDraftAllApplyPlan({
     const profileGapPending = buildPendingFieldsFromProfileGaps(fields, profileData);
     let pendingFields = mergePendingFields(existingPendingFields, profileGapPending);
 
-    let { memoAnswers, remainingFields } = partitionFieldsByQuestionMemo(fields, questionMemo);
+    let { memoAnswers, remainingFields } = partitionFieldsByQuestionMemo(fields, questionMemo, profileData);
 
     const referencePartition = partitionReferenceProfileFields(remainingFields, profileData);
     remainingFields = referencePartition.remainingFields;

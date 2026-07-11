@@ -2,7 +2,12 @@ const CHOICE_FIELD_TYPES = new Set(['radio', 'checkbox', 'select']);
 const TEXT_LIKE_FIELD_TYPES = new Set(['text', 'email', 'tel', 'url', 'number', 'textarea']);
 
 import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
-import { isEmployerScreeningTrapLabel, shouldRejectPhoneAnswerOnField } from './pending-fields.js';
+import { isMeaningfulAnswer } from './draft-all/answer-utils.js';
+import {
+    isEmployerScreeningTrapLabel,
+    resolvePreferenceProfileAnswer,
+    shouldRejectPhoneAnswerOnField,
+} from './pending-fields.js';
 
 const ATS_URL_PATTERNS = [
     { pattern: /jobs\.ashbyhq\.com\/([^/?#]+)/i, source: 'ashby' },
@@ -107,23 +112,30 @@ export function matchMemoAnswer(questionMemo, fieldLabel) {
     return null;
 }
 
-export function partitionFieldsByQuestionMemo(fields, questionMemo) {
+export function partitionFieldsByQuestionMemo(fields, questionMemo, profileData = null) {
     const memoAnswers = [];
     const remainingFields = [];
 
     for (const field of fields || []) {
-        if (isEmployerScreeningTrapLabel(field.label || field.question || '')) {
+        const label = field.label || field.question || '';
+
+        if (isEmployerScreeningTrapLabel(label)) {
             remainingFields.push(field);
             continue;
         }
 
-        const answer = matchMemoAnswer(questionMemo, field.label);
+        if (isMeaningfulAnswer(resolvePreferenceProfileAnswer(field, profileData))) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        const answer = matchMemoAnswer(questionMemo, label);
 
         if (answer && !shouldRejectPhoneAnswerOnField(field, answer)) {
             memoAnswers.push({
                 id: field.id,
                 ref: field.ref,
-                label: field.label,
+                label,
                 field_type: field.field_type,
                 dom: field.dom || null,
                 answer,

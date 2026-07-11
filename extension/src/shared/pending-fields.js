@@ -1997,7 +1997,7 @@ function resolveVisaSponsorshipPreferenceAnswer(field, profileData) {
         return yesNoAnswer;
     }
 
-    if (field?.field_type === 'select' || field?.dom?.role === 'combobox') {
+    if (field?.field_type === 'radio' || field?.field_type === 'select' || field?.dom?.role === 'combobox') {
         return yesNoAnswer;
     }
 
@@ -2107,19 +2107,17 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
 
         if (isMeaningfulAnswer(identityAnswer)) {
             resolvedAnswer = identityAnswer;
-        } else if (!isMeaningfulAnswer(resolvedAnswer)) {
-            const profileFallback = resolveProfileFallbackAnswer(field, profileData);
+        } else {
+            const preferenceAnswer = resolvePreferenceProfileAnswer(field, profileData);
 
-            if (isMeaningfulAnswer(profileFallback)) {
-                resolvedAnswer = profileFallback;
-            }
-        }
+            if (isMeaningfulAnswer(preferenceAnswer)) {
+                resolvedAnswer = preferenceAnswer;
+            } else if (!isMeaningfulAnswer(resolvedAnswer)) {
+                const profileFallback = resolveProfileFallbackAnswer(field, profileData);
 
-        if (!isMeaningfulAnswer(resolvedAnswer)) {
-            const preferenceFallback = resolvePreferenceProfileAnswer(field, profileData);
-
-            if (isMeaningfulAnswer(preferenceFallback)) {
-                resolvedAnswer = preferenceFallback;
+                if (isMeaningfulAnswer(profileFallback)) {
+                    resolvedAnswer = profileFallback;
+                }
             }
         }
 
