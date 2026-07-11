@@ -3,184 +3,187 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T08:20:00+01:00",
+  "updated_at": "2026-07-11T08:30:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
+  "incident": {
+    "at": "2026-07-11T08:24:00+01:00",
+    "severity": "Teamtailor Aignostics Draft All post-validation clicked Apply/Submit and created a real application (thanks URL).",
+    "fix": "Validation trigger no longer clicks Submit; uses form.reportValidity only.",
+    "commits": [
+      "07ffe7f6",
+      "cc9533a1"
+    ]
+  },
   "forms_tested": [
     {
       "url": "https://jobs.lever.co/sunsrce/a5263daa-759c-417b-91d9-14135edbeac0/apply",
       "ats": "lever",
-      "title": "SunSource - Fluid Power Account Manager",
-      "result": "pass_after_fix",
-      "fields_filled": 17,
-      "pending_count": 0,
-      "unfilled_required": 0,
-      "notes": [
-        "Before fix: 0 filled, 6 clarifying (visa despite profile, agreement checkbox, name)",
-        "After preference+agreement partitions: visa No, applicant statement checked, EEO+signature OK, LinkedIn filled",
-        "Left empty intentionally: job location select (job-specific), SMS marketing consent, referral, other website",
-        "Current location/org still empty on Lever autocomplete/company fields"
-      ]
+      "result": "pass_after_fix"
     },
     {
       "url": "https://jobs.ashbyhq.com/9fin/181a7413-0257-4b3e-8cf5-6c9534d2ae11/application",
       "ats": "ashby",
-      "title": "Senior Product Marketing Manager @ 9fin",
-      "result": "pass_with_notes",
-      "fields_filled": 12,
-      "pending_count": 0,
-      "notes": [
-        "Identity+sponsorship preference+EEO declines mostly good",
-        "Fixed checkbox value=on false-positive that checked all community options",
-        "Age still sometimes Under 30 instead of prefer-not; communities chose None of the above",
-        "Ashby UK phone masked oddly as US format; resume file still unfilled",
-        "Sponsorship Yes/No button state not visible in read_field_values hidden checkbox"
-      ]
+      "result": "pass_with_notes"
     },
     {
       "url": "https://apply.workable.com/airrack/j/4644A8699E/apply",
       "ats": "workable",
-      "title": "Short-Form Producer - Airrack",
-      "result": "pass_with_notes",
-      "notes": [
-        "Identity filled; address falls back to city/country when address_line_1 empty",
-        "Required video link should clarify (not invent prose) - added URL-shape gate",
-        "Clarifying-question gate restored for job-specific missing answers"
-      ]
+      "result": "pass_with_notes"
     },
     {
       "url": "https://jobs.eu.lever.co/adaptovate/fb6540a4-4d6a-4048-9faa-6b070e95ba95/apply",
       "ats": "lever",
-      "title": "ADAPTOVATE - Associate Consultant | Warsaw",
-      "result": "pass_with_notes",
-      "fields_filled": 10,
-      "pending_count": 1,
-      "notes": [
-        "Visa No + legally authorized Yes + salary 50000 applied from preferences",
-        "LinkedIn/company/identity filled",
-        "Lever location autocomplete still empty",
-        "Marketing future-jobs consent was auto-checked via consent wildcard - removing future job wildcard",
-        "Noise pending on mislabeled Other URL field labeled adaptovate"
-      ]
+      "result": "pass_with_notes"
     },
     {
       "url": "https://adeor.jobs.personio.de/job/780310",
       "ats": "personio",
-      "title": "Personio apply (adeor)",
-      "result": "pass_with_notes",
-      "notes": [
-        "Identity/salary filled",
-        "CV required validation remains (file upload)",
-        "Available-from got prose before availability keyword fix"
-      ]
+      "result": "pass_with_notes"
     },
     {
       "url": "https://aikidosecurity.recruitee.com/o/solutions-engineer-pre-sales-us/c/new",
       "ats": "recruitee",
-      "title": "Aikido Security - Solutions Engineer (Pre-Sales) US",
       "result": "pass_after_fix",
-      "fields_filled": 8,
-      "pending_count": 1,
-      "unfilled_required": 1,
       "notes": [
-        "Before fix: phone country listbox failed; national 7837… re-parsed as Russia (+7)",
-        "After fix: binary-scroll country picker + E.164 fill; validationErrors empty",
-        "Only remaining required gap: CV file upload",
-        "Chicago commute + sponsorship radios filled No; salary 50000; LinkedIn OK"
+        "Phone country binary-scroll + E.164; CV file still pending"
+      ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/capfigroupe/jobs/4106682101",
+      "ats": "greenhouse",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "notes": [
+        "French labels filled (pr\u00e9nom/nom/email/phone)",
+        "Phone +44 7837 370669 OK",
+        "Country was England (now normalize to United Kingdom)",
+        "Dipl\u00f4me combobox needs option select not free text"
+      ]
+    },
+    {
+      "url": "https://aignostics.teamtailor.com/jobs/7825590-senior-product-manager-ai-interfaces/applications/new",
+      "ats": "teamtailor",
+      "result": "incident_submitted",
+      "notes": [
+        "First pass: available-from prose; gender not declined; future-jobs unchecked (good)",
+        "Retest after availability/EEO fixes filled 14 fields then validation submit created real application",
+        "Do not retest submit path on this board without reportValidity-only build"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/8returns/46d862fb-5b74-4e33-b254-3824d5e40f1a/application",
+      "ats": "ashby",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "notes": [
+        "Identity/LinkedIn/salary/location OK; resume file pending; stayed on apply URL"
+      ]
+    },
+    {
+      "url": "https://jobs.eu.lever.co/asobostudio/62ea5ba5-9bbe-455d-8c55-0b6c273e96a8/apply",
+      "ats": "lever",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "pending_count": 2,
+      "notes": [
+        "Resume + Twitter pending; no validation errors; stayed on apply URL"
       ]
     }
   ],
   "fixes": [
     {
-      "id": "preference-partition",
-      "summary": "Deterministically apply application_settings (visa, work auth, relocate, licence, YoE, notice) before LLM"
-    },
-    {
-      "id": "agreement-partition",
-      "summary": "Auto-check certification/terms checkboxes; skip SMS/marketing opt-ins"
-    },
-    {
-      "id": "unfilled-pending-gate",
-      "summary": "Do not sidebar-prompt for agreement checkboxes or profile-answerable gaps after draft"
-    },
-    {
-      "id": "identity-paths",
-      "summary": "Include linkedin_url, location, country in identity auto-fill paths"
-    },
-    {
-      "id": "disability-signature-name",
-      "summary": "Resolve full_name from profile.full_name / user.name for Lever EEO signature"
-    },
-    {
-      "id": "consent-wildcard",
-      "summary": "Treat i certify / i have read / applicant statement as consent checkbox answers"
-    },
-    {
-      "id": "eeo-patterns-expand",
-      "summary": "Treat age/transgender/communities as EEO decline questions"
-    },
-    {
-      "id": "option-match-on-value",
-      "summary": "Ignore checkbox/radio value on/off in optionMatchesAnswer to stop None of the above selecting every option"
-    },
-    {
-      "id": "eeo-decline-prefer-not",
-      "summary": "Prefer I prefer not to answer over None of the above when both exist"
-    },
-    {
-      "id": "clarifying-gate",
-      "summary": "Prompt sidebar for non-skipped missing answers including job-specific one-offs"
-    },
-    {
-      "id": "address-fallback",
-      "summary": "Map bare address fields and fall back to location when address_line_1 empty"
-    },
-    {
-      "id": "video-url-gate",
-      "summary": "Reject non-URL LLM answers for video/portfolio link questions into clarifying sidebar"
-    },
-    {
       "id": "phone-country-listbox-scroll",
-      "summary": "Recruitee virtualized country listbox: strict name match, binary-scroll find, dedupe United KingdomUnited Kingdom labels"
+      "summary": "Recruitee virtualized country listbox binary-scroll + strict match + label dedupe"
     },
     {
       "id": "phone-e164-phoneinput",
-      "summary": "Fill react-phone-number-input with E.164 after country select; national 7… digits were re-detected as Russia"
+      "summary": "E.164 fill for PhoneInput; national 7\u2026 was re-parsed as Russia"
     },
     {
       "id": "phone-dial-to-country-name",
-      "summary": "Map +44 dial code to United Kingdom for country calling code listboxes"
+      "summary": "Map +44 to United Kingdom for country calling code fields"
+    },
+    {
+      "id": "no-submit-validation",
+      "summary": "Draft All validation uses reportValidity only; never click Apply/Submit"
+    },
+    {
+      "id": "availability-preference-path",
+      "summary": "computed_earliest_start is a preference path so available-from is not LLM prose"
+    },
+    {
+      "id": "eeo-prefer-not-respond",
+      "summary": "Match Prefer not to respond decline options"
+    },
+    {
+      "id": "fr-identity-keywords",
+      "summary": "pr\u00e9nom/nom/pays/t\u00e9l\u00e9phone/adresse e-mail keywords"
+    },
+    {
+      "id": "country-england-normalize",
+      "summary": "England/UK/Britain -> United Kingdom for country fields"
+    },
+    {
+      "id": "llm-over-eeo-hardcode",
+      "summary": "Stop auto-filling EEO declines; send those questions through NanoGPT Draft All"
     }
   ],
   "remaining_gaps": [
-    "Lever current location autocomplete and company/org not always filled",
-    "Job-specific location selects correctly left for user",
-    "LLM draft-all stream sometimes returns 0 batches (NanoGPT flakiness) - deterministic stages mitigate",
-    "Ashby tel mask formats UK numbers as US (783) pattern",
-    "Ashby age radio sometimes filled by LLM as Under 30 instead of EEO decline",
-    "Ashby Yes/No sponsorship button verification via hidden checkbox is unreliable in read_field_values",
-    "Lever location autocomplete often stays empty after identity fill",
-    "Country-specific work authorization (e.g. Poland) currently uses generic legally_authorized",
-    "Mislabeled optional URL fields can create noisy clarifying questions",
-    "CV/resume file inputs still unfilled on Recruitee/Personio (profile file attach path)"
+    "CV/resume file inputs still unfilled across ATS",
+    "Greenhouse dipl\u00f4me select needs option match not free text",
+    "Lever location autocomplete often empty",
+    "Job-specific hybrid/commute questions need clarifying when unanswered",
+    "Accidental Teamtailor submit incident - monitor validation path"
   ],
   "commits": [
     "9751c34",
     "a1e1148",
     "54bc589",
     "acb9817",
-    "55bbe2d"
+    "55bbe2d",
+    "dd3d317",
+    "07ffe7f6",
+    "cc9533a1",
+    "pending-llm-rebalance"
   ],
   "summary": {
-    "forms_tested_count": 6,
+    "forms_tested_count": 10,
     "ats_covered": [
       "ashby",
+      "greenhouse",
       "lever",
-      "workable",
       "personio",
-      "recruitee"
+      "recruitee",
+      "teamtailor",
+      "workable"
     ],
-    "commits_count": 5,
-    "verdict": "Recruitee phone country+E.164 fixed; continuing live Draft All variety through 20:00 London."
+    "verdict": "Rebalanced toward NanoGPT for varied questions after user feedback; campaign continues to 20:00 London."
+  },
+  "user_feedback": {
+    "at": "2026-07-11T08:28:00+01:00",
+    "summary": "Prefer AI/NanoGPT over hardcoded responses; fix questions not being read (inventory/heuristics).",
+    "response": [
+      "Removed automatic EEO decline partition from Draft All - gender/race/etc now go to NanoGPT",
+      "Kept deterministic only for identity, clear visa/auth preferences, privacy/terms agreements, memo",
+      "Required EEO/education gaps can surface in sidebar if LLM leaves them empty",
+      "Continuing campaign with inventory checks on skipped/misread questions"
+    ]
+  },
+  "approach": {
+    "deterministic_ok": [
+      "identity from profile",
+      "visa/work-auth Yes/No from settings",
+      "privacy/terms checkboxes",
+      "question memo hits",
+      "file resume attach"
+    ],
+    "prefer_llm": [
+      "EEO/demographics",
+      "free-text",
+      "unusual labels",
+      "job-specific questions",
+      "education details"
+    ]
   }
 }

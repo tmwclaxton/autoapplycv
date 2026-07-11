@@ -4,7 +4,6 @@ import {
     mergePendingFields,
     partitionAgreementCheckboxFields,
     partitionBatchAnswers,
-    partitionEeoDeclineFields,
     partitionIdentityProfileFields,
     partitionPreferenceProfileFields,
     partitionPriorEmployerContactFields,
@@ -14,6 +13,10 @@ import {
 /**
  * Plan deterministic Draft All stages before any LLM stream.
  * Mirrors the pre-stream partition order in background runDraftAll().
+ *
+ * Deterministic stages are limited to clear profile facts (identity, memo,
+ * visa/auth preferences, privacy/terms agreements). Varied EEO and job-specific
+ * questions stay in llmFields for NanoGPT drafting.
  *
  * @param {{
  *   fields: Array<{ id?: number, ref?: string, label?: string, field_type?: string }>,
@@ -49,9 +52,6 @@ export function buildDraftAllApplyPlan({
     remainingFields = priorEmployerPartition.remainingFields;
     pendingFields = mergePendingFields(pendingFields, priorEmployerPartition.pendingFields);
 
-    const eeoPartition = partitionEeoDeclineFields(remainingFields);
-    remainingFields = eeoPartition.remainingFields;
-
     const applyStages = [];
 
     if (memoAnswers.length > 0) {
@@ -72,10 +72,6 @@ export function buildDraftAllApplyPlan({
 
     if (agreementPartition.agreementAnswers.length > 0) {
         applyStages.push({ type: 'agreement', answers: agreementPartition.agreementAnswers });
-    }
-
-    if (eeoPartition.eeoAnswers.length > 0) {
-        applyStages.push({ type: 'eeo', answers: eeoPartition.eeoAnswers });
     }
 
     return {

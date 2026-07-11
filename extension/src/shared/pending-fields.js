@@ -721,8 +721,12 @@ export function isEeoQuestionLabel(label) {
     return EEO_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
-const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|respond|self|disclose)|i decline|none of the above/i;
+const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|respond|self|disclose)|i decline|none of the above|^undefined$|not specified|prefer not|do not wish/i;
 
+/**
+ * Resolve a decline option when present. Kept for callers that still want an
+ * explicit decline; Draft All no longer auto-applies these - EEO goes to NanoGPT.
+ */
 export function resolveEeoDeclineOption(field) {
     const label = field?.label || field?.question || '';
 
@@ -745,7 +749,8 @@ export function resolveEeoDeclineOption(field) {
 }
 
 /**
- * Fill voluntary EEO selects with decline options without calling the LLM.
+ * @deprecated Draft All sends EEO questions to the LLM instead of hardcoding declines.
+ * Kept for unit tests / optional tooling only.
  */
 export function partitionEeoDeclineFields(fields) {
     const eeoAnswers = [];
@@ -1404,9 +1409,9 @@ function resolvePhoneNationalForApply(profileData) {
 }
 
 function shouldSkipUserPromptForFieldLabel(label) {
+    // EEO and education stay eligible for sidebar if LLM leaves required gaps.
+    // Open-ended essays and hours-commitment noise stay out of the sidebar.
     return isHoursCommitmentQuestionLabel(label)
-        || isEeoQuestionLabel(label)
-        || isEducationQuestionLabel(label)
         || isOpenEndedQuestionLabel(label);
 }
 
@@ -1605,7 +1610,16 @@ function profileValueForApply(mapping, profileData, field = null) {
     }
 
     if (mapping.path === 'country') {
-        return normalizeCountryNameForApply(value);
+        const normalized = normalizeCountryNameForApply(value);
+
+        if (normalized) {
+            return normalized;
+        }
+
+        // When profile country is empty, infer from phone dial (UK campaign profile).
+        const dialCountry = resolvePhoneCountryListboxAnswer(profileData);
+
+        return dialCountry || '';
     }
 
     if (mapping.path === 'city' || mapping.path === 'location') {

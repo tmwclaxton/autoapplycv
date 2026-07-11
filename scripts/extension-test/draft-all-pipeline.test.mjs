@@ -107,6 +107,13 @@ test('buildDraftAllApplyPlan applies preference and agreement fields before LLM'
                 required: true,
             },
             { id: 2, ref: 'f2', label: 'Why do you want this role?', field_type: 'textarea' },
+            {
+                id: 3,
+                ref: 'f3',
+                label: 'Gender',
+                field_type: 'radio',
+                options: ['Man', 'Woman', 'Prefer not to respond'],
+            },
         ],
         profileData: {
             ...profileData,
@@ -120,12 +127,13 @@ test('buildDraftAllApplyPlan applies preference and agreement fields before LLM'
 
     assert.equal(plan.applyStages.some((stage) => stage.type === 'preference'), true);
     assert.equal(plan.applyStages.some((stage) => stage.type === 'agreement'), true);
+    assert.equal(plan.applyStages.some((stage) => stage.type === 'eeo'), false);
     const preference = plan.applyStages.find((stage) => stage.type === 'preference');
     const agreement = plan.applyStages.find((stage) => stage.type === 'agreement');
     assert.equal(preference.answers[0].answer, 'No');
     assert.match(agreement.answers[0].answer, /APPLICANT STATEMENT/i);
-    assert.equal(plan.llmFields.length, 1);
-    assert.equal(plan.llmFields[0].ref, 'f2');
+    assert.equal(plan.llmFields.length, 2);
+    assert.deepEqual(plan.llmFields.map((field) => field.ref).sort(), ['f2', 'f3']);
 });
 
 test('partitionDraftAllBatchAnswers keeps identity answers over null LLM output', () => {
