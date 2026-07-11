@@ -164,7 +164,7 @@ const EEO_QUESTION_PATTERNS = [
     /\bgender identity\b/i,
     /\bgender\b/i,
     /\brace(?:\s+or\s+|\s+and\s+)ethnicity\b/i,
-    /\bethnicity\b/i,
+    /\bethnicity(?:ies)?\b/i,
     /\brace\b/i,
     /\bveteran status\b/i,
     /\bveteran\b/i,
@@ -172,6 +172,10 @@ const EEO_QUESTION_PATTERNS = [
     /\bdisability\b/i,
     /\blgbtq\+?\b/i,
     /\bsexual orientation\b/i,
+    /\btransgender\b/i,
+    /\bcommunities?\b/i,
+    /\bwhat is your (?:current )?age\b/i,
+    /\bcurrent age\b/i,
     /\bdecline to self identify\b/i,
     /\bprefer not to say\b/i,
     /\beeoc?\b/i,
@@ -712,7 +716,7 @@ export function isEeoQuestionLabel(label) {
     return EEO_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
-const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|self|disclose)|i decline/i;
+const EEO_DECLINE_OPTION_PATTERN = /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|self|disclose)|i decline|none of the above/i;
 
 export function resolveEeoDeclineOption(field) {
     const label = field?.label || field?.question || '';
@@ -722,16 +726,17 @@ export function resolveEeoDeclineOption(field) {
     }
 
     const options = Array.isArray(field?.options) ? field.options : [];
+    const declineOptions = options
+        .map((option) => String(option ?? '').trim())
+        .filter((text) => text !== '' && EEO_DECLINE_OPTION_PATTERN.test(text));
 
-    for (const option of options) {
-        const text = String(option ?? '').trim();
-
-        if (text !== '' && EEO_DECLINE_OPTION_PATTERN.test(text)) {
-            return text;
-        }
+    if (declineOptions.length === 0) {
+        return '';
     }
 
-    return '';
+    const preferNot = declineOptions.find((text) => /prefer not to (?:say|answer|self|disclose)|decline to self-?identify|i do not want to answer|i decline/i.test(text));
+
+    return preferNot || declineOptions[0];
 }
 
 /**

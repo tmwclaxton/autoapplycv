@@ -2687,7 +2687,21 @@ const AutoCVApplyFormHeuristics = (() => {
             return false;
         }
 
-        if (option === normalizedAnswer || option.includes(normalizedAnswer) || normalizedAnswer.includes(option)) {
+        // Ignore generic input values like "on"/"off" - they match too many answers via includes().
+        if (option === 'on' || option === 'off' || option === 'true' || option === 'false') {
+            return false;
+        }
+
+        if (option === normalizedAnswer) {
+            return true;
+        }
+
+        // Only use includes for meaningful multi-character tokens to avoid
+        // "none of the above".includes("on") style false positives.
+        if (option.length >= 3 && (
+            option.includes(normalizedAnswer)
+            || (normalizedAnswer.length >= 3 && normalizedAnswer.includes(option))
+        )) {
             return true;
         }
 
@@ -2943,7 +2957,16 @@ const AutoCVApplyFormHeuristics = (() => {
             }
         }
 
-        const answers = coerceCheckboxAnswers(answer);
+        let answers = coerceCheckboxAnswers(answer);
+
+        // Multi-select EEO groups: if a decline option is present in the answer list, only apply decline.
+        const declineAnswer = answers.find((candidate) => (
+            /decline to self-?identify|i do not want to answer|prefer not to (?:say|answer|self|disclose)|i decline/i.test(candidate)
+        ));
+
+        if (declineAnswer && answers.length > 1) {
+            answers = [declineAnswer];
+        }
 
         if (answers.length === 0) {
             heuristicsLog('warn', 'apply.checkbox', 'Checkbox group received empty answer', {

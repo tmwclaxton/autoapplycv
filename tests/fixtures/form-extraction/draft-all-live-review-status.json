@@ -3,8 +3,8 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T08:15:00+01:00",
-  "extension_version": "2.25.28",
+  "updated_at": "2026-07-11T08:45:00+01:00",
+  "extension_version": "2.25.30",
   "forms_tested": [
     {
       "url": "https://jobs.lever.co/sunsrce/a5263daa-759c-417b-91d9-14135edbeac0/apply",
@@ -19,6 +19,21 @@
         "After preference+agreement partitions: visa No, applicant statement checked, EEO+signature OK, LinkedIn filled",
         "Left empty intentionally: job location select (job-specific), SMS marketing consent, referral, other website",
         "Current location/org still empty on Lever autocomplete/company fields"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/9fin/181a7413-0257-4b3e-8cf5-6c9534d2ae11/application",
+      "ats": "ashby",
+      "title": "Senior Product Marketing Manager @ 9fin",
+      "result": "pass_with_notes",
+      "fields_filled": 12,
+      "pending_count": 0,
+      "notes": [
+        "Identity+sponsorship preference+EEO declines mostly good",
+        "Fixed checkbox value=on false-positive that checked all community options",
+        "Age still sometimes Under 30 instead of prefer-not; communities chose None of the above",
+        "Ashby UK phone masked oddly as US format; resume file still unfilled",
+        "Sponsorship Yes/No button state not visible in read_field_values hidden checkbox"
       ]
     }
   ],
@@ -46,12 +61,29 @@
     {
       "id": "consent-wildcard",
       "summary": "Treat i certify / i have read / applicant statement as consent checkbox answers"
+    },
+    {
+      "id": "eeo-patterns-expand",
+      "summary": "Treat age/transgender/communities as EEO decline questions"
+    },
+    {
+      "id": "option-match-on-value",
+      "summary": "Ignore checkbox/radio value on/off in optionMatchesAnswer to stop None of the above selecting every option"
+    },
+    {
+      "id": "eeo-decline-prefer-not",
+      "summary": "Prefer I prefer not to answer over None of the above when both exist"
     }
   ],
   "remaining_gaps": [
     "Lever current location autocomplete and company/org not always filled",
     "Job-specific location selects correctly left for user",
-    "LLM draft-all stream sometimes returns 0 batches (NanoGPT flakiness) - deterministic stages mitigate"
+    "LLM draft-all stream sometimes returns 0 batches (NanoGPT flakiness) - deterministic stages mitigate",
+    "Ashby tel mask formats UK numbers as US (783) pattern",
+    "Ashby age radio sometimes filled by LLM as Under 30 instead of EEO decline",
+    "Ashby Yes/No sponsorship button verification via hidden checkbox is unreliable in read_field_values"
   ],
-  "commits": []
+  "commits": [
+    "9751c34"
+  ]
 }
