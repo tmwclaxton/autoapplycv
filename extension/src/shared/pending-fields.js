@@ -373,6 +373,86 @@ export function isNoticePeriodQuestionLabel(label) {
     return /notice period/i.test(String(label || ''));
 }
 
+/** Salary prompts that ask for contract type + net/gross + period (common on Polish forms). */
+export function isStructuredSalaryFormatPrompt(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /rodzaj umowy/.test(normalized)
+        || (/netto/.test(normalized) && /brutto/.test(normalized))
+        || (/kwota/.test(normalized) && /(miesi[eę]czna|roczna)/.test(normalized));
+}
+
+/** On-site / hybrid commute questions tied to a specific office city. */
+export function isOnSiteCommuteQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /(hybryd|hybrid|office|biur|on[- ]site|commute|relocate)/.test(normalized)
+        && /(warszaw|warsaw|london|berlin|paris|office in|u nas w)/.test(normalized);
+}
+
+function profileLocationTokens(profileData) {
+    const parts = [
+        readProfileValue(profileData, 'location'),
+        readProfileValue(profileData, 'city'),
+        readProfileValue(profileData, 'country'),
+        readProfileValue(profileData, 'structured_data.address_line_1'),
+    ].map((value) => normalizeQuestionLabel(String(value || ''))).filter(Boolean);
+
+    return parts.join(' ');
+}
+
+/** Block auto yes/Tak when job requires a specific office city and profile location does not match. */
+export function shouldClarifyLocationCommute(field, answer, profileData) {
+    const label = field?.label || field?.question || '';
+
+    if (!isOnSiteCommuteQuestionLabel(label)) {
+        return false;
+    }
+
+    const normalizedLabel = normalizeQuestionLabel(label);
+    const profileLocation = profileLocationTokens(profileData);
+
+    const requiresWarsaw = /warszaw|warsaw/.test(normalizedLabel);
+    const profileInWarsaw = /warszaw|warsaw|mazowieck|poland|polska/.test(profileLocation);
+    const profileInUk = /london|england|united kingdom|uk\b|britain/.test(profileLocation);
+
+    if (requiresWarsaw && profileInUk && !profileInWarsaw) {
+        const affirmative = /^(yes|true|1|tak|oui|ja)\b/i.test(String(answer || '').trim());
+
+        return affirmative;
+    }
+
+    return false;
+}
+
+export function formatStructuredSalaryAnswer(label, answer, profileData) {
+    const raw = String(answer ?? '').trim();
+
+    if (!raw || !isStructuredSalaryFormatPrompt(label)) {
+        return raw;
+    }
+
+    if (/rodzaj umowy/.test(normalizeQuestionLabel(raw))
+        && /brutto|netto|gross|gbp|roczn|month|year/i.test(raw)) {
+        return raw;
+    }
+
+    const yearly = readProfileValue(profileData, 'application_settings.expected_salary_yearly');
+    const monthly = readProfileValue(profileData, 'application_settings.expected_salary_monthly');
+    const numeric = /^\d+$/.test(raw) ? raw : (yearly || monthly || '');
+    const parts = ['Permanent employment contract', 'Gross'];
+
+    if (yearly) {
+        parts.push(`GBP ${Number(yearly).toLocaleString('en-GB')} per year`);
+    } else if (monthly) {
+        parts.push(`GBP ${Number(monthly).toLocaleString('en-GB')} per month`);
+    } else if (numeric) {
+        parts.push(`GBP ${Number(numeric).toLocaleString('en-GB')}`);
+    }
+
+    return parts.join('; ');
+}
+
 export function isYearsExperienceQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
@@ -1584,6 +1664,17 @@ function profileValueForApply(mapping, profileData, field = null) {
         }
 
         if (field?.field_type === 'tel') {
+            const domHint = [field?.dom?.name, field?.dom?.id].filter(Boolean).join(' ');
+
+            // Recruitee PhoneInput sets dial code via listbox; tel field needs national digits only.
+            if (/candidate\.phone/i.test(domHint)) {
+                const national = resolvePhoneNationalForApply(profileData);
+
+                if (national) {
+                    return national;
+                }
+            }
+
             const dialDigits = phoneCountryCode(profileData).replace(/\D/g, '');
 
             // NANP masks need national digits. International PhoneInput widgets (Recruitee)
@@ -1859,6 +1950,19 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
             && isMarketingOrFutureConsentField(field)
             && /^(yes|true|1|tak|oui|ja)\b/i.test(String(resolvedAnswer).trim())
         ) {
+            continue;
+        }
+
+        if (isMeaningfulAnswer(resolvedAnswer) && isStructuredSalaryFormatPrompt(field.label || field.question || '')) {
+            resolvedAnswer = formatStructuredSalaryAnswer(field.label || field.question || '', resolvedAnswer, profileData);
+        }
+
+        if (isMeaningfulAnswer(resolvedAnswer) && shouldClarifyLocationCommute(field, resolvedAnswer, profileData)) {
+            pending.push(createPendingField(
+                field,
+                resolvePendingProfileMapping(field, profileData),
+                'location_clarify',
+            ));
             continue;
         }
 

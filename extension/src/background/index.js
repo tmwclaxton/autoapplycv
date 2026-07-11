@@ -1929,7 +1929,8 @@ async function runDraftAll(tabId, e2eOptions = null) {
         const { fields, job, formFrameId } = resolved;
         const profileData = await getProfile();
         const fieldsByRef = new Map(fields.map((field) => [field.ref, field]));
-        let pendingFields = await loadPendingFields(tabId);
+        const currentRefs = new Set(fields.map((field) => field.ref).filter(Boolean));
+        let pendingFields = (await loadPendingFields(tabId)).filter((field) => currentRefs.has(field.ref));
 
         // Draft All never keyword-maps profile values into fields. Profile context goes to the LLM;
         // question memo applies only explicit user-saved answers; pending-fields sidebar prompts for gaps.

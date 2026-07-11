@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T09:05:00+01:00",
+  "updated_at": "2026-07-11T09:15:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -106,18 +106,18 @@
       "url": "https://11bitstudios.recruitee.com/o/lead-designer-unannounced-project/c/new",
       "ats": "recruitee",
       "title": "Lead Designer (Unannounced Project) - Polish",
-      "result": "fail_identity_pending_fix",
-      "fields_filled": 10,
-      "pending_count": 3,
-      "reviewed_at": "2026-07-11T09:10:00+01:00",
+      "result": "pass_with_notes_after_fix",
+      "fields_filled": 13,
+      "pending_count": 7,
+      "reviewed_at": "2026-07-11T09:15:00+01:00",
+      "fixture_id": "live-review-recruitee-11bit-lead-designer-20260711",
       "notes": [
-        "Re-verify after instant-fill: identity STILL empty (name/email); phone stuck at +48/+44 dial only",
-        "Root cause: identity APPLY_DRAFT_BATCH times out at 45s on f16 phone-country listbox before f0-f2 apply",
-        "Fix in progress: apply name/email before country; per-field 20s timeout; candidate.name DOM mapping",
-        "LLM job Qs OK when batch completes: hybrid Tak (WRONG for London profile - needs clarifying Q), combat/team prose",
-        "Salary bare 50000 not contract/net-gross format Polish question expects",
-        "Current consent checked; future recruitment unchecked (good)",
-        "CV file still pending; requires extension reload + re-test same form"
+        "IDENTITY FIX VERIFIED after 0ac317ca: Toby Claxton + tmwclaxton@gmail.com instant fill OK",
+        "Phone PARTIAL: national digits land as +7 (Russia) when UK country listbox times out - needs country-first gate",
+        "Warsaw hybrid NOT auto-filled Tak (location_clarify) - correct for London profile",
+        "Polish salary got partial 'Permanent employment' - structured format fix added",
+        "CV file pending; consent checkbox missed this run",
+        "Corpus: save_fixture + propose-expectations for live-review-recruitee-11bit-lead-designer-20260711"
       ]
     },
     {
@@ -208,8 +208,20 @@
       "summary": "German vorname/nachname/land profile mapping keywords"
     },
     {
-      "id": "recruitee-identity-batch-order",
-      "summary": "Apply name/email before phone-country listbox; candidate.name DOM mapping; 20s per-field batch timeout"
+      "id": "recruitee-phone-country-before-national",
+      "summary": "Recruitee PhoneInput: national digits must wait for UK country listbox; else +7 misparsed"
+    },
+    {
+      "id": "location-clarify-warsaw-hybrid",
+      "summary": "Block auto Tak on Warsaw hybrid when profile is UK/London; route to clarifying Q"
+    },
+    {
+      "id": "polish-structured-salary-format",
+      "summary": "Format rodzaj umowy/netto-brutto salary answers from profile settings"
+    },
+    {
+      "id": "stale-pending-filter",
+      "summary": "Filter session pending fields to current form refs at Draft All start"
     }
   ],
   "remaining_gaps": [
@@ -268,9 +280,32 @@
     "verdict": "Slow keen-eye MCP review per form; Workable Hospitable 12/13 filled; Greenhouse label + instant-fill fixes ready to commit.",
     "queue_pending": 4217,
     "queue_tested": 12,
-    "discipline": "extension-e2e-mcp-testing: inventory -> draft_all -> read_field_values -> validation -> debug logs -> fix+re-verify before next URL"
+    "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
+    "corpus_capture": {
+      "mandatory": true,
+      "steps": [
+        "save_fixture or html/",
+        "register manifest.json with edge-case notes/tags",
+        "propose-expectations.mjs --id= or hand-write expected/",
+        "mock-answers if fill-verify needs them",
+        "run-fill-verify-curated.mjs --id= after heuristic changes",
+        "promote to curated/smoke if high-value"
+      ],
+      "fixtures_captured_this_session": [
+        "live-review-recruitee-11bit-lead-designer-20260711"
+      ]
+    }
   },
   "user_feedback": {
+    "at": "2026-07-11T09:10:00+01:00",
+    "summary": "Every edge case found in live testing must be added to the form corpus as permanent regression tests.",
+    "response": [
+      "Mandatory corpus capture workflow added to campaign discipline",
+      "Captured live-review-recruitee-11bit-lead-designer-20260711 with propose-expectations",
+      "Fixture id logged in per-form status notes"
+    ]
+  },
+  "user_feedback_prior2": {
     "at": "2026-07-11T08:55:00+01:00",
     "summary": "Don't set-and-forget Draft All sweep; slow beneficial progression with keen per-form review.",
     "response": [
