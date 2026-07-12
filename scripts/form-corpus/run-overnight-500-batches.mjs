@@ -16,6 +16,7 @@ const META = join(FIXTURE_ROOT, 'overnight-500-meta.json');
 
 function parseArg(name, fallback) {
   const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
+
   return hit ? hit.split('=').slice(1).join('=') : fallback;
 }
 
@@ -30,6 +31,7 @@ function competingOracle() {
   const lines = (result.stdout || '')
     .split('\n')
     .filter((l) => /curated-oracle-capture\.mjs|run-dual-oracle-300/.test(l) && !/rg |run-overnight-500/.test(l));
+
   return lines;
 }
 
@@ -42,16 +44,19 @@ function main() {
   for (let i = start; i <= end; i += 1) {
     const progress = loadDualOracle300Progress();
     const newAgrees = progress.agree_ids.length - baseline;
+
     if (progress.agree_ids.length >= (progress.target || 664)) {
       log(`STOP target reached agrees=${progress.agree_ids.length} new=${newAgrees}`);
       break;
     }
+
     if (newAgrees >= 500) {
       log(`STOP goal 500 new reached agrees=${progress.agree_ids.length} new=${newAgrees}`);
       break;
     }
 
     const comps = competingOracle();
+
     if (comps.length) {
       log(`ABORT competing oracle: ${comps[0]?.slice(0, 120)}`);
       process.exit(1);
@@ -59,6 +64,7 @@ function main() {
 
     const batchId = `oracle-url-queue-batch-${String(i).padStart(2, '0')}`;
     const urlsFile = join(FIXTURE_ROOT, `${batchId}.json`);
+
     if (!existsSync(urlsFile)) {
       log(`SKIP missing ${batchId}`);
       continue;

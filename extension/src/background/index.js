@@ -1,5 +1,4 @@
 import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
-import { resolvePendingFieldFillAnswer } from './clarifying-fill.js';
 import { mapApplicationSettingsForAssist } from './application-settings.js';
 import {
     AUTO_APPLY_VALIDATION_RETRY_LIMIT,
@@ -23,6 +22,7 @@ import {
 } from './auto-apply-orchestrator.js';
 import { loadAutoApplySession } from './auto-apply-session.js';
 import { initExtensionBridge } from './bridge-client.js';
+import { resolvePendingFieldFillAnswer } from './clarifying-fill.js';
 import {
     clearConnection,
     getApiToken,
@@ -30,6 +30,7 @@ import {
     saveConnection,
     saveLoginEndpoint,
 } from './connection.js';
+import { buildCoverLetterPdfBytes, buildCoverLetterPdfFileName } from './cover-letter-pdf.js';
 import {
     clearLogs,
     exportLogsForTest,
@@ -61,7 +62,6 @@ import {
     normalizeDraftBatchAnswers,
 } from './draft-batch-chat.js';
 import { arrayBufferToBase64, base64ToBlob } from './file-transfer.js';
-import { buildCoverLetterPdfBytes, buildCoverLetterPdfFileName } from './cover-letter-pdf.js';
 import {
     applyDraftAnswerToTab,
     applyDraftBatchToTab,

@@ -1359,6 +1359,19 @@ const contentMessageListener = (message, sender, sendResponse) => {
                 if (type === 'checkbox' || type === 'radio') {
                     checked = Boolean(element.checked);
                     value = checked ? String(element.value || 'on') : '';
+
+                    if (
+                        type === 'checkbox'
+                        && typeof AutoCVApplyFormHeuristics !== 'undefined'
+                        && element.closest('[class*="_yesno_"]')
+                    ) {
+                        const yesNoValue = AutoCVApplyFormHeuristics.readAshbyYesNoValueForInput(element);
+
+                        if (yesNoValue) {
+                            value = yesNoValue;
+                            checked = true;
+                        }
+                    }
                 } else if (tag === 'select') {
                     value = String(element.value || '');
                 } else if (

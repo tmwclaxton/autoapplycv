@@ -8,11 +8,11 @@
  *
  * Profile mapping and preference partitions remain in ../pending-fields.js for now.
  */
-import { compactFieldsForDraft, partitionFieldsByQuestionMemo } from './draft-all-optimizations.js';
 import {
     partitionAgreementCheckboxFields,
     partitionMarketingConsentFields,
 } from './draft-all/consent-fields.js';
+import { compactFieldsForDraft, partitionFieldsByQuestionMemo } from './draft-all-optimizations.js';
 import {
     buildPendingFieldsFromProfileGaps,
     mergePendingFields,

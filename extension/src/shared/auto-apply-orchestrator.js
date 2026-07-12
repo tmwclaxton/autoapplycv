@@ -1997,7 +1997,7 @@ async function recordAnalyticsEvent(
     eventType,
     job = null,
     extra = {},
-    tabId = null,
+    _tabId = null,
 ) {
     if (!session?.analyticsSessionId) {
         return;

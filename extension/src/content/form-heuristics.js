@@ -1237,6 +1237,26 @@ const AutoCVApplyFormHeuristics = (() => {
         return Array.from(container.querySelectorAll('button')).filter(isVisible);
     }
 
+    function isAshbyYesNoButtonSelected(button) {
+        if (!button) {
+            return false;
+        }
+
+        if (button.getAttribute('aria-pressed') === 'true') {
+            return true;
+        }
+
+        return /_active_/i.test(String(button.className || ''));
+    }
+
+    function readAshbyYesNoSelectedButton(container) {
+        if (!container) {
+            return null;
+        }
+
+        return Array.from(container.querySelectorAll('button')).find(isAshbyYesNoButtonSelected) || null;
+    }
+
     function readAshbyYesNoSelection(scope, root = document) {
         const fieldScope = findAshbyYesNoScope(root, { anchor: scope }) || scope;
         const container = queryAshbyYesNoContainer(fieldScope);
@@ -1245,15 +1265,7 @@ const AutoCVApplyFormHeuristics = (() => {
             return null;
         }
 
-        const selected = Array.from(container.querySelectorAll('button')).find((button) => {
-            if (button.getAttribute('aria-pressed') === 'true') {
-                return true;
-            }
-
-            const className = String(button.className || '');
-
-            return /selected|active|checked|true/i.test(className);
-        });
+        const selected = readAshbyYesNoSelectedButton(container);
 
         if (selected) {
             return selected.textContent.replace(/\s+/g, ' ').trim();
@@ -1262,16 +1274,55 @@ const AutoCVApplyFormHeuristics = (() => {
         const checkbox = container.querySelector('input[type="checkbox"]');
 
         if (checkbox?.checked) {
-            const pressed = Array.from(container.querySelectorAll('button')).find(
-                (button) => button.getAttribute('aria-pressed') === 'true',
-            );
+            const yesButton = Array.from(container.querySelectorAll('button')).find((button) => {
+                return optionMatchesAnswer(button.textContent.replace(/\s+/g, ' ').trim(), 'yes');
+            });
 
-            if (pressed) {
-                return pressed.textContent.replace(/\s+/g, ' ').trim();
+            if (yesButton) {
+                return yesButton.textContent.replace(/\s+/g, ' ').trim();
             }
         }
 
         return null;
+    }
+
+    function isAshbyYesNoCommitted(scope, booleanAnswer, root = document) {
+        const fieldScope = findAshbyYesNoScope(root, { anchor: scope }) || scope;
+        const container = queryAshbyYesNoContainer(fieldScope);
+
+        if (!container || !booleanAnswer) {
+            return false;
+        }
+
+        const selected = readAshbyYesNoSelectedButton(container);
+
+        if (!selected) {
+            return false;
+        }
+
+        const selection = selected.textContent.replace(/\s+/g, ' ').trim();
+
+        if (!optionMatchesAnswer(selection, booleanAnswer)) {
+            return false;
+        }
+
+        const checkbox = container.querySelector('input[type="checkbox"]');
+
+        if (!checkbox) {
+            return true;
+        }
+
+        const expectsYes = optionMatchesAnswer(booleanAnswer, 'yes');
+
+        return expectsYes ? checkbox.checked : !checkbox.checked;
+    }
+
+    function readAshbyYesNoValueForInput(input) {
+        if (!input?.closest?.('[class*="_yesno_"]')) {
+            return null;
+        }
+
+        return readAshbyYesNoSelection(input, input.ownerDocument || document);
     }
 
     function isAshbyYesNoScopeAnswered(scope, dataFieldPath = null, root = document) {
@@ -1899,12 +1950,13 @@ const AutoCVApplyFormHeuristics = (() => {
         const checkbox = container.querySelector('input[type="checkbox"]');
 
         if (checkbox) {
-            setNativeChecked(checkbox, true);
+            const expectsYes = optionMatchesAnswer(booleanAnswer, 'yes');
+            setNativeChecked(checkbox, expectsYes);
             checkbox.dispatchEvent(new Event('input', { bubbles: true }));
             checkbox.dispatchEvent(new Event('change', { bubbles: true }));
         }
 
-        return optionMatchesAnswer(readAshbyYesNoSelection(fieldScope, root), booleanAnswer);
+        return isAshbyYesNoCommitted(fieldScope, booleanAnswer, root);
     }
 
     async function setAshbyYesNoValue(buttons, answer, options = {}) {
@@ -1944,17 +1996,15 @@ const AutoCVApplyFormHeuristics = (() => {
                 });
 
                 clickStrategies[attempt](button);
-                await sleep(attempt === 0 ? 40 : 80);
+                await sleep(attempt === 0 ? 80 : 120);
 
-                const selection = readAshbyYesNoSelection(scope, root);
-
-                if (optionMatchesAnswer(selection, booleanAnswer)) {
+                if (isAshbyYesNoCommitted(scope, booleanAnswer, root)) {
                     const container = queryAshbyYesNoContainer(scope);
                     const checkbox = container?.querySelector('input[type="checkbox"]');
 
                     heuristicsLog('info', 'apply.yesno', 'Yes/No selection verified', {
                         dataFieldPath,
-                        selection,
+                        selection: readAshbyYesNoSelection(scope, root),
                         checkboxChecked: checkbox?.checked ?? null,
                         attempt: attempt + 1,
                     });
@@ -5344,15 +5394,13 @@ const AutoCVApplyFormHeuristics = (() => {
     function verifyFieldApplied(target, fieldType, answer, options = {}) {
         if (Array.isArray(target)) {
             if (target[0]?.tagName?.toLowerCase() === 'button') {
-                const selection = readAshbyYesNoSelection(
-                    findAshbyYesNoScope(options.root || document, {
-                        dataFieldPath: options.dataFieldPath || null,
-                        anchor: target[0],
-                    }),
-                    options.root || document,
-                );
+                const scope = findAshbyYesNoScope(options.root || document, {
+                    dataFieldPath: options.dataFieldPath || null,
+                    anchor: target[0],
+                });
+                const booleanAnswer = extractBooleanAnswer(answer);
 
-                return optionMatchesAnswer(selection, answer);
+                return isAshbyYesNoCommitted(scope, booleanAnswer, options.root || document);
             }
 
             if (target[0]?.getAttribute?.('role') === 'checkbox') {
@@ -7050,6 +7098,7 @@ const AutoCVApplyFormHeuristics = (() => {
         isTargetConnected,
         looksLikeApplicationForm,
         revealDeferredApplicationForm,
+        readAshbyYesNoValueForInput,
         readFieldControlValue: readSimpleFieldValue,
         resolveTargetFromDom,
         setFieldValue,

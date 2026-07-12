@@ -2,6 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+    isMarketingOrFutureConsentField,
+    partitionMarketingConsentFields,
+} from '../../extension/src/shared/draft-all/consent-fields.js';
+import { partitionFieldsByQuestionMemo } from '../../extension/src/shared/draft-all-optimizations.js';
+import {
     appendContextualProfileAnswer,
     buildPendingFieldsFromProfileGaps,
     dedupeLocationParts,
@@ -61,11 +66,6 @@ import {
     shouldRejectPhoneAnswerOnField,
     resolveEeoDeclineOption,
 } from '../../extension/src/shared/pending-fields.js';
-import { partitionFieldsByQuestionMemo } from '../../extension/src/shared/draft-all-optimizations.js';
-import {
-    isMarketingOrFutureConsentField,
-    partitionMarketingConsentFields,
-} from '../../extension/src/shared/draft-all/consent-fields.js';
 
 function assert(condition, message) {
     if (!condition) {
