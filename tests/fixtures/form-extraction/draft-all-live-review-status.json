@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T19:55:00+01:00",
+  "updated_at": "2026-07-12T20:05:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 117,
+    "forms_tested_count": 119,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2094,6 +2094,20 @@
         "Twitter empty sidebar missing_answer correct; location combobox empty; resume not attached",
         "Submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/astera/f3c34b54-d4c1-4520-b313-c3e0a6565115/application",
+      "ats": "ashby",
+      "title": "Astera Institute General Application (form 119)",
+      "result": "pass_with_notes",
+      "fields_filled": 3,
+      "inventory_count": 4,
+      "reviewed_at": "2026-07-12T20:10:00+01:00",
+      "notes": [
+        "Form 119: minimal Ashby 4-field general app; identity instant fill PASS",
+        "Pitch ideal job f3 LLM tailored to CineArk/Rapid7 profile PASS",
+        "Resume not attached; 0 sidebar pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2425,7 +2439,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 117,
+    "forms_tested_count": 119,
     "ats_covered": [
       "ashby",
       "greenhouse",
