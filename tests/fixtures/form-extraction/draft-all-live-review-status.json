@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T21:45:00+01:00",
+  "updated_at": "2026-07-12T22:05:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.49",
   "incident": {
@@ -1595,6 +1595,23 @@
         "Resume file pending attach; Draft All MCP still 180s until bridge restart (code now 600s)",
         "Submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/kindred/8868c144-1909-47f2-9c1c-e59a9e4ddce0/application",
+      "ats": "ashby",
+      "title": "Kindred Staff Product Manager (re-verify v2.25.49)",
+      "result": "pass_with_notes",
+      "fields_filled": 19,
+      "inventory_count": 20,
+      "reviewed_at": "2026-07-12T22:05:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application",
+      "notes": [
+        "Form 92: 600s bridge Draft All completed; identity/phone/location/company PASS",
+        "All URL fields full (LinkedIn, Twitter, GitHub, portfolio, other website) - v2.25.49 instant fill",
+        "Attraction textarea LLM PASS; DEI prefer-not-to-answer on age/gender/trans/orientation/ethnicity/communities PASS",
+        "Immigration sponsorship No; pronouns He/Him; resume file pending attach",
+        "Bridge server now enforces 600s min timeout for start_draft_all even when MCP client sends 180s"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1906,7 +1923,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 91,
+    "forms_tested_count": 92,
     "ats_covered": [
       "ashby",
       "greenhouse",
