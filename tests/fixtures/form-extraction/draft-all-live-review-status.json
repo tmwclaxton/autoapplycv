@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T20:35:00+01:00",
+  "updated_at": "2026-07-12T20:45:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.45",
   "incident": {
@@ -1444,6 +1444,23 @@
         "Phone empty (Teamtailor tel timeout); no validation errors; submit not clicked",
         "Corpus: https-vekst-teamtailor-com-jobs-2848071-applications-new"
       ]
+    },
+    {
+      "url": "https://fairfood-freiburg.jobs.personio.de/job/270216?apply",
+      "ats": "personio",
+      "title": "Fairfood Freiburg Initiative Application",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "inventory_count": 10,
+      "reviewed_at": "2026-07-12T20:45:00+01:00",
+      "fixture_id": "https-fairfood-freiburg-jobs-personio-de-job-270216",
+      "notes": [
+        "German Personio initiative: identity 9/9 text+select PASS (name, email, phone, availability, salary)",
+        "LLM Stelle/Bereich text filled; Zeitumfang Vollzeit PASS; source LinkedIn PASS",
+        "CV and cover letter file uploads not in inventory; validation This field is required for files",
+        "0 sidebar pending; language combobox f9 not committed; submit not clicked",
+        "Corpus: https-fairfood-freiburg-jobs-personio-de-job-270216"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1719,7 +1736,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 82,
+    "forms_tested_count": 83,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1787,7 +1804,8 @@
         "https-up42gmbh-recruitee-com-o-sales-manager-north-america-mfx-2-c-new",
         "https-cocunat-jobs-personio-de-job-2210442",
         "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-",
-        "https-vekst-teamtailor-com-jobs-2848071-applications-new"
+        "https-vekst-teamtailor-com-jobs-2848071-applications-new",
+        "https-fairfood-freiburg-jobs-personio-de-job-270216"
       ]
     }
   },
