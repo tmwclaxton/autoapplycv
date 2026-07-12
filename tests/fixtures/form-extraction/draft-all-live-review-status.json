@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 126,
+    "forms_tested_count": 127,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2218,6 +2218,22 @@
         "CRM experience + preferred work location checkboxes unfilled; travel Yes for UK profile questionable",
         "CV pending; submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/kindred/8868c144-1909-47f2-9c1c-e59a9e4ddce0/application",
+      "ats": "ashby",
+      "title": "Kindred Staff Product Manager (form 127)",
+      "result": "pass_with_notes",
+      "fields_filled": 18,
+      "inventory_count": 20,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T20:55:00+01:00",
+      "notes": [
+        "Form 127: Ashby Kindred 20-field Staff PM; 18/20 filled strong pass",
+        "Identity, London location, CineArk company, sponsorship No, He/Him PASS",
+        "LinkedIn/GitHub/portfolio + tailored interest essay LLM PASS",
+        "DEI sidebar all prefer-not-to-answer PASS; Twitter empty; resume pending"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2549,7 +2565,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 126,
+    "forms_tested_count": 127,
     "ats_covered": [
       "ashby",
       "greenhouse",
