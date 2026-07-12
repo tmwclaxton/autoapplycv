@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 135,
+    "forms_tested_count": 136,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2362,6 +2362,22 @@
         "Salary 50000 + notice 2 weeks + source Other + SMS consent No filled",
         "Gross salary sidebar pending but value landed; resume pending; submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/A1%20Garage%20Door%20Service/0b3ade0d-2b8e-4a14-b743-61e410defcdc/application",
+      "ats": "ashby",
+      "title": "A1 Garage Customer Engagement Specialist (form 136)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 14,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T22:30:00+01:00",
+      "notes": [
+        "Form 136: Ashby A1 Garage 14-field US remote call center application",
+        "Identity + SMS consent No PASS; screening radios filled via button groups",
+        "US sponsorship No; US state location No honest for UK profile",
+        "Flexible hours Yes filled; resume pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2693,7 +2709,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 135,
+    "forms_tested_count": 136,
     "ats_covered": [
       "ashby",
       "greenhouse",
