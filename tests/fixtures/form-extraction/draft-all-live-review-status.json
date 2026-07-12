@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T19:35:00+01:00",
+  "updated_at": "2026-07-12T20:05:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.44",
   "incident": {
@@ -1354,6 +1354,43 @@
         "No validation errors; submit not clicked",
         "Corpus: https-umsskeldarab-teamtailor-com-jobs-6952995-systemsakerhetsingenjor-applicati"
       ]
+    },
+    {
+      "url": "https://vekst.teamtailor.com/jobs/6209277/applications/new",
+      "ats": "teamtailor",
+      "title": "Vekst Performance Marketing Specialist",
+      "result": "pass_with_notes",
+      "fields_filled": 13,
+      "inventory_count": 14,
+      "reviewed_at": "2026-07-12T19:50:00+01:00",
+      "fixture_id": "https-vekst-teamtailor-com-jobs-6209277-applications-new",
+      "notes": [
+        "Identity name/email PASS; CV upload PASS; privacy f12 checked PASS; future-jobs f13 unchecked PASS",
+        "LLM screening: interest/platforms/GA text filled; English Yes, Swedish No PASS",
+        "Digital marketing years range f1 stayed 0 (profile years not mapped to Teamtailor range slider)",
+        "Phone empty (Teamtailor tel timeout pattern); interest text mentions social media not performance marketing",
+        "No Gothenburg commute on this variant; no validation errors; submit not clicked",
+        "Corpus: https-vekst-teamtailor-com-jobs-6209277-applications-new"
+      ]
+    },
+    {
+      "url": "https://up42gmbh.recruitee.com/o/sales-manager-north-america-mfx-2/c/new",
+      "ats": "recruitee",
+      "title": "UP42 Sales Manager North America",
+      "result": "fail",
+      "fields_filled": 7,
+      "inventory_count": 11,
+      "reviewed_at": "2026-07-12T20:05:00+01:00",
+      "fixture_id": "https-up42gmbh-recruitee-com-o-sales-manager-north-america-mfx-2-c-new",
+      "notes": [
+        "Identity name/email/phone PASS (Recruitee tel filled +44)",
+        "GIS/geospatial f5 answered Yes - WRONG for UK marketing profile (should be No)",
+        "US work permission f6 No PASS; US-based f7 No PASS",
+        "Source f8 Other selected but f9 specify empty; CV f3 not uploaded; privacy f10 unchecked",
+        "Page shows duplicate-application banner (email already applied on this posting)",
+        "Follow-up: recruitee screening Yes/No mapping for domain questions; skip burned queue URLs",
+        "Corpus: https-up42gmbh-recruitee-com-o-sales-manager-north-america-mfx-2-c-new"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1625,7 +1662,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 77,
+    "forms_tested_count": 79,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1688,7 +1725,9 @@
         "https-securitas-teamtailor-com-jobs-7676694-senior-data-scientist-applications-n",
         "https-spotted-teamtailor-com-jobs-7850888-projektleiter-buehnen-80-100-m-w-d-app",
         "https-vekst-teamtailor-com-jobs-6665183-applications-new",
-        "https-umsskeldarab-teamtailor-com-jobs-6952995-systemsakerhetsingenjor-applicati"
+        "https-umsskeldarab-teamtailor-com-jobs-6952995-systemsakerhetsingenjor-applicati",
+        "https-vekst-teamtailor-com-jobs-6209277-applications-new",
+        "https-up42gmbh-recruitee-com-o-sales-manager-north-america-mfx-2-c-new"
       ]
     }
   },
