@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T20:45:00+01:00",
+  "updated_at": "2026-07-12T20:52:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 191,
-    "forms_reviewed_july_12": 67,
+    "forms_tested_count": 195,
+    "forms_reviewed_july_12": 71,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -3205,6 +3205,67 @@
         "Draft All 12/14; MCP 13/17: identity + summary + salary 50000 + schedule essay + US auth No PASS",
         "Related-employee f15 wrongly London England; referrer f16 filled with own name; cover 4Subsea bleed; resume pending"
       ]
+    },
+    {
+      "url": "https://flatpay.jobs.personio.com/job/2663755?apply",
+      "ats": "personio",
+      "title": "Flatpay Customer Support Team Lead (form 192)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 9,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:48:00+01:00",
+      "fixture_id": "https-flatpay-jobs-personio-com-job-2663755",
+      "notes": [
+        "Form 192: Personio Flatpay London 9-field - PERFECT 8/8 MCP on text/select",
+        "Identity + phone E.164 + location + gender Undefined (EEO decline) + availability + salary 50000 PASS",
+        "CV file required validation error; documents.cv not attached; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/Sutherland/publication/e9498670-ca40-44fc-af00-9981772384c3",
+      "ats": "smartrecruiters",
+      "title": "Sutherland Easy Apply (form 193)",
+      "result": "skipped_expired",
+      "fields_filled": 0,
+      "inventory_count": 0,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:49:00+01:00",
+      "notes": [
+        "Form 193: SR oneclick-ui redirected to expired job ad page; no apply form host"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/hinge-health/ed38858d-d8cc-46a5-ab4e-d29f73fa0aa3/application",
+      "ats": "ashby",
+      "title": "Hinge Health Senior Associate Email Marketing (form 194)",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 11,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:50:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-hinge-health-ed38858d-d8cc-46a5-ab4e-d29f73fa0aa3-applica",
+      "notes": [
+        "Form 194: Ashby Hinge SF hybrid 11-field - STRONG 10/10 MCP",
+        "US work auth No + sponsorship No + SF office No + relocate No PASS for UK profile",
+        "Legal name field only Claxton (first name missing); resume pending; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/lodgify/f96b593c-bfaf-493d-be1f-ba288648bdf8/apply",
+      "ats": "lever",
+      "title": "Lodgify Future Sales Jobs (form 195)",
+      "result": "pass_with_notes",
+      "fields_filled": 13,
+      "inventory_count": 16,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T20:52:00+01:00",
+      "fixture_id": "https-jobs-lever-co-lodgify-f96b593c-bfaf-493d-be1f-ba288648bdf8-apply",
+      "notes": [
+        "Form 195: Lever Lodgify 16-field talent pool with duplicate English questions",
+        "Identity + company + URLs + English native + UK country + Mid-level + salary GBP50000 PASS",
+        "How-heard checkbox group unfilled; location autocomplete empty; marketing consent correctly unchecked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3540,7 +3601,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 191,
+    "forms_tested_count": 195,
     "ats_covered": [
       "ashby",
       "greenhouse",
