@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-07-12T14:17:07.117Z",
+  "generated_at": "2026-07-12T16:05:48.289Z",
   "totals": {
     "scenarios": 13,
     "evaluated": 10,
-    "passed": 9,
-    "failed": 1,
-    "pass_rate": 0.9,
+    "passed": 8,
+    "failed": 2,
+    "pass_rate": 0.8,
     "critical_total": 6,
-    "critical_passed": 5,
-    "critical_pass_rate": 0.8333,
+    "critical_passed": 4,
+    "critical_pass_rate": 0.6667,
     "ashby_widget_passed": 2,
     "ashby_widget_total": 2
   },
@@ -784,13 +784,19 @@
       "id": "web-oraclecloud-apply-flow-itv",
       "platform": "oracle",
       "priority": "critical",
-      "passed": true,
+      "passed": false,
       "plan_count": 3,
-      "apply_failures": 0,
+      "apply_failures": 1,
       "readback_failures": 0,
       "a11y_failures": 2,
-      "error_banner_count": 0,
+      "error_banner_count": 1,
       "failures": [
+        {
+          "stage": "apply",
+          "field": "where did you hear about this opportunity?",
+          "ref": "f12",
+          "expected": "LinkedIn"
+        },
         {
           "stage": "a11yState",
           "field": "where did you hear about this opportunity?",
@@ -806,16 +812,16 @@
           "message": "radioGroupSelectionCount",
           "expected": 1,
           "actual": 0
+        },
+        {
+          "stage": "errorBanner",
+          "field": null,
+          "expected": "no errors",
+          "actual": "[aria-invalid=\"true\"]"
         }
       ],
       "readback_failures_detail": [],
       "readbacks": [
-        {
-          "ref": "f12",
-          "expected": "LinkedIn",
-          "actual": "LinkedIn",
-          "fieldType": "select"
-        },
         {
           "ref": "f13",
           "expected": "No",
@@ -850,8 +856,8 @@
           ]
         },
         "errorBanner": {
-          "passed": true,
-          "error_count": 0
+          "passed": false,
+          "error_count": 1
         }
       },
       "verify_engine": "playwright",
@@ -1284,12 +1290,12 @@
     },
     "oracle": {
       "total": 1,
-      "passed": 1,
-      "failed": 0,
+      "passed": 0,
+      "failed": 1,
       "critical_total": 1,
-      "critical_passed": 1,
-      "pass_rate": 1,
-      "critical_pass_rate": 1
+      "critical_passed": 0,
+      "pass_rate": 0,
+      "critical_pass_rate": 0
     },
     "teamtailor": {
       "total": 1,
@@ -1337,11 +1343,16 @@
       "report": {
         "mode": "fixture",
         "reactLike": {
-          "appliedByRef": true,
-          "appliedByLabel": true,
-          "applied": true,
-          "selection": "Yes",
-          "checkboxChecked": true
+          "yesApplied": true,
+          "noApplied": true,
+          "yes": {
+            "selection": "Yes",
+            "checkboxChecked": true
+          },
+          "no": {
+            "selection": "No",
+            "checkboxChecked": false
+          }
         },
         "fixture": {
           "failures": [],
@@ -1360,7 +1371,7 @@
               "applied": true,
               "after": "No",
               "expected": "No",
-              "checkboxChecked": true
+              "checkboxChecked": false
             }
           }
         },
