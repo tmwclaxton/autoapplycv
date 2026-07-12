@@ -132,6 +132,39 @@ const OPEN_ENDED_QUESTION_PATTERNS = [
     /\bwhat makes you\b/i,
 ];
 
+const APPLICATION_SPECIFIC_QUESTION_PATTERNS = [
+    /\b(?:interest(?:ed)?|why|motivat|attract|want|join|applying)\b.*\bthis (?:role|position|job|opportunity|opening)\b/i,
+    /\bthis (?:role|position|job|opportunity|opening)\b.*\b(?:interest(?:ed)?|why|motivat|attract|appeal|excit)\b/i,
+    /\b(?:the|this) (?:role|position|job) (?:at|with|for)\b/i,
+    /\bwhat (?:is your|'?s your) (?:main )?interest in\b/i,
+    /\binterest in\b.*\b(?:and )?this (?:role|position|job)\b/i,
+    /\bwhy (?:are you|do you|did you) (?:want|interested|applying|apply)\b/i,
+    /\bwhy (?:interested|want|join|work (?:here|at|for|with))\b/i,
+    /\bwhat (?:motivates|attracts) you (?:to|about)\b/i,
+    /\bwhat attracts you to\b/i,
+    /\bwhy do you want to (?:work|join|apply)\b/i,
+    /\bwhy (?:\w+\s+){0,4}(?:company|organisation|organization|employer|team|firm)\b/i,
+    /\bwhat makes you (?:want|interested|a good fit|the right)\b/i,
+    /\bhow would you (?:contribute|add value|fit)\b/i,
+    /\btell us (?:about )?why\b/i,
+    /\bberätta\b.*\b(?:varför|intresserad)\b/i,
+    /\bvarför\b.*\b(?:intresserad|jobba|rollen|företaget)\b/i,
+    /\bkortfattat\b.*\b(?:intresserad|varför)\b/i,
+];
+
+const LANGUAGE_PROFICIENCY_QUESTION_PATTERNS = [
+    /\bprofessional level in\b/i,
+    /\b(?:communicate|speak|write|read|converse)\b.*\b(?:at|in)\b.*\b(?:professional|business|native|fluent)\b/i,
+    /\b(?:professional|business|native|fluent)\b.*\b(?:in\s+)?(?:swedish|english|german|french|spanish|norwegian|danish|finnish|dutch|portuguese|italian|polish|arabic|mandarin|cantonese|japanese|korean|hindi)\b/i,
+    /\b(?:swedish|english|german|french|spanish|norwegian|danish|finnish|dutch|portuguese|italian|polish|arabic|mandarin|cantonese|japanese|korean|hindi)\b.*\b(?:proficien(?:t|cy)|fluent|fluency|language skills?|communicate|speak|write|read)\b/i,
+];
+
+const GENERAL_SKILL_FACT_QUESTION_PATTERNS = [
+    /\b(?:which|what) (?:tools?|systems?|platforms?|technologies|software)\b/i,
+    /\b(?:have you|do you) (?:worked|used|experience) (?:with|in)\b/i,
+    /\bexperience (?:with|in|using)\b/i,
+];
+
 const PROFILE_FIELD_MAPPINGS = [
     { path: 'full_name', label: 'Full name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['full name', 'applicant name', 'your name', 'candidate name'], exactLabels: ['name'] },
     { path: 'full_name.first', label: 'First name', dashboard_tab: 'profile', dashboard_anchor: 'field-full-name', keywords: ['first name', 'given name', 'forename', 'fornamn', 'förnamn', 'prénom', 'prenom', 'vorname'], exactLabels: ['prénom', 'prenom', 'vorname'] },
@@ -1415,6 +1448,170 @@ export function isOpenEndedQuestionLabel(label) {
     return OPEN_ENDED_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
+function isLanguageProficiencyQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (!normalized) {
+        return false;
+    }
+
+    return LANGUAGE_PROFICIENCY_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
+function isGeneralSkillFactQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (!normalized) {
+        return false;
+    }
+
+    return GENERAL_SKILL_FACT_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
+function collectApplicationContextCompanyNames(field, profileData = null) {
+    const names = new Set();
+
+    for (const candidate of [
+        field?.company,
+        field?.job_company,
+        field?.employer,
+        field?.job?.company,
+        profileData?.job?.company,
+        profileData?.company,
+    ]) {
+        const normalized = String(candidate || '').trim();
+
+        if (!normalized || /^unknown company$/i.test(normalized)) {
+            continue;
+        }
+
+        names.add(normalized);
+    }
+
+    return Array.from(names);
+}
+
+function labelMentionsCompanyName(label, companyNames) {
+    const normalized = normalizeQuestionLabel(label).toLowerCase();
+
+    if (!normalized) {
+        return false;
+    }
+
+    return companyNames.some((companyName) => {
+        const companyNormalized = normalizeQuestionLabel(companyName).toLowerCase();
+
+        return companyNormalized.length >= 3 && normalized.includes(companyNormalized);
+    });
+}
+
+/**
+ * Reusable screening facts that apply across applications (language, work auth, skills, etc.).
+ */
+export function isProfileGeneralQuestion(field, profileData = null) {
+    const label = field?.label || field?.question || '';
+
+    if (isUserSpecificQuestion(label)) {
+        return true;
+    }
+
+    if (isWorkAuthorizationQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isVisaSponsorshipQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isNoticePeriodQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isAvailabilityQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isYearsExperienceQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isSalaryQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isOnSiteCommuteQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isSecurityClearanceQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isItarEligibilityQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isUsExportComplianceQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isLanguageProficiencyQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isGeneralSkillFactQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isVideoOrPortfolioUrlQuestionLabel(label)) {
+        return true;
+    }
+
+    if (isCityLocationQuestionLabel(label)) {
+        return true;
+    }
+
+    void profileData;
+
+    return false;
+}
+
+/**
+ * Motivation or company/role-tailored prompts that Draft All should answer from profile + JD.
+ */
+export function isApplicationSpecificQuestion(field, profileData = null) {
+    const label = field?.label || field?.question || '';
+    const normalized = normalizeQuestionLabel(label);
+
+    if (!normalized) {
+        return false;
+    }
+
+    if (isHoursCommitmentQuestionLabel(label)) {
+        return false;
+    }
+
+    if (isProfileGeneralQuestion(field, profileData)) {
+        return false;
+    }
+
+    if (APPLICATION_SPECIFIC_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized))) {
+        return true;
+    }
+
+    if (isOpenEndedQuestionLabel(label)) {
+        return true;
+    }
+
+    const companyNames = collectApplicationContextCompanyNames(field, profileData);
+
+    if (labelMentionsCompanyName(label, companyNames)) {
+        return true;
+    }
+
+    return false;
+}
+
 export function isVideoOrPortfolioUrlQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
@@ -2087,11 +2284,18 @@ function resolvePhoneNationalForApply(profileData) {
     return digits.replace(/^0+/, '');
 }
 
-function shouldSkipUserPromptForFieldLabel(label) {
+function shouldSkipUserPromptForFieldLabel(labelOrField, profileData = null) {
+    const label = typeof labelOrField === 'string'
+        ? labelOrField
+        : (labelOrField?.label || labelOrField?.question || '');
+    const field = typeof labelOrField === 'string'
+        ? { label }
+        : (labelOrField || { label });
+
     // EEO and education stay eligible for sidebar if LLM leaves required gaps.
-    // Open-ended essays and hours-commitment noise stay out of the sidebar.
+    // Application-specific essays and hours-commitment noise stay out of the sidebar.
     return isHoursCommitmentQuestionLabel(label)
-        || isOpenEndedQuestionLabel(label);
+        || isApplicationSpecificQuestion(field, profileData);
 }
 
 function shouldPromptAvailabilityField(field, profileData) {
@@ -2121,7 +2325,7 @@ export function shouldPromptUserForField(field, profileData) {
         return availabilityPrompt;
     }
 
-    if (shouldSkipUserPromptForFieldLabel(label)) {
+    if (shouldSkipUserPromptForFieldLabel(field, profileData)) {
         return false;
     }
 
@@ -2144,8 +2348,8 @@ export function shouldPromptUserForField(field, profileData) {
 
 /**
  * Draft All only sends empty fields to the LLM. When the model returns null, prompt the user
- * unless the question is one we deliberately never ask in the sidebar (EEO, education, etc.).
- * Job-specific one-offs (video links, portfolio URLs, etc.) should appear in the sidebar.
+ * only for profile-general gaps (language, work auth, reusable skill facts). Application-specific
+ * motivation essays stay with the LLM or remain empty - never the sidebar.
  */
 export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
     const label = field?.label || field?.question || '';
@@ -2160,7 +2364,7 @@ export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
         return availabilityPrompt;
     }
 
-    if (shouldSkipUserPromptForFieldLabel(label)) {
+    if (shouldSkipUserPromptForFieldLabel(field, profileData)) {
         return false;
     }
 
@@ -2188,10 +2392,14 @@ export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
         return false;
     }
 
-    return true;
+    return isProfileGeneralQuestion(field, profileData);
 }
 
 export function shouldSaveToApplicationAnswers(field, mapping) {
+    if (isApplicationSpecificQuestion(field)) {
+        return false;
+    }
+
     if (isElectronicSignatureField(field)) {
         return false;
     }
@@ -3029,7 +3237,7 @@ export function buildPendingFieldsFromUnfilledSnapshot(elements, profileData, ex
             continue;
         }
 
-        if (shouldSkipUserPromptForFieldLabel(label)) {
+        if (shouldSkipUserPromptForFieldLabel(field, profileData)) {
             continue;
         }
 

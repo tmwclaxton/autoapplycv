@@ -57,6 +57,8 @@ import {
     isSkillSpecificYearsExperienceQuestionLabel,
     isGenericTotalExperienceQuestionLabel,
     shouldSaveToApplicationAnswers,
+    isApplicationSpecificQuestion,
+    isProfileGeneralQuestion,
     shouldSkipAiDraftAnswer,
     splitFullName,
     isThirdPartyContactField,
@@ -1842,6 +1844,105 @@ assert(
 assert(
     parseGreenhouseBoardJobFromUrl('https://jobs.lever.co/foo/apply') === null,
     'Non-Greenhouse URLs should not parse as board jobs',
+);
+
+const vekstInterestLabel = 'In short, what is your main interest in Vekst and this role?';
+const vekstDigitalMarketingYearsLabel = 'How many years of experience do you have in digital marketing with hands-on work in digital advertising?';
+const vekstPlatformsLabel = 'Which digital advertising platforms have you worked with?';
+const vekstSwedishLabel = 'Can you communicate at a professional level in Swedish?';
+const vekstEnglishLabel = 'Can you communicate at a professional level in English?';
+
+assert(
+    isApplicationSpecificQuestion({ label: vekstInterestLabel, field_type: 'textarea' }),
+    'Vekst motivation question should be application-specific',
+);
+assert(
+    !shouldPromptUserForMissingDraftAnswer(
+        { ref: 'vekst-interest', label: vekstInterestLabel, field_type: 'textarea' },
+        profileData,
+    ),
+    'Vekst motivation question should not appear in sidebar when LLM returns null',
+);
+assert(
+    !shouldSaveToApplicationAnswers(
+        { label: vekstInterestLabel, field_type: 'textarea' },
+        null,
+    ),
+    'Vekst motivation question should not save to Application Q&A',
+);
+
+assert(
+    isProfileGeneralQuestion({ label: vekstDigitalMarketingYearsLabel, field_type: 'text' }),
+    'digital marketing years question should be profile-general',
+);
+assert(
+    shouldPromptUserForMissingDraftAnswer(
+        { ref: 'vekst-years', label: vekstDigitalMarketingYearsLabel, field_type: 'text' },
+        profileData,
+    ),
+    'digital marketing years should prompt sidebar when LLM returns null',
+);
+assert(
+    shouldSaveToApplicationAnswers(
+        { label: vekstDigitalMarketingYearsLabel, field_type: 'text' },
+        null,
+    ),
+    'digital marketing years should save to Application Q&A',
+);
+
+assert(
+    isProfileGeneralQuestion({ label: vekstPlatformsLabel, field_type: 'textarea' }),
+    'digital advertising platforms question should be profile-general',
+);
+assert(
+    shouldPromptUserForMissingDraftAnswer(
+        { ref: 'vekst-platforms', label: vekstPlatformsLabel, field_type: 'textarea' },
+        profileData,
+    ),
+    'digital advertising platforms should prompt sidebar when LLM returns null',
+);
+assert(
+    shouldSaveToApplicationAnswers(
+        { label: vekstPlatformsLabel, field_type: 'textarea' },
+        null,
+    ),
+    'digital advertising platforms should save to Application Q&A',
+);
+
+for (const languageLabel of [vekstSwedishLabel, vekstEnglishLabel]) {
+    assert(
+        isProfileGeneralQuestion({ label: languageLabel, field_type: 'radio' }),
+        `${languageLabel} should be profile-general`,
+    );
+    assert(
+        shouldPromptUserForMissingDraftAnswer(
+            { ref: 'vekst-language', label: languageLabel, field_type: 'radio' },
+            profileData,
+        ),
+        `${languageLabel} should prompt sidebar when LLM returns null`,
+    );
+    assert(
+        shouldSaveToApplicationAnswers(
+            { label: languageLabel, field_type: 'radio' },
+            null,
+        ),
+        `${languageLabel} should save to Application Q&A`,
+    );
+}
+
+const vekstInterestPending = buildPendingFieldsFromUnfilledSnapshot(
+    [{
+        ref: 'vekst-interest',
+        question: vekstInterestLabel,
+        field_type: 'textarea',
+        required: true,
+    }],
+    profileData,
+);
+
+assert(
+    !vekstInterestPending.some((field) => field.ref === 'vekst-interest'),
+    'buildPendingFieldsFromUnfilledSnapshot should skip Vekst motivation textarea',
 );
 
 console.log('test-pending-fields: all assertions passed');
