@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 148,
+    "forms_tested_count": 151,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2561,6 +2561,51 @@
         "Identity + headline + address + summary PASS; US location no in combobox",
         "Age 16/18 Workable selects unfilled; resume pending; validation required"
       ]
+    },
+    {
+      "url": "https://jobs.eu.lever.co/cirrus/8d01b718-5ac6-47db-9cdf-459062fdccec/apply",
+      "ats": "lever",
+      "title": "Cirrus Logic Software Applications Engineer (form 149)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 15,
+      "pending_count": 2,
+      "reviewed_at": "2026-07-13T00:35:00+01:00",
+      "notes": [
+        "Form 149: Lever EU Cirrus SW Apps 15-field export control",
+        "Identity + company + LinkedIn/GitHub/portfolio PASS",
+        "Commute + export checkbox + EEO unfilled; 2 clarifying Qs (twitter, EEO)"
+      ]
+    },
+    {
+      "url": "https://4subsea.teamtailor.com/jobs/1170037-open-application/applications/new",
+      "ats": "teamtailor",
+      "title": "4Subsea Open Application (form 150)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 13,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-13T00:45:00+01:00",
+      "notes": [
+        "Form 150: Teamtailor 4Subsea open app 13-field first in campaign",
+        "Identity + location + cover letter + consent PASS; CV uploaded to S3",
+        "Norwegian No + English Yes; language clarifying Qs resolved on fill"
+      ]
+    },
+    {
+      "url": "https://11bitstudios.recruitee.com/o/lead-designer-unannounced-project/c/new",
+      "ats": "recruitee",
+      "title": "11 bit studios Lead Designer (form 151)",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 15,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-13T00:55:00+01:00",
+      "notes": [
+        "Form 151: Recruitee 11bit Polish game design 15-field",
+        "Identity + essays + availability + consent PASS; source Inne checked",
+        "Hybrid Warsaw radio + CV unfilled; salary shows GBP NaN bug"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2892,7 +2937,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 148,
+    "forms_tested_count": 151,
     "ats_covered": [
       "ashby",
       "greenhouse",
