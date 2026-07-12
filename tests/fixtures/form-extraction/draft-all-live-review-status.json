@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 136,
+    "forms_tested_count": 137,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2378,6 +2378,22 @@
         "US sponsorship No; US state location No honest for UK profile",
         "Flexible hours Yes filled; resume pending; submit not clicked"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/booksy-1/j/B23F702280/apply",
+      "ats": "workable",
+      "title": "Booksy PM Early Careers Poland (form 137)",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 20,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T22:55:00+01:00",
+      "notes": [
+        "Form 137: Workable Booksy 20-field Poland early careers PM application",
+        "Identity + summary + salary GBP50000 + GDPR PASS",
+        "Poland eligibility No honest; work auth status wrongly Polish national",
+        "PM tool essays + Sept start radio + cooperation form unfilled; validation error"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2709,7 +2725,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 136,
+    "forms_tested_count": 137,
     "ats_covered": [
       "ashby",
       "greenhouse",
