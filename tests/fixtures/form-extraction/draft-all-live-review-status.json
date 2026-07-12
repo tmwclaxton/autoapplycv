@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T20:05:00+01:00",
+  "updated_at": "2026-07-12T20:25:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.44",
   "incident": {
@@ -1391,6 +1391,40 @@
         "Follow-up: recruitee screening Yes/No mapping for domain questions; skip burned queue URLs",
         "Corpus: https-up42gmbh-recruitee-com-o-sales-manager-north-america-mfx-2-c-new"
       ]
+    },
+    {
+      "url": "https://cocunat.jobs.personio.de/job/2210442?apply",
+      "ats": "personio",
+      "title": "COCUNAT Video Editor (Ads)",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 7,
+      "reviewed_at": "2026-07-12T20:20:00+01:00",
+      "fixture_id": "https-cocunat-jobs-personio-de-job-2210442",
+      "notes": [
+        "Identity 7/7 text fields PASS: name, email, phone, available-from, salary 50000, location London",
+        "CV and work-sample file uploads not in field inventory; validation still reports This field is required",
+        "Sidebar filter e4ad56ed: salary briefly pending to preferences tab, then auto-filled",
+        "No screening questions in sidebar; submit not clicked",
+        "Corpus: https-cocunat-jobs-personio-de-job-2210442"
+      ]
+    },
+    {
+      "url": "https://jobs.smartrecruiters.com/Motocol/87584664-application-packager",
+      "ats": "smartrecruiters",
+      "title": "Motocol Application Packager",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "inventory_count": 13,
+      "reviewed_at": "2026-07-12T20:25:00+01:00",
+      "fixture_id": "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-",
+      "notes": [
+        "Draft All 9/13 on oneclick-ui; 0 sidebar pending after e4ad56ed sidebar filter",
+        "Identity/CV/social/message/consent drafted; read_field_values returns 0 controls (SR shadow/React)",
+        "Skipped queue: FanDuel 7909041 redirected to careers (closed); Pale Blue Dot Recruitee burned duplicate",
+        "No validation errors triggered; submit not clicked",
+        "Corpus: https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1662,7 +1696,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 79,
+    "forms_tested_count": 81,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1727,7 +1761,9 @@
         "https-vekst-teamtailor-com-jobs-6665183-applications-new",
         "https-umsskeldarab-teamtailor-com-jobs-6952995-systemsakerhetsingenjor-applicati",
         "https-vekst-teamtailor-com-jobs-6209277-applications-new",
-        "https-up42gmbh-recruitee-com-o-sales-manager-north-america-mfx-2-c-new"
+        "https-up42gmbh-recruitee-com-o-sales-manager-north-america-mfx-2-c-new",
+        "https-cocunat-jobs-personio-de-job-2210442",
+        "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-"
       ]
     }
   },
