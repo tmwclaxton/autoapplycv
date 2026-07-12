@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T20:18:00+01:00",
+  "updated_at": "2026-07-12T20:26:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 163,
-    "forms_reviewed_july_12": 39,
+    "forms_tested_count": 166,
+    "forms_reviewed_july_12": 42,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -2785,6 +2785,51 @@
         "Identity 3/3 MCP perfect; CV file not inventoried",
         "Already applied banner truncates form"
       ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/netcraft/jobs/4845100101",
+      "ats": "greenhouse",
+      "title": "Netcraft Enterprise Account Executive (form 164)",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 14,
+      "pending_count": 2,
+      "reviewed_at": "2026-07-12T20:22:00+01:00",
+      "notes": [
+        "Form 164: GH EU Netcraft sales 14-field",
+        "Identity + UK country + LinkedIn PASS; GDPR combobox empty in MCP read",
+        "2 EEO clarifying Qs pending; resume pending"
+      ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/fuzehealth/jobs/4833389101",
+      "ats": "greenhouse",
+      "title": "Fuze Health Graduate Software Engineer (form 165)",
+      "result": "pass_with_notes",
+      "fields_filled": 16,
+      "inventory_count": 17,
+      "pending_count": 3,
+      "reviewed_at": "2026-07-12T20:24:00+01:00",
+      "notes": [
+        "Form 165: GH EU Fuze Health grad SWE 17-field strong",
+        "Identity + London + degree Yes + visa No + US auth No + LinkedIn PASS",
+        "3 EEO clarifying Qs; Hispanic decline filled; resume pending"
+      ]
+    },
+    {
+      "url": "https://bluecrux.recruitee.com/o/program-director-e2e-planning-transformations-7/c/new",
+      "ats": "recruitee",
+      "title": "Bluecrux Program Director Barcelona (form 166)",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 8,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:26:00+01:00",
+      "notes": [
+        "Form 166: Recruitee Bluecrux Spain director 8-field",
+        "Identity + Spain auth No + payroll No + privacy consent PASS",
+        "Second data-retention checkbox unfilled; CV pending; already applied"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3116,7 +3161,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 163,
+    "forms_tested_count": 166,
     "ats_covered": [
       "ashby",
       "greenhouse",
