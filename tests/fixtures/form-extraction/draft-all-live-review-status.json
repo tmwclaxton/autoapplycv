@@ -1251,17 +1251,19 @@
       "url": "https://job-boards.greenhouse.io/embed/job_app?for=block&token=5243410008",
       "ats": "greenhouse",
       "title": "Block Principal Engineer AI Systems",
-      "result": "pass_with_notes",
+      "result": "pass_after_fix",
       "fields_filled": 15,
       "inventory_count": 30,
-      "reviewed_at": "2026-07-12T17:10:00+01:00",
+      "reviewed_at": "2026-07-12T17:15:00+01:00",
+      "commits": ["b9d0ac33"],
       "fixture_id": "web-boards-greenhouse-io-block-jobs-5243410008",
       "notes": [
-        "Use embed URL (block.xyz iframe) for inventory; 15/30 filled after work-auth fix",
+        "Use embed URL (block.xyz iframe) for inventory; 15/30 filled v2.25.43 MCP retest",
         "Education school/degree/discipline combobox commit PASS (Queen's Belfast BSc CS)",
-        "Sponsorship No PASS; work auth No PASS for UK profile (job-posting-location resolver)",
-        "Arbitration accept, Block employment/contract history, interview policy, EEO demographics pending",
-        "E-signature + legal name fields PASS; resume file pending",
+        "Sponsorship No PASS; work auth No PASS via boards-api location Bay Area CA US (greenhouse-api-job-posting-location)",
+        "Certification e-signature auto-fills Toby Claxton with NO sidebar clarifying prompt (b9d0ac33)",
+        "read_field_values: question_16266681008=Toby Claxton, question_16266675008=No",
+        "Gender eeo_clarify only pending on clean pass; Block employment/arbitration/interview/EEO LLM batch varies",
         "Corpus: web-boards-greenhouse-io-block-jobs-5243410008"
       ]
     },
@@ -1488,6 +1490,14 @@
     {
       "id": "ashby-yesno-commit-verify",
       "summary": "Ashby Yes/No uses isAshbyYesNoCommitted (button _active_ + checkbox semantics); read_field_values reports No without false empty"
+    },
+    {
+      "id": "electronic-signature-auto-fill",
+      "summary": "Greenhouse certification sign-by-typing fields auto-fill profile full legal name without sidebar clarifying prompt (b9d0ac33)"
+    },
+    {
+      "id": "greenhouse-api-job-posting-location",
+      "summary": "Draft All fetches boards-api.greenhouse.io job location for embed/board URLs so location-posted work-auth resolves Yes/No against posting country"
     }
   ],
   "remaining_gaps": [
