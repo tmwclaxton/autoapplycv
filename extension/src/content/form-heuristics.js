@@ -3847,10 +3847,20 @@ const AutoCVApplyFormHeuristics = (() => {
         const leverQuestion = getLeverApplicationQuestion(element);
 
         if (leverQuestion) {
-            const field = leverQuestion.querySelector(':scope > .application-field, :scope > .application-field-full');
+            const directField = leverQuestion.querySelector(':scope > .application-field, :scope > .application-field-full');
 
-            if (field && collectVisibleChoiceInputs(field, inputType).length >= 2) {
-                return field;
+            if (directField && collectVisibleChoiceInputs(directField, inputType).length >= 2) {
+                return directField;
+            }
+
+            for (const field of leverQuestion.querySelectorAll('.application-field, .application-field-full')) {
+                if (collectVisibleChoiceInputs(field, inputType).length >= 2) {
+                    return field;
+                }
+            }
+
+            if (collectVisibleChoiceInputs(leverQuestion, inputType).length >= 2) {
+                return leverQuestion;
             }
         }
 

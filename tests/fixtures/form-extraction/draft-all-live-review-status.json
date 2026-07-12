@@ -3,15 +3,22 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T23:00:00+01:00",
+  "updated_at": "2026-07-12T22:45:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
-  "extension_version": "2.25.51",
+  "extension_version": "2.25.53",
+  "campaign_status": "resumed",
+  "premature_wrap": {
+    "at": "2026-07-12T18:30:00+01:00",
+    "note": "final_wrap logged at ~18:30 local by mistake; campaign continues until real 23:00 London",
+    "supersedes_commit": "fca4b587"
+  },
   "final_wrap": {
-    "completed_at": "2026-07-12T23:00:00+01:00",
+    "status": "premature_superseded",
+    "completed_at": "2026-07-12T18:30:00+01:00",
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 96,
+    "forms_tested_count": 97,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -1750,6 +1757,22 @@
         "Page HTML loads; likely content-script reinjection or heavy GH DOM scan - retry after tab hard reload",
         "Axon GH 6576640003 retry at wrap also timed out at 30s MCP"
       ]
+    },
+    {
+      "url": "https://jobs.lever.co/Hively/429e18b7-e52f-47a8-9ef3-278b677ebaad/apply",
+      "ats": "lever",
+      "title": "Hively General Application (checkbox highlight v2.25.53)",
+      "result": "pass",
+      "fields_filled": 0,
+      "inventory_count": 16,
+      "reviewed_at": "2026-07-12T22:45:00+01:00",
+      "fixture_id": "https-jobs-lever-co-hively-429e18b7-e52f-47a8-9ef3-278b677ebaad-apply",
+      "notes": [
+        "Form 97: inventory f2 pronouns 11 options incl Custom; f8 opportunities 5 options PASS",
+        "Fix v2.25.53: per-option label outlines for checkbox groups; Lever nested custom-question scope",
+        "Regression: choice-group-inventory.test.mjs highlight test PASS; extension reloaded v2.25.53",
+        "Live inventory 16 fields in 90s; highlight visual re-verify needs sidebar open; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2081,7 +2104,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 96,
+    "forms_tested_count": 97,
     "ats_covered": [
       "ashby",
       "greenhouse",

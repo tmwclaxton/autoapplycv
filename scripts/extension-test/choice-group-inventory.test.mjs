@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { buildFormDomContext } from '../form-corpus/lib/snapshot-runner.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const HIGHLIGHT_CLASS = 'autocvapply-field-detected';
 
 const PRONOUN_OPTIONS = [
     'He/him',
@@ -34,8 +36,48 @@ const OPPORTUNITY_LABEL = 'what type of opportunities are you looking for? selec
 
 function loadLeverFixture(relativeHtmlPath, pageUrl) {
     const html = readFileSync(join(ROOT, relativeHtmlPath), 'utf8');
+    const context = buildFormDomContext({ html, pageUrl });
+    const highlighterScript = readFileSync(join(ROOT, 'extension/src/content/field-highlighter.js'), 'utf8')
+        .replace('const AutoCVApplyFieldHighlighter =', 'globalThis.AutoCVApplyFieldHighlighter =');
+    vm.runInContext(highlighterScript, context.window);
 
-    return buildFormDomContext({ html, pageUrl }).window;
+    return context.window;
+}
+
+function collectHighlightedChoiceFields(window) {
+    window.AutoCVApplyFieldHighlighter.applyHighlights(window.document, {}, {}, {});
+
+    const fields = [];
+
+    window.AutoCVApplyFormHeuristics.eachDraftableField(
+        window.document,
+        {},
+        {},
+        {},
+        (field, target, roleRadios) => {
+            if (field.field_type !== 'checkbox' && field.field_type !== 'radio') {
+                return;
+            }
+
+            const anchor = roleRadios?.[0] || (Array.isArray(target) ? target[0] : target);
+            const groupInputs = window.AutoCVApplyFormHeuristics.getGroupInputs(anchor);
+            const highlightedLabels = groupInputs.map((input) => input.closest('label') || input);
+            const highlightedCount = highlightedLabels.filter((element) => element.classList.contains(HIGHLIGHT_CLASS)).length;
+
+            fields.push({
+                label: field.label,
+                field_type: field.field_type,
+                options: field.options,
+                groupInputCount: groupInputs.length,
+                highlightedCount,
+            });
+        },
+        { includeFilled: true },
+    );
+
+    window.AutoCVApplyFieldHighlighter.clearHighlights();
+
+    return fields;
 }
 
 function collectChoiceFields(window) {
@@ -143,4 +185,28 @@ test('Draft All fill matches pronoun and multi-select opportunity options generi
 
     assert.equal(fullTime?.checked, true);
     assert.equal(partTime?.checked, true);
+});
+
+test('Lever choice group highlighting outlines every option label in pronoun and opportunity groups', () => {
+    const hivelyWindow = loadLeverFixture(
+        'tests/fixtures/form-extraction/html/web-jobs-lever-co-apply.html',
+        'https://jobs.lever.co/hively/429e18b7-e52f-47a8-9ef3-278b677ebaad/apply',
+    );
+    const pronounWindow = loadLeverFixture(
+        'tests/fixtures/form-extraction/html/web-jobs-lever-co-apply-21.html',
+        'https://jobs.lever.co/get-vocal-pbc/838149da-9106-4ce3-8836-f2734bd4640e/apply',
+    );
+
+    for (const [window, labelPattern, expectedCount] of [
+        [hivelyWindow, /pronoun/i, PRONOUN_OPTIONS.length],
+        [hivelyWindow, /what type of opportunities are you looking for/i, OPPORTUNITY_OPTIONS.length],
+        [pronounWindow, /pronoun/i, PRONOUN_OPTIONS.length],
+    ]) {
+        const fields = collectHighlightedChoiceFields(window);
+        const field = fields.find((entry) => labelPattern.test(entry.label));
+
+        assert(field, `missing field for ${labelPattern}: ${JSON.stringify(fields.map((entry) => entry.label))}`);
+        assert.equal(field.groupInputCount, expectedCount);
+        assert.equal(field.highlightedCount, expectedCount, `${field.label} should outline all ${expectedCount} options`);
+    }
 });

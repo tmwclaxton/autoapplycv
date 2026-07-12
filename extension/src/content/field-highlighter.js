@@ -41,6 +41,32 @@ const AutoCVApplyFieldHighlighter = (() => {
         return null;
     }
 
+    function resolveChoiceOptionHighlightElement(input) {
+        if (!(input instanceof Element)) {
+            return null;
+        }
+
+        return input.closest('label')
+            || input.closest('li.column, li[class*="option"], [role="option"]')
+            || input;
+    }
+
+    function resolveChoiceGroupHighlightElements(target, roleRadios) {
+        const inputs = Array.isArray(target) && target.length > 1
+            ? target
+            : (roleRadios?.length > 1 ? roleRadios : null);
+
+        if (!inputs?.length) {
+            return [];
+        }
+
+        const optionElements = inputs
+            .map((input) => resolveChoiceOptionHighlightElement(input))
+            .filter((element) => element instanceof Element);
+
+        return optionElements.length >= 2 ? optionElements : [];
+    }
+
     function resolveHighlightElement(target, roleRadios) {
         let rep = roleRadios?.[0] || target;
         let scope = rep;
@@ -84,6 +110,18 @@ const AutoCVApplyFieldHighlighter = (() => {
         return scope instanceof Element ? scope : null;
     }
 
+    function resolveHighlightElements(target, roleRadios) {
+        const choiceOptions = resolveChoiceGroupHighlightElements(target, roleRadios);
+
+        if (choiceOptions.length >= 2) {
+            return choiceOptions;
+        }
+
+        const element = resolveHighlightElement(target, roleRadios);
+
+        return element instanceof Element ? [element] : [];
+    }
+
     function clearHighlights() {
         for (const element of highlightedElements) {
             element.classList.remove(HIGHLIGHT_CLASS);
@@ -97,14 +135,14 @@ const AutoCVApplyFieldHighlighter = (() => {
         clearHighlights();
 
         AutoCVApplyFormHeuristics.eachDraftableField(root, profile, settings, memo, (_field, target, roleRadios) => {
-            const element = resolveHighlightElement(target, roleRadios);
+            for (const element of resolveHighlightElements(target, roleRadios)) {
+                if (!element || isExtensionUiElement(element)) {
+                    continue;
+                }
 
-            if (!element || isExtensionUiElement(element)) {
-                return;
+                element.classList.add(HIGHLIGHT_CLASS);
+                highlightedElements.add(element);
             }
-
-            element.classList.add(HIGHLIGHT_CLASS);
-            highlightedElements.add(element);
         });
     }
 
