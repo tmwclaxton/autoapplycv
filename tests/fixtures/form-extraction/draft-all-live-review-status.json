@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T20:55:00+01:00",
+  "updated_at": "2026-07-12T21:05:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 195,
-    "forms_reviewed_july_12": 71,
+    "forms_tested_count": 201,
+    "forms_reviewed_july_12": 77,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -3266,6 +3266,106 @@
         "Identity + company + URLs + English native + UK country + Mid-level + salary GBP50000 PASS",
         "How-heard checkbox group unfilled; location autocomplete empty; marketing consent correctly unchecked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/8returns/46d862fb-5b74-4e33-b254-3824d5e40f1a/application",
+      "ats": "ashby",
+      "title": "8returns Open Application (form 196)",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 7,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:55:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-8returns-46d862fb-5b74-4e33-b254-3824d5e40f1a-application",
+      "notes": [
+        "Form 196: Ashby 8returns German open app 7-field - PERFECT 6/6 MCP",
+        "Full name + email + London location + LinkedIn + salary 50000 PASS",
+        "Work auth Yes (German EU posting?); resume pending; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://jobs.eu.lever.co/adaptovate/fb6540a4-4d6a-4048-9faa-6b070e95ba95/apply",
+      "ats": "lever",
+      "title": "ADAPTOVATE Associate Consultant Warsaw (form 197)",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 12,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T20:50:00+01:00",
+      "fixture_id": "https-jobs-eu-lever-co-adaptovate-fb6540a4-4d6a-4048-9faa-6b070e95ba95-apply",
+      "notes": [
+        "Form 197: Lever Adaptovate Warsaw 12-field - STRONG 10/12 MCP",
+        "Identity + phone + Wycombe location + CineArk + LinkedIn PASS",
+        "Poland work auth No + sponsorship No + salary GBP50000 PASS for UK profile",
+        "Other URL field got why-Adaptovate essay bleed; marketing consent unchecked; resume pending"
+      ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/capfigroupe/jobs/4106682101",
+      "ats": "greenhouse",
+      "title": "CAPFI Candidature Spontanee (form 198)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 12,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:54:00+01:00",
+      "fixture_id": "https-job-boards-eu-greenhouse-io-capfigroupe-jobs-4106682101",
+      "notes": [
+        "Form 198: GH EU CAPFI French open app 12-field - STRONG French labels",
+        "Prenom/Nom + email + UK country + phone + BAC+3 Bachelor + end year 2023 PASS",
+        "LinkedIn + website + Anglais language checkbox + CDI contract checkbox PASS",
+        "CV/cover letter files not in filled set; diploma hidden validation empty; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/airrack/j/4644A8699E/apply",
+      "ats": "workable",
+      "title": "Airrack Short-Form Producer (form 199)",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 9,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T20:57:00+01:00",
+      "fixture_id": "https-apply-workable-com-airrack-j-4644a8699e-apply",
+      "notes": [
+        "Form 199: Workable Airrack 9-field short-form producer",
+        "Identity + phone + London address + summary PASS; resume already attached from autofill",
+        "Required video application link correctly sidebar pending (missing_answer); submit not clicked"
+      ]
+    },
+    {
+      "url": "https://1komma5grad.jobs.personio.de/job/2633718?language=en",
+      "ats": "personio",
+      "title": "1KOMMA5 Head of Go to Market Heartbeat AI (form 200)",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 15,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T21:00:00+01:00",
+      "fixture_id": "https-1komma5grad-jobs-personio-de-job-2633718",
+      "notes": [
+        "Form 200: Personio 1KOMMA5 15-field DE GTM - PERFECT 10/10 MCP text/select",
+        "Identity + London + phone + availability + salary 50000 + gender Undefined PASS",
+        "Germany relocate: correctly chose remote-from-current-residence option for UK profile",
+        "Zusatzinformationen essay filled; CV required validation; cover/refs files pending"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/9fin/181a7413-0257-4b3e-8cf5-6c9534d2ae11/application",
+      "ats": "ashby",
+      "title": "9fin Senior Product Marketing Manager (form 201)",
+      "result": "pass_with_notes",
+      "fields_filled": 12,
+      "inventory_count": 13,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T21:04:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-9fin-181a7413-0257-4b3e-8cf5-6c9534d2ae11-application",
+      "notes": [
+        "Form 201: Ashby 9fin UK 13-field with full EEO survey - STRONG 12/13",
+        "UK sponsorship No PASS; identity + phone + email PASS; how-heard Other + explanation PASS",
+        "EEO age/gender/trans/orientation/ethnicity/communities all prefer-not-to-answer PASS",
+        "Resume pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3601,7 +3701,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 195,
+    "forms_tested_count": 201,
     "ats_covered": [
       "ashby",
       "greenhouse",
