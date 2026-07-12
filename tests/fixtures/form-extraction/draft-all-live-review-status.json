@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 137,
+    "forms_tested_count": 138,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2394,6 +2394,22 @@
         "Poland eligibility No honest; work auth status wrongly Polish national",
         "PM tool essays + Sept start radio + cooperation form unfilled; validation error"
       ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/capfigroupe/jobs/4106682101",
+      "ats": "greenhouse",
+      "title": "CAPFI Candidature Spontanée Paris (form 138)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 12,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T23:05:00+01:00",
+      "notes": [
+        "Form 138: GH EU CAPFI French 12-field spontaneous application Paris",
+        "Identity + education BAC+3 2023 + LinkedIn + website PASS",
+        "Anglais language + CDI contract checkbox filled",
+        "CV file missing from inventory; resume attach pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2725,7 +2741,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 137,
+    "forms_tested_count": 138,
     "ats_covered": [
       "ashby",
       "greenhouse",
