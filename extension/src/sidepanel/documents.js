@@ -93,6 +93,7 @@ export function initDocumentsPanel({
                     <div class="document-item-meta"></div>
                 </div>
                 <div class="document-item-actions">
+                    ${doc.preview_url ? '<a class="postbox-btn-outline document-preview-link" target="_blank" rel="noopener noreferrer">Preview</a>' : ''}
                     <button type="button" class="postbox-btn-outline document-download-btn">Download</button>
                     <button type="button" class="postbox-btn-outline document-delete-btn">Delete</button>
                 </div>
@@ -100,6 +101,12 @@ export function initDocumentsPanel({
 
             item.querySelector('.document-item-title').textContent = doc.title;
             item.querySelector('.document-item-meta').textContent = `${doc.category_label} · ${doc.file_size_label}`;
+
+            const previewLink = item.querySelector('.document-preview-link');
+
+            if (previewLink && doc.preview_url) {
+                previewLink.href = doc.preview_url;
+            }
 
             item.querySelector('.document-download-btn').addEventListener('click', () => {
                 downloadDocument(doc.id);

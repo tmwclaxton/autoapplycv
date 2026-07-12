@@ -133,10 +133,35 @@ class CoverLetterDocumentTest extends TestCase
     #[Test]
     public function test_cover_letter_category_is_not_a_manual_upload_option(): void
     {
-        $values = collect(ProfileDocumentCategory::manualUploadOptions())
+        $values = collect(ProfileDocumentCategory::uploadOptions())
             ->pluck('value')
             ->all();
 
         $this->assertNotContains(ProfileDocumentCategory::CoverLetter->value, $values);
+    }
+
+    #[Test]
+    public function test_cover_letter_save_accepts_non_url_job_links(): void
+    {
+        $user = User::factory()->create();
+        CvProfile::factory()->for($user)->create();
+        $token = $user->createToken('extension')->plainTextToken;
+
+        $this->withToken($token)
+            ->postJson('/api/profile/cover-letters', [
+                'job' => [
+                    'title' => 'Backend Engineer',
+                    'company' => 'Acme Corp',
+                    'link' => 'linkedin:job:1234567890',
+                ],
+                'text' => str_repeat('I am excited to apply for this backend role. ', 8),
+            ])
+            ->assertCreated()
+            ->assertJsonPath('saved', true);
+
+        $this->assertDatabaseHas('profile_documents', [
+            'user_id' => $user->id,
+            'category' => ProfileDocumentCategory::CoverLetter->value,
+        ]);
     }
 }

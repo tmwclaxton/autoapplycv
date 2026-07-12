@@ -41,6 +41,23 @@ enum ProfileDocumentCategory: string
     }
 
     /**
+     * Categories shown in document upload dropdowns (CV uploads use a separate flow).
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    public static function uploadOptions(): array
+    {
+        return collect(self::cases())
+            ->reject(fn (self $category): bool => $category === self::CoverLetter)
+            ->map(fn (self $category): array => [
+                'value' => $category->value,
+                'label' => $category->label(),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * @return array<int, array{value: string, label: string}>
      */
     public static function options(): array

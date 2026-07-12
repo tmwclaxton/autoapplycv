@@ -528,6 +528,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
 
+    if (message.type === 'SAVE_COVER_LETTER_DOCUMENT') {
+        persistCoverLetterDocument({
+            job: message.job || null,
+            text: message.text || null,
+        }).then(sendResponse).catch((err) => sendResponse({ error: err.message, saved: false }));
+
+        return true;
+    }
+
     if (message.type === 'RECORD_AUTOFILL') {
         recordCreditUsage(message.count).then(sendResponse).catch((err) => sendResponse({ error: err.message }));
 
@@ -2659,7 +2668,7 @@ function coverLetterSourceKey(job = {}) {
     return `${String(job?.title || '').trim().toLowerCase()}|${String(job?.company || '').trim().toLowerCase()}`;
 }
 
-async function persistCoverLetterDocument({ job = null, bytes, fileName }) {
+async function persistCoverLetterDocument({ job = null, bytes = null, text = null, fileName = null }) {
     const sourceKey = coverLetterSourceKey(job || {});
 
     if (savedCoverLetterSourceKeys.has(sourceKey)) {
@@ -2669,6 +2678,19 @@ async function persistCoverLetterDocument({ job = null, bytes, fileName }) {
     try {
         const apiToken = await getApiToken();
         const apiBase = await getStoredApiBase();
+        const payload = {
+            job: job || {},
+        };
+
+        if (typeof text === 'string' && text.trim() !== '') {
+            payload.text = text.trim();
+        } else if (bytes) {
+            payload.file_base64 = arrayBufferToBase64(bytes);
+            payload.file_name = fileName;
+        } else {
+            return { saved: false, duplicate: false, error: 'Cover letter content missing.' };
+        }
+
         const response = await fetch(`${apiBase}/api/profile/cover-letters`, {
             method: 'POST',
             headers: {
@@ -2676,21 +2698,26 @@ async function persistCoverLetterDocument({ job = null, bytes, fileName }) {
                 Accept: 'application/json',
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                job: job || {},
-                file_base64: arrayBufferToBase64(bytes.buffer),
-                file_name: fileName,
-            }),
+            body: JSON.stringify(payload),
         });
         const data = await response.json().catch(() => ({}));
 
         if (response.ok) {
             savedCoverLetterSourceKeys.add(sourceKey);
             invalidateProfileCache();
+        } else {
+            logWarn('background', 'cover-letter.save', 'Cover letter document save failed', {
+                status: response.status,
+                message: data.message || data.error || null,
+            });
         }
 
         return data;
-    } catch {
+    } catch (error) {
+        logWarn('background', 'cover-letter.save', 'Cover letter document save failed', {
+            error: error instanceof Error ? error.message : error,
+        });
+
         return { saved: false, duplicate: false };
     }
 }
@@ -2775,6 +2802,10 @@ async function postAssist(path, body) {
 
     if (cachedProfile && data.subscription) {
         cachedProfile.subscription = data.subscription;
+    }
+
+    if (data.document_saved || data.saved || data.saved_document) {
+        invalidateProfileCache();
     }
 
     return data;

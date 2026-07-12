@@ -33,6 +33,12 @@ class ProfileDocumentController extends Controller
             ], 422);
         }
 
+        if ($category === ProfileDocumentCategory::CoverLetter) {
+            return response()->json([
+                'message' => 'Cover letters are saved automatically when you generate them in Assist or Draft All.',
+            ], 422);
+        }
+
         $originalFilename = $file->getClientOriginalName();
         $title = $request->filled('title')
             ? $request->string('title')->toString()

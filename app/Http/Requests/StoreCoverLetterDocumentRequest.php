@@ -21,7 +21,7 @@ class StoreCoverLetterDocumentRequest extends FormRequest
             'job' => ['required', 'array'],
             'job.title' => ['nullable', 'string', 'max:255'],
             'job.company' => ['nullable', 'string', 'max:255'],
-            'job.link' => ['nullable', 'url', 'max:2048'],
+            'job.link' => ['nullable', 'string', 'max:2048'],
             'text' => ['nullable', 'string', 'min:40', 'max:20000'],
             'file_base64' => ['nullable', 'string', 'max:5000000'],
             'file_name' => ['nullable', 'string', 'max:255'],

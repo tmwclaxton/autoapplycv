@@ -193,11 +193,12 @@ class ProfileDocumentTest extends TestCase
     #[Test]
     public function test_document_categories_include_cv_option(): void
     {
-        $values = collect(ProfileDocumentCategory::options())
+        $values = collect(ProfileDocumentCategory::uploadOptions())
             ->pluck('value')
             ->all();
 
         $this->assertContains(ProfileDocumentCategory::Cv->value, $values);
+        $this->assertNotContains(ProfileDocumentCategory::CoverLetter->value, $values);
     }
 
     #[Test]

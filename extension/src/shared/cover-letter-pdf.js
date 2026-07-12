@@ -360,7 +360,7 @@ export function buildCoverLetterPdfFileName({ jobTitle = null, company = null } 
 
 export function downloadCoverLetterPdf({ text, fileName, profile = null, job = null }) {
     const bytes = buildCoverLetterPdfBytes(text, { profile, job });
-    const base64 = arrayBufferToBase64(bytes.buffer);
+    const base64 = arrayBufferToBase64(bytes);
 
     triggerBrowserDownload({
         base64,
