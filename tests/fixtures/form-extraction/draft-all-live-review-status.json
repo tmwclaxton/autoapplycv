@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T19:30:00+01:00",
+  "updated_at": "2026-07-12T19:40:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 112,
+    "forms_tested_count": 113,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2004,6 +2004,21 @@
         "Internet/equipment + Excel + promo calendar radios Yes; Amazon Seller Central f12 unfilled (honest gap)",
         "Resume not attached; submit not clicked"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/murmuration/j/CFA4CA54CD/apply",
+      "ats": "workable",
+      "title": "Murmuration Senior Data Scientist (form 113)",
+      "result": "pass_with_notes",
+      "fields_filled": 23,
+      "inventory_count": 28,
+      "reviewed_at": "2026-07-12T19:40:00+01:00",
+      "notes": [
+        "Form 113: 28-field Workable checklist; identity split-name + headline + summary LLM PASS",
+        "14 screening radios filled: 6yr DS No honest; ML/Python/SQL Yes; voter/dbt/MRP No honest",
+        "Compensation combobox Yes; sponsorship No; LinkedIn PASS; pronouns f6 + how-heard f25 empty",
+        "Resume not attached; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2335,7 +2350,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 112,
+    "forms_tested_count": 113,
     "ats_covered": [
       "ashby",
       "greenhouse",
