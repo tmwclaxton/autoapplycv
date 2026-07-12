@@ -3804,6 +3804,97 @@ const AutoCVApplyFormHeuristics = (() => {
         return getFieldLabel(element);
     }
 
+    function isVisibleChoiceInput(input) {
+        return input.type !== 'hidden'
+            && (isAshbyStyledChoiceInput(input)
+                || isOracleApplyFlowStyledChoiceInput(input)
+                || isVisible(input));
+    }
+
+    function collectVisibleChoiceInputs(scope, inputType) {
+        if (!scope) {
+            return [];
+        }
+
+        return [...scope.querySelectorAll(`input[type="${inputType}"]`)]
+            .filter(isVisibleChoiceInput);
+    }
+
+    function getChoiceGroupScope(element) {
+        if (!element || (element.type !== 'radio' && element.type !== 'checkbox')) {
+            return null;
+        }
+
+        const inputType = element.type;
+        const ashbyEntry = getAshbyFieldEntry(element);
+
+        if (ashbyEntry && ashbyEntry.querySelector(`input[type="${inputType}"]`)) {
+            return ashbyEntry;
+        }
+
+        const workableGroup = getWorkableChoiceGroup(element);
+
+        if (workableGroup) {
+            return workableGroup;
+        }
+
+        const ariaScope = element.closest('fieldset, [role="radiogroup"], [role="group"]');
+
+        if (ariaScope && collectVisibleChoiceInputs(ariaScope, inputType).length >= 2) {
+            return ariaScope;
+        }
+
+        const leverQuestion = getLeverApplicationQuestion(element);
+
+        if (leverQuestion) {
+            const field = leverQuestion.querySelector(':scope > .application-field, :scope > .application-field-full');
+
+            if (field && collectVisibleChoiceInputs(field, inputType).length >= 2) {
+                return field;
+            }
+        }
+
+        const fieldWrapper = element.closest(
+            '.gfield, .field-wrapper, .application-field, .application-field-full, .ia-Questions-item, [data-testid^="input-q_"], [data-field-path], .ashby-application-form-field-entry',
+        );
+
+        if (fieldWrapper && collectVisibleChoiceInputs(fieldWrapper, inputType).length >= 2) {
+            return fieldWrapper;
+        }
+
+        const container = getQuestionContainer(element);
+
+        if (container && collectVisibleChoiceInputs(container, inputType).length >= 2) {
+            return container;
+        }
+
+        return null;
+    }
+
+    function getChoiceGroupIdentity(element) {
+        const scope = getChoiceGroupScope(element);
+
+        if (!scope) {
+            return null;
+        }
+
+        if (scope.id) {
+            return scope.id;
+        }
+
+        const scopedMarker = scope.getAttribute('data-qa')
+            || scope.getAttribute('data-testid')
+            || scope.getAttribute('data-field-path');
+
+        if (scopedMarker) {
+            return scopedMarker;
+        }
+
+        const nested = scope.querySelector('[data-qa], ul[id], ol[id], div[id]');
+
+        return nested?.getAttribute('data-qa') || nested?.id || null;
+    }
+
     function getGroupName(element) {
         const ashbyFieldPath = getAshbyFieldEntry(element)?.getAttribute('data-field-path');
 
@@ -3818,6 +3909,12 @@ const AutoCVApplyFormHeuristics = (() => {
                 || workableGroup.getAttribute('data-ui')
                 || getRadiogroupLabel(workableGroup)
                 || '';
+        }
+
+        const scopeIdentity = getChoiceGroupIdentity(element);
+
+        if (scopeIdentity) {
+            return scopeIdentity;
         }
 
         if (element.name) {
@@ -3847,17 +3944,37 @@ const AutoCVApplyFormHeuristics = (() => {
                 .filter((input) => input.type !== 'hidden' && isVisible(input));
         }
 
+        const scope = getChoiceGroupScope(element);
+        const inputType = element.type;
+
+        if (scope) {
+            let inputs = collectVisibleChoiceInputs(scope, inputType);
+
+            if (inputs.length > 0 && element.name) {
+                const named = inputs.filter((input) => input.name === element.name);
+
+                if (named.length >= 2) {
+                    const unnamedSiblings = inputs.filter((input) => !input.name);
+                    inputs = unnamedSiblings.length > 0 ? [...named, ...unnamedSiblings] : named;
+                } else if (named.length === 1) {
+                    const unnamedSiblings = inputs.filter((input) => !input.name);
+
+                    inputs = unnamedSiblings.length > 0 ? [...named, ...unnamedSiblings] : named;
+                }
+            }
+
+            if (inputs.length > 0) {
+                return inputs;
+            }
+        }
+
         const container = getQuestionContainer(element);
 
         if (element.name) {
-            const selector = `input[type="${element.type}"][name="${escapeSelectorValue(element.name)}"]`;
+            const selector = `input[type="${inputType}"][name="${escapeSelectorValue(element.name)}"]`;
 
             return Array.from((container || doc).querySelectorAll(selector))
-                .filter((input) => input.type !== 'hidden' && (
-                    isAshbyStyledChoiceInput(input)
-                    || isOracleApplyFlowStyledChoiceInput(input)
-                    || isVisible(input)
-                ));
+                .filter(isVisibleChoiceInput);
         }
 
         return [element].filter(isVisible);
@@ -7596,13 +7713,16 @@ const AutoCVApplyFormHeuristics = (() => {
                 seen.add(identity);
                 seen.add(labelIdentity);
 
+                const groupInputs = getGroupInputs(element);
+                const groupTarget = groupInputs.length > 1 ? groupInputs : element;
+
                 callback({
                     id,
                     label,
                     field_type: element.type === 'radio' ? 'radio' : 'checkbox',
                     max_chars: undefined,
                     options: getGroupOptions(element),
-                }, element);
+                }, groupTarget, groupInputs.length > 1 ? groupInputs : null);
 
                 id += 1;
 
@@ -8104,8 +8224,10 @@ const AutoCVApplyFormHeuristics = (() => {
         forEachIframeDocument,
         harvestLazyComboboxOptionLabels,
         frameHasApplicationForm,
+        getChoiceGroupScope,
         getFieldLabel,
         getFieldType,
+        getGroupInputs,
         getQuestionLabel,
         isInactiveConditionalField,
         isQuickDraftEligible,

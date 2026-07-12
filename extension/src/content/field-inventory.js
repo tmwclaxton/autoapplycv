@@ -102,7 +102,22 @@ const AutoCVApplyFieldInventory = (() => {
             scope = target;
             rep = target.querySelector('[role="option"]') || target;
         } else if (target?.type === 'radio' || target?.type === 'checkbox') {
-            scope = target.closest('fieldset, [role="radiogroup"], [role="group"], [data-field-path], .ashby-application-form-field-entry') || target;
+            scope = (typeof AutoCVApplyFormHeuristics?.getChoiceGroupScope === 'function'
+                ? AutoCVApplyFormHeuristics.getChoiceGroupScope(target)
+                : null)
+                || target.closest(
+                    'fieldset, [role="radiogroup"], [role="group"], [data-field-path], .ashby-application-form-field-entry, .application-field, .gfield',
+                )
+                || target;
+        } else if (Array.isArray(target) && target[0]?.type) {
+            const rep = target[0];
+            scope = (typeof AutoCVApplyFormHeuristics?.getChoiceGroupScope === 'function'
+                ? AutoCVApplyFormHeuristics.getChoiceGroupScope(rep)
+                : null)
+                || rep.closest(
+                    'fieldset, [role="radiogroup"], [role="group"], [data-field-path], .ashby-application-form-field-entry, .application-field, .gfield',
+                )
+                || rep;
         } else if (ashbyEntry) {
             scope = ashbyEntry;
         }
@@ -838,13 +853,19 @@ const AutoCVApplyFieldInventory = (() => {
         }
 
         if (element.type === 'radio' || element.type === 'checkbox') {
-            const group = element.closest('fieldset, [role="radiogroup"], [role="group"], .gfield');
-            const groupInputs = group
-                ? [...group.querySelectorAll(`input[type="${element.type}"]`)]
-                    .filter((input) => !element.name || input.name === element.name)
-                : [element];
+            const groupInputs = typeof AutoCVApplyFormHeuristics?.getGroupInputs === 'function'
+                ? AutoCVApplyFormHeuristics.getGroupInputs(element)
+                : (() => {
+                    const group = element.closest('fieldset, [role="radiogroup"], [role="group"], .gfield, .application-field');
+                    const groupInputs = group
+                        ? [...group.querySelectorAll(`input[type="${element.type}"]`)]
+                            .filter((input) => !element.name || input.name === element.name)
+                        : [element];
 
-            return registerTarget(groupInputs.length ? groupInputs : element, groupInputs);
+                    return groupInputs.length ? groupInputs : [element];
+                })();
+
+            return registerTarget(groupInputs.length > 1 ? groupInputs : element, groupInputs.length > 1 ? groupInputs : null);
         }
 
         return registerTarget(element, null);

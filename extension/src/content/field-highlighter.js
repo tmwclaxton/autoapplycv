@@ -27,6 +27,20 @@ const AutoCVApplyFieldHighlighter = (() => {
         );
     }
 
+    function resolveChoiceHighlightScope(target, roleRadios) {
+        const rep = Array.isArray(target) ? target[0] : (roleRadios?.[0] || target);
+
+        if (typeof AutoCVApplyFormHeuristics?.getChoiceGroupScope === 'function' && rep) {
+            const scope = AutoCVApplyFormHeuristics.getChoiceGroupScope(rep);
+
+            if (scope instanceof Element) {
+                return scope;
+            }
+        }
+
+        return null;
+    }
+
     function resolveHighlightElement(target, roleRadios) {
         let rep = roleRadios?.[0] || target;
         let scope = rep;
@@ -53,12 +67,18 @@ const AutoCVApplyFieldHighlighter = (() => {
                 || target.closest('.select__control, .select-shell')
                 || target.closest('[data-field-path], .ashby-application-form-field-entry')
                 || target;
-        } else if (target?.type === 'radio' || target?.type === 'checkbox') {
-            scope = target.closest(
-                'fieldset, [role="radiogroup"], [role="group"], [data-field-path], .ashby-application-form-field-entry',
-            ) || target;
         } else if (Array.isArray(target)) {
-            scope = target[0];
+            scope = resolveChoiceHighlightScope(target, roleRadios)
+                || target[0]?.closest(
+                    'fieldset, [role="radiogroup"], [role="group"], [data-field-path], .ashby-application-form-field-entry, .application-field, .gfield',
+                )
+                || target[0];
+        } else if (target?.type === 'radio' || target?.type === 'checkbox') {
+            scope = resolveChoiceHighlightScope(target, roleRadios)
+                || target.closest(
+                    'fieldset, [role="radiogroup"], [role="group"], [data-field-path], .ashby-application-form-field-entry, .application-field, .gfield',
+                )
+                || target;
         }
 
         return scope instanceof Element ? scope : null;
