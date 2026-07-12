@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 146,
+    "forms_tested_count": 148,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2531,6 +2531,36 @@
         "Identity + company + LinkedIn/GitHub/portfolio PASS; location Wycombe",
         "University enrollment + export checkbox + EEO unfilled; resume pending"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/akasa/a6c56456-36c6-4a68-b99d-3d7b46e779a9/application",
+      "ats": "ashby",
+      "title": "AKASA Sr Software Engineer DevOps (form 147)",
+      "result": "pass_with_notes",
+      "fields_filled": 16,
+      "inventory_count": 17,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-13T00:15:00+01:00",
+      "notes": [
+        "Form 147: Ashby Akasa DevOps 17-field with DEI block",
+        "Identity + location + hybrid relocate + company + URLs + essay PASS",
+        "DEI prefer-not-to-answer selections; resume pending"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/daily-thread/j/58077A3776/apply",
+      "ats": "workable",
+      "title": "Daily Thread Assistant Store Manager (form 148)",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "inventory_count": 14,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-13T00:25:00+01:00",
+      "notes": [
+        "Form 148: Workable Daily Thread retail 14-field",
+        "Identity + headline + address + summary PASS; US location no in combobox",
+        "Age 16/18 Workable selects unfilled; resume pending; validation required"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2862,7 +2892,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 146,
+    "forms_tested_count": 148,
     "ats_covered": [
       "ashby",
       "greenhouse",
