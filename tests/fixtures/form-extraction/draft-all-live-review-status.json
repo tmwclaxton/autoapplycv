@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 122,
+    "forms_tested_count": 123,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2155,6 +2155,22 @@
         "12 essay textareas, conference attendance radios, checkbox source, required mini-project ack unfilled",
         "Teamtailor essay batch gap; no validation errors triggered; submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/real/5adabcd7-4084-49b9-9f82-9c6e30fcab68/application",
+      "ats": "ashby",
+      "title": "Real Lead AI Product Designer India (form 123)",
+      "result": "pass_with_notes",
+      "fields_filled": 21,
+      "inventory_count": 28,
+      "pending_count": 2,
+      "reviewed_at": "2026-07-12T20:35:00+01:00",
+      "notes": [
+        "Form 123: Ashby India-specific 28-field designer role; 21/28 filled",
+        "India work auth correctly No/not authorized for UK profile; legal split name + UK location PASS",
+        "Salary GBP not INR; portfolio GitHub; AI tools Gemini; notice period radios unfilled",
+        "Required connection textareas empty; resume pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2486,7 +2502,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 122,
+    "forms_tested_count": 123,
     "ats_covered": [
       "ashby",
       "greenhouse",
