@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 129,
+    "forms_tested_count": 130,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2266,6 +2266,22 @@
         "Interview/JOEY/criminal record radios, role + availability checkbox grids unfilled",
         "Resume optional unfilled; submit not clicked"
       ]
+    },
+    {
+      "url": "https://boards.eu.greenhouse.io/sohohouseco/jobs/4893129101",
+      "ats": "greenhouse",
+      "title": "Soho House Chef de Partie London (form 130)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 22,
+      "pending_count": 3,
+      "reviewed_at": "2026-07-12T21:25:00+01:00",
+      "notes": [
+        "Form 130: GH EU Soho House 22-field Chef de Partie Mayfair London",
+        "Identity split-name + UK phone country PASS; salary GBP filled; source field LLM generic",
+        "GH react-select batch (UK work right, notice, certifications) empty in MCP read; 16 DA reported",
+        "EEO gender/veteran eeo_clarify sidebar; resume pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2597,7 +2613,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 129,
+    "forms_tested_count": 130,
     "ats_covered": [
       "ashby",
       "greenhouse",
