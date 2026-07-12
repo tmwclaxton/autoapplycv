@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T21:12:00+01:00",
+  "updated_at": "2026-07-12T21:32:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 181,
-    "forms_reviewed_july_12": 57,
+    "forms_tested_count": 182,
+    "forms_reviewed_july_12": 58,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -3070,6 +3070,91 @@
         "Identity + salary £50000 (no NaN) + notes essay + GDPR retention checkbox PASS",
         "Start date empty; resume pending; bilingual DE/EN salary labels"
       ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/jonssonworkwear/jobs/4048773101",
+      "ats": "greenhouse",
+      "title": "Jonsson Workwear General Application (form 183)",
+      "result": "blocked",
+      "fields_filled": 0,
+      "inventory_count": 27,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T21:22:00+01:00",
+      "notes": [
+        "Form 183: GH EU Jonsson SA talent pool 27-field mega-form",
+        "start_draft_all BLOCKED: MCP validation snapshot.elements.17.options > 30 items (field of study has 32 options)",
+        "Fixture captured; SA EEO province/language checkboxes not tested"
+      ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/thequalitygroupgmbh2/jobs/4715093101",
+      "ats": "greenhouse",
+      "title": "The Quality Group General Application (form 184)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 14,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T21:25:00+01:00",
+      "notes": [
+        "Form 184: GH EU TQG gmbh2 general app 14-field talent pool",
+        "Identity + LinkedIn + salary £50000 + Technology area checkbox + GDPR PASS",
+        "Start date + relocate combobox empty; notes essay filled; resume pending"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/action1",
+      "ats": "workable",
+      "title": "Action1 Current Openings (form 185)",
+      "result": "skipped",
+      "fields_filled": 0,
+      "inventory_count": 0,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T21:26:00+01:00",
+      "notes": [
+        "Form 185: Workable action1 company listing only - no apply form host",
+        "Queue URL is /action1 not /j/{id}/apply; needs scrape for job-specific URL"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/atria-health",
+      "ats": "workable",
+      "title": "Atria Health Current Openings (form 186)",
+      "result": "skipped",
+      "fields_filled": 0,
+      "inventory_count": 0,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T21:27:00+01:00",
+      "notes": [
+        "Form 186: Workable atria-health listing only - no apply form on queue URL"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/berryvirtual",
+      "ats": "workable",
+      "title": "Berry Virtual Current Openings (form 187)",
+      "result": "skipped",
+      "fields_filled": 0,
+      "inventory_count": 0,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T21:28:00+01:00",
+      "notes": [
+        "Form 187: Workable berryvirtual listing only - no apply form on queue URL"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/daily-thread/j/58077A3776/apply",
+      "ats": "workable",
+      "title": "Daily Thread Assistant Store Manager (form 188)",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 14,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T21:32:00+01:00",
+      "notes": [
+        "Form 188: Workable daily-thread Huntsville retail 14-field (substitute for action1 trio)",
+        "14/17 MCP: headline + London address + 16/18 Yes + US located No + summary PASS",
+        "Cover letter 4Subsea bleed; resume pending; age comboboxes filled via hidden CA ids"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3401,7 +3486,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 181,
+    "forms_tested_count": 182,
     "ats_covered": [
       "ashby",
       "greenhouse",
