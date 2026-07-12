@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T19:40:00+01:00",
+  "updated_at": "2026-07-12T19:50:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 114,
+    "forms_tested_count": 115,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2033,6 +2033,20 @@
         "Headline + summary LLM PASS; cover letter optional empty; resume optional not attached",
         "0 sidebar pending; no validation errors; submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/synthesia/848ccd2d-a001-436a-953f-452898f49ebe/application",
+      "ats": "ashby",
+      "title": "Synthesia Senior Product Marketing Manager (form 115)",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 8,
+      "reviewed_at": "2026-07-12T19:50:00+01:00",
+      "notes": [
+        "Form 115: Ashby 8-field PM role; identity name/email instant fill PASS",
+        "Work auth f0/f1 both No PASS for UK profile; location London combobox PASS",
+        "LinkedIn URL PASS; resume/cover letter files not attached; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2364,7 +2378,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 114,
+    "forms_tested_count": 115,
     "ats_covered": [
       "ashby",
       "greenhouse",
