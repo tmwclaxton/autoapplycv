@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T17:15:00+01:00",
+  "updated_at": "2026-07-12T17:35:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.43",
   "incident": {
@@ -1254,16 +1254,16 @@
       "result": "pass_after_fix",
       "fields_filled": 15,
       "inventory_count": 30,
-      "reviewed_at": "2026-07-12T17:15:00+01:00",
-      "commits": ["b9d0ac33"],
+      "reviewed_at": "2026-07-12T17:30:00+01:00",
+      "commits": ["b9d0ac33", "b8b51895"],
       "fixture_id": "web-boards-greenhouse-io-block-jobs-5243410008",
       "notes": [
-        "Use embed URL (block.xyz iframe) for inventory; 15/30 filled v2.25.43 MCP retest",
+        "Use embed URL (block.xyz iframe) for inventory; 15/30 filled clean-page retest v2.25.43",
         "Education school/degree/discipline combobox commit PASS (Queen's Belfast BSc CS)",
-        "Sponsorship No PASS; work auth No PASS via boards-api location Bay Area CA US (greenhouse-api-job-posting-location)",
-        "Certification e-signature auto-fills Toby Claxton with NO sidebar clarifying prompt (b9d0ac33)",
-        "read_field_values: question_16266681008=Toby Claxton, question_16266675008=No",
-        "Gender eeo_clarify only pending on clean pass; Block employment/arbitration/interview/EEO LLM batch varies",
+        "Sponsorship No + work auth No PASS for UK profile (job-posting-location resolver b8b51895)",
+        "E-signature f20 Toby Claxton PASS; legal first f21 Toby + legal last f22 Claxton PASS (b9d0ac33)",
+        "Consent/screening pending LLM: f19 arbitration Accept, f15/f17 Block employment history, f23/f24 interview AI, f25-f28 EEO + demographic consent",
+        "Sidebar may list f14 missing despite DOM No (Greenhouse combobox verify quirk); resume + textareas pending",
         "Corpus: web-boards-greenhouse-io-block-jobs-5243410008"
       ]
     },
@@ -1280,6 +1280,23 @@
         "Identity full name/email/phone PASS; privacy policy checkbox PASS",
         "CV/resume file pending sidebar; no screening or EEO questions",
         "Corpus: web-ballysintralotsa-recruitee-com-application-support-engineer-hybrid"
+      ]
+    },
+    {
+      "url": "https://cenosco.jobs.personio.com/job/2631663?language=en&display=en",
+      "ats": "personio",
+      "title": "Cenosco Growth and Marketing Lead",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 9,
+      "reviewed_at": "2026-07-12T17:35:00+01:00",
+      "fixture_id": "https-cenosco-jobs-personio-com-job-2631663",
+      "notes": [
+        "Identity first/last/email/phone PASS; notice period 2 weeks PASS",
+        "Visa sponsorship No PASS (native select); salary 4000 EUR filled",
+        "Country reside empty (options NL/Croatia/Other only - UK should map Other); future-jobs left empty (correct)",
+        "Validation reports required field - likely country select; CV upload not on this step",
+        "Corpus: https-cenosco-jobs-personio-com-job-2631663"
       ]
     }
   ],
@@ -1539,7 +1556,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 73,
+    "forms_tested_count": 74,
     "ats_covered": [
       "ashby",
       "greenhouse",
