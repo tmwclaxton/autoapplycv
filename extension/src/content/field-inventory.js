@@ -162,6 +162,61 @@ const AutoCVApplyFieldInventory = (() => {
         return null;
     }
 
+    function getJobPostingLocationFromPage(doc = document) {
+        const locationEl = doc.querySelector('.job__location, [class*="job-location"], [data-qa="job-location"]');
+        const domText = normalizeContextSnippet(locationEl?.textContent || '');
+
+        if (domText.length >= 3 && domText.length <= 200) {
+            return domText;
+        }
+
+        for (const script of doc.querySelectorAll('script:not([src])')) {
+            const text = script.textContent || '';
+            const scriptMatch = text.match(/job_post_location["\s:\\]+([^"\\,\}]{3,200})/);
+
+            if (scriptMatch?.[1]) {
+                return scriptMatch[1].replace(/\\u003c/g, '<').replace(/\\u003e/g, '>').slice(0, 200);
+            }
+        }
+
+        const html = doc.documentElement?.innerHTML || '';
+
+        for (const pattern of [
+            /job_post_location\\":\\"([^"\\]+)\\"/,
+            /job_post_location":"([^"]+)"/,
+            /"job_post_location":"([^"]+)"/,
+        ]) {
+            const match = html.match(pattern);
+
+            if (match?.[1]) {
+                return match[1].slice(0, 200);
+            }
+        }
+
+        const bodyText = doc.body?.innerText || '';
+        const structuredUsMatch = bodyText.match(
+            /\b([A-Za-z][A-Za-z\s.'-]+,\s*[A-Z]{2},\s*United States(?: of America)?)/,
+        );
+
+        if (structuredUsMatch?.[1]) {
+            return structuredUsMatch[1].trim().slice(0, 200);
+        }
+
+        const structuredUkMatch = bodyText.match(
+            /\b([A-Za-z][A-Za-z\s.'-]+,\s*(?:England|Scotland|Wales),\s*United Kingdom)/,
+        );
+
+        if (structuredUkMatch?.[1]) {
+            return structuredUkMatch[1].trim().slice(0, 200);
+        }
+
+        if (/\bunited states armed forces\b/i.test(bodyText)) {
+            return 'United States';
+        }
+
+        return null;
+    }
+
     function getContextText(element) {
         const parts = [];
         const sectionTitle = getPrecedingSectionTitle(element);
@@ -338,7 +393,7 @@ const AutoCVApplyFieldInventory = (() => {
         return false;
     }
 
-    function appendSnapshotFromRoot(root, profile, settings, memo, merged) {
+    function appendSnapshotFromRoot(root, profile, settings, memo, merged, jobPostingLocation = null) {
         // Inventory must surface every application question, including already-filled
         // ones - Draft All still uses eachDraftableField without includeFilled.
         AutoCVApplyFormHeuristics.eachDraftableField(
@@ -358,6 +413,7 @@ const AutoCVApplyFieldInventory = (() => {
                     options: field.options,
                     required: resolveFieldRequired(anchor),
                     context: anchor ? getContextText(anchor) : null,
+                    job_posting_location: jobPostingLocation,
                     dom: buildDomMetadata(target, roleRadios),
                 });
             },
@@ -376,8 +432,9 @@ const AutoCVApplyFieldInventory = (() => {
             elements: [],
             controls: [],
         };
+        const jobPostingLocation = getJobPostingLocationFromPage(root.ownerDocument || document);
 
-        appendSnapshotFromRoot(root, profile, settings, memo, snapshot);
+        appendSnapshotFromRoot(root, profile, settings, memo, snapshot, jobPostingLocation);
 
         return snapshot;
     }
@@ -438,8 +495,10 @@ const AutoCVApplyFieldInventory = (() => {
             controls: [],
         };
 
+        const jobPostingLocation = getJobPostingLocationFromPage(document);
+
         AutoCVApplyFormHeuristics.forEachIframeDocument((doc) => {
-            appendSnapshotFromRoot(doc, profile, settings, memo, merged);
+            appendSnapshotFromRoot(doc, profile, settings, memo, merged, jobPostingLocation);
         });
 
         inventoryLog('info', 'snapshot.build', 'buildSnapshotAllFrames complete', {

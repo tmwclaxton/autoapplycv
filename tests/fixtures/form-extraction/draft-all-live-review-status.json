@@ -3,9 +3,9 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T16:45:00+01:00",
+  "updated_at": "2026-07-12T17:15:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
-  "extension_version": "2.25.41",
+  "extension_version": "2.25.43",
   "incident": {
     "at": "2026-07-11T08:24:00+01:00",
     "severity": "Teamtailor Aignostics Draft All post-validation clicked Apply/Submit and created a real application (thanks URL).",
@@ -1252,16 +1252,32 @@
       "ats": "greenhouse",
       "title": "Block Principal Engineer AI Systems",
       "result": "pass_with_notes",
-      "fields_filled": 17,
+      "fields_filled": 15,
       "inventory_count": 30,
-      "reviewed_at": "2026-07-12T16:45:00+01:00",
+      "reviewed_at": "2026-07-12T17:10:00+01:00",
       "fixture_id": "web-boards-greenhouse-io-block-jobs-5243410008",
       "notes": [
-        "Use embed URL (block.xyz iframe) for inventory; 17/30 filled",
+        "Use embed URL (block.xyz iframe) for inventory; 15/30 filled after work-auth fix",
         "Education school/degree/discipline combobox commit PASS (Queen's Belfast BSc CS)",
-        "Sponsorship No PASS; work auth Yes WRONG for UK profile - needs country-specific resolver",
-        "Arbitration accept, e-signature, Block employment history, interview policy, EEO pending",
+        "Sponsorship No PASS; work auth No PASS for UK profile (job-posting-location resolver)",
+        "Arbitration accept, Block employment/contract history, interview policy, EEO demographics pending",
+        "E-signature + legal name fields PASS; resume file pending",
         "Corpus: web-boards-greenhouse-io-block-jobs-5243410008"
+      ]
+    },
+    {
+      "url": "https://ballysintralotsa.recruitee.com/o/application-support-engineer-hybrid/c/new",
+      "ats": "recruitee",
+      "title": "Bally's Intralot Application Support Engineer Hybrid",
+      "result": "pass_with_notes",
+      "fields_filled": 4,
+      "inventory_count": 6,
+      "reviewed_at": "2026-07-12T17:15:00+01:00",
+      "fixture_id": "web-ballysintralotsa-recruitee-com-application-support-engineer-hybrid",
+      "notes": [
+        "Identity full name/email/phone PASS; privacy policy checkbox PASS",
+        "CV/resume file pending sidebar; no screening or EEO questions",
+        "Corpus: web-ballysintralotsa-recruitee-com-application-support-engineer-hybrid"
       ]
     }
   ],
@@ -1320,6 +1336,10 @@
     {
       "id": "llm-over-eeo-hardcode",
       "summary": "Stop auto-filling EEO declines; send those questions through NanoGPT Draft All"
+    },
+    {
+      "id": "job-posting-work-auth-resolver",
+      "summary": "Location-posted / country-applied work auth uses job_posting_location + profile country; blocks legally_authorized bleed"
     },
     {
       "id": "country-specific-work-auth-to-llm",
@@ -1509,7 +1529,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 72,
+    "forms_tested_count": 73,
     "ats_covered": [
       "ashby",
       "greenhouse",

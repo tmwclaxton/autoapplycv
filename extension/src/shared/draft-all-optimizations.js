@@ -313,6 +313,7 @@ export function buildMechanicalInventoryFields(snapshot) {
             options: element.options ?? null,
             dom: element.dom ?? null,
             context: element.context ?? null,
+            job_posting_location: element.job_posting_location ?? null,
         }));
 }
 
@@ -399,6 +400,59 @@ export function enrichApplyAnswers(answers, fieldsByRef, options = {}) {
             data_field_path: answer.data_field_path || field.dom?.data_field_path || null,
         };
     });
+}
+
+export function parseGreenhouseBoardJobFromUrl(url) {
+    try {
+        const parsed = new URL(String(url || ''));
+        const host = parsed.hostname.toLowerCase();
+
+        if (!host.includes('greenhouse.io')) {
+            return null;
+        }
+
+        const embedBoard = parsed.searchParams.get('for');
+        const embedToken = parsed.searchParams.get('token');
+
+        if (embedBoard && embedToken) {
+            return { board: embedBoard, jobId: embedToken };
+        }
+
+        const pathMatch = parsed.pathname.match(/\/([^/]+)\/jobs\/(\d+)/i);
+
+        if (pathMatch?.[1] && pathMatch?.[2] && pathMatch[1] !== 'embed') {
+            return { board: pathMatch[1], jobId: pathMatch[2] };
+        }
+
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+export async function fetchGreenhouseJobPostingLocation(url) {
+    const parsed = parseGreenhouseBoardJobFromUrl(url);
+
+    if (!parsed) {
+        return '';
+    }
+
+    try {
+        const response = await fetch(
+            `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(parsed.board)}/jobs/${encodeURIComponent(parsed.jobId)}`,
+        );
+
+        if (!response.ok) {
+            return '';
+        }
+
+        const data = await response.json();
+        const locationName = data?.location?.name;
+
+        return typeof locationName === 'string' ? locationName.trim().slice(0, 200) : '';
+    } catch {
+        return '';
+    }
 }
 
 export function tryInferJobContextFromPage(pagePayload, tabTitle = '') {

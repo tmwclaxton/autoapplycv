@@ -50,6 +50,7 @@ import {
     enrichFieldsWithSnapshotDom,
     shouldReuseCachedDraftAllSnapshot,
     snapshotFingerprint,
+    fetchGreenhouseJobPostingLocation,
     tryInferJobContextFromPage,
 } from './draft-all-optimizations.js';
 import {
@@ -76,6 +77,8 @@ import {
 } from './form-frame-messaging.js';
 import {
     buildPendingFieldsFromUnfilledSnapshot,
+    enrichFieldsWithJobPostingLocation,
+    extractJobPostingLocationSnippet,
     filterPendingFieldsForInventory,
     formatProfileSaveValue,
     isMeaningfulAnswer,
@@ -2009,7 +2012,19 @@ async function runDraftAll(tabId, e2eOptions = null) {
             return { error: resolved.error };
         }
 
-        const { fields, job, formFrameId } = resolved;
+        const { fields: resolvedFields, job, formFrameId } = resolved;
+        let jobPostingLocation = resolvedFields.find((field) => field.job_posting_location)?.job_posting_location
+            || extractJobPostingLocationSnippet([
+                job?.job_description,
+                job?.title,
+                tab.title,
+            ].filter(Boolean).join('\n'));
+
+        if (!jobPostingLocation) {
+            jobPostingLocation = await fetchGreenhouseJobPostingLocation(tab.url || '');
+        }
+
+        const fields = enrichFieldsWithJobPostingLocation(resolvedFields, jobPostingLocation);
         const profileData = await getProfile();
         const fieldsByRef = new Map(fields.map((field) => [field.ref, field]));
         let pendingFields = filterPendingFieldsForInventory(await loadPendingFields(tabId), fields);

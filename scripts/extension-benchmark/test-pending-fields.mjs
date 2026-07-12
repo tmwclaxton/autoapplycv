@@ -9,7 +9,7 @@ import {
     resolveElectronicSignatureAnswer,
     resolveFullLegalNameFromProfile,
 } from '../../extension/src/shared/draft-all/consent-fields.js';
-import { partitionFieldsByQuestionMemo } from '../../extension/src/shared/draft-all-optimizations.js';
+import { partitionFieldsByQuestionMemo, parseGreenhouseBoardJobFromUrl } from '../../extension/src/shared/draft-all-optimizations.js';
 import {
     appendContextualProfileAnswer,
     buildPendingFieldsFromProfileGaps,
@@ -1657,6 +1657,23 @@ const blockUnfilledPending = buildPendingFieldsFromUnfilledSnapshot(
 assert(
     blockUnfilledPending.length === 0,
     'buildPendingFieldsFromUnfilledSnapshot should skip electronic signature fields',
+);
+
+assert(
+    JSON.stringify(parseGreenhouseBoardJobFromUrl('https://job-boards.greenhouse.io/embed/job_app?for=block&token=5243410008'))
+        === JSON.stringify({ board: 'block', jobId: '5243410008' }),
+    'Greenhouse embed URL should parse board and job token',
+);
+
+assert(
+    JSON.stringify(parseGreenhouseBoardJobFromUrl('https://job-boards.greenhouse.io/block/jobs/5243410008'))
+        === JSON.stringify({ board: 'block', jobId: '5243410008' }),
+    'Greenhouse job-boards URL should parse board slug and job id',
+);
+
+assert(
+    parseGreenhouseBoardJobFromUrl('https://jobs.lever.co/foo/apply') === null,
+    'Non-Greenhouse URLs should not parse as board jobs',
 );
 
 console.log('test-pending-fields: all assertions passed');

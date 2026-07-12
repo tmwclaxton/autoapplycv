@@ -1609,6 +1609,41 @@ function resolveCountrySpecificWorkAuthAnswer(field, profileData) {
     return '';
 }
 
+export function extractJobPostingLocationSnippet(text) {
+    const haystack = String(text || '').slice(0, 20000);
+
+    if (!haystack) {
+        return '';
+    }
+
+    for (const pattern of [
+        /job_post_location["\s:\\]+([^"\\,\}]{3,120})/i,
+        /\b([A-Za-z][A-Za-z\s.'-]+,\s*[A-Z]{2},\s*United States(?: of America)?)/,
+        /\b([A-Za-z][A-Za-z\s.'-]+,\s*(?:England|Scotland|Wales),\s*United Kingdom)/,
+    ]) {
+        const match = haystack.match(pattern);
+
+        if (match?.[1]) {
+            return match[1].trim().slice(0, 200);
+        }
+    }
+
+    return '';
+}
+
+export function enrichFieldsWithJobPostingLocation(fields, locationText) {
+    const snippet = String(locationText || '').trim();
+
+    if (!snippet) {
+        return fields;
+    }
+
+    return (fields || []).map((field) => ({
+        ...field,
+        job_posting_location: field?.job_posting_location || snippet,
+    }));
+}
+
 function isUsLocationQuestion(label) {
     const normalized = normalizeQuestionLabel(label);
 
