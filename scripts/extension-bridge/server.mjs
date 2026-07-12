@@ -29,7 +29,7 @@ import { withResolvedCommandParams } from './lib/resolve-command-params.mjs';
 const config = resolveBridgeConfig();
 
 /** Draft All on long Ashby/Greenhouse forms can exceed legacy MCP client timeouts. */
-const DRAFT_ALL_MIN_TIMEOUT_MS = 600_000;
+const DRAFT_ALL_MIN_TIMEOUT_MS = 900_000;
 
 /** @type {Map<string, { resolve: (value: unknown) => void, reject: (error: Error) => void, timer: ReturnType<typeof setTimeout> }>} */
 const pendingCommands = new Map();

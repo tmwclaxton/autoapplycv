@@ -5950,10 +5950,42 @@ const AutoCVApplyFormHeuristics = (() => {
             const scope = doc.querySelector(`[data-field-path="${escapeSelectorValue(fieldPath)}"]`);
 
             if (scope) {
-                const yesNoButtons = queryAshbyYesNoButtons(scope, doc);
+                if (fieldType === 'tel') {
+                    const tel = scope.querySelector('input[type="tel"]');
 
-                if (yesNoButtons.length >= 2) {
-                    return yesNoButtons;
+                    if (tel) {
+                        return tel;
+                    }
+                }
+
+                if (fieldType === 'radio' || fieldType === 'checkbox') {
+                    const anchor = resolveElementFromDom(doc, dom, fieldType);
+
+                    if (isNativeChoiceInput(anchor, fieldType)) {
+                        return anchor;
+                    }
+
+                    if (dom?.name) {
+                        const byName = scope.querySelector(
+                            `input[type="${escapeSelectorValue(fieldType)}"][name="${escapeSelectorValue(dom.name)}"]`,
+                        );
+
+                        if (byName) {
+                            return byName;
+                        }
+                    }
+
+                    const yesNoButtons = queryAshbyYesNoButtons(scope, doc);
+
+                    if (yesNoButtons.length >= 2) {
+                        return yesNoButtons;
+                    }
+                } else {
+                    const yesNoButtons = queryAshbyYesNoButtons(scope, doc);
+
+                    if (yesNoButtons.length >= 2) {
+                        return yesNoButtons;
+                    }
                 }
 
                 const combobox = scope.querySelector('[role="combobox"]');
@@ -5962,10 +5994,12 @@ const AutoCVApplyFormHeuristics = (() => {
                     return combobox;
                 }
 
-                const input = scope.querySelector('input, textarea, select');
+                if (fieldType !== 'radio' && fieldType !== 'checkbox') {
+                    const input = scope.querySelector('input, textarea, select');
 
-                if (input) {
-                    return input;
+                    if (input) {
+                        return input;
+                    }
                 }
             }
         }
@@ -7123,6 +7157,14 @@ const AutoCVApplyFormHeuristics = (() => {
             type: element.type,
             valuePreview: String(value).slice(0, 80),
         });
+
+        if (element.type === 'tel' && /consent to receiving text|do not consent to receiving text/i.test(String(value))) {
+            heuristicsLog('warn', 'apply.setFieldValue', 'Refusing to write SMS consent text into tel input', {
+                valuePreview: String(value).slice(0, 80),
+            });
+
+            return false;
+        }
 
         if (role === 'combobox') {
             if (isLinkedInGeoLocationCombobox(element)) {

@@ -3,9 +3,9 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T22:25:00+01:00",
+  "updated_at": "2026-07-12T22:35:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
-  "extension_version": "2.25.49",
+  "extension_version": "2.25.51",
   "incident": {
     "at": "2026-07-11T08:24:00+01:00",
     "severity": "Teamtailor Aignostics Draft All post-validation clicked Apply/Submit and created a real application (thanks URL).",
@@ -1645,6 +1645,34 @@
         "Relocate Yes selected; Idealist combobox committed; resume already attached on page",
         "v2.25.48 dismissWorkableWashingtonCountyWhenNotResident verified live"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/real/5adabcd7-4084-49b9-9f82-9c6e30fcab68/application",
+      "ats": "ashby",
+      "title": "Real Lead AI Product Designer (phone/SMS fix v2.25.51)",
+      "result": "pass_after_fix",
+      "fields_filled": 2,
+      "inventory_count": 28,
+      "reviewed_at": "2026-07-12T22:35:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
+      "notes": [
+        "Form 95: v2.25.51 resolveTargetFromDom splits phone tel from communicationConsent when data-field-path shared",
+        "apply_answer f9 +447837370669 PASS on tel; f10 No consent selects notGiven radio without tel bleed",
+        "setFieldValue guard refuses SMS prose on tel inputs; unit test ashby-real-phone-sms-consent.test.mjs",
+        "Draft All timeout raised to 900s for 28+ field forms; full re-run pending"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/remotecom/jobs/7789831003",
+      "ats": "greenhouse",
+      "title": "Remote Senior People Business Partner",
+      "result": "blocked",
+      "reviewed_at": "2026-07-12T22:35:00+01:00",
+      "notes": [
+        "Form 96 attempt: get_field_inventory timed out at 30s MCP and 120s bridge after extension reload",
+        "Page HTML loads; likely content-script reinjection or heavy GH DOM scan - retry after tab hard reload",
+        "Axon GH 6576640003 queued as alternate"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1956,7 +1984,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 94,
+    "forms_tested_count": 96,
     "ats_covered": [
       "ashby",
       "greenhouse",
