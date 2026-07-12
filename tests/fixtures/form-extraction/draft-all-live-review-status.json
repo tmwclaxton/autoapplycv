@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 119,
+    "forms_tested_count": 121,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2123,6 +2123,22 @@
         "Website cineark.net + hiring message LLM PASS; location combobox empty; LinkedIn empty",
         "Resume not attached; submit not clicked"
       ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4913141101",
+      "ats": "greenhouse",
+      "title": "Veeam C# Developer Warsaw (form 121)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 18,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T20:20:00+01:00",
+      "notes": [
+        "Form 121: GH EU boards 18-field Warsaw role; identity split-name + UK phone country PASS",
+        "GDPR processing consent f17 checked PASS; salary 50000 GBP filled; freelance overlap textarea LLM",
+        "GH react-select comboboxes (work auth, Warsaw relocate, sponsorship) empty in MCP read; Draft All reported 16 filled",
+        "Resume not attached; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2454,7 +2470,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 119,
+    "forms_tested_count": 121,
     "ats_covered": [
       "ashby",
       "greenhouse",
