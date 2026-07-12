@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 113,
+    "forms_tested_count": 114,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2019,6 +2019,20 @@
         "Compensation combobox Yes; sponsorship No; LinkedIn PASS; pronouns f6 + how-heard f25 empty",
         "Resume not attached; submit not clicked"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/ssccpas/j/8381F19F8B/apply",
+      "ats": "workable",
+      "title": "SSC Advisors Audit Associate (form 114)",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 11,
+      "reviewed_at": "2026-07-12T19:45:00+01:00",
+      "notes": [
+        "Form 114: simple Workable identity form; split-name + email + phone + address PASS",
+        "Headline + summary LLM PASS; cover letter optional empty; resume optional not attached",
+        "0 sidebar pending; no validation errors; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2350,7 +2364,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 113,
+    "forms_tested_count": 114,
     "ats_covered": [
       "ashby",
       "greenhouse",
