@@ -1426,6 +1426,7 @@ function inventoryFieldsToDraftShape(inventoryFields) {
         options: field.options,
         dom: field.dom || null,
         context: field.context || null,
+        job_posting_location: field.job_posting_location || null,
     }));
 }
 
@@ -2033,6 +2034,7 @@ async function runDraftAll(tabId, e2eOptions = null) {
             identity: (count) => `Applying ${count} profile field(s)…`,
             preference: (count) => `Applying ${count} preference field(s)…`,
             agreement: (count) => `Applying ${count} agreement checkbox(es)…`,
+            signature: (count) => `Applying ${count} electronic signature field(s)…`,
             eeo: (count) => `Applying ${count} voluntary EEO field(s)…`,
         };
 
@@ -2068,9 +2070,11 @@ async function runDraftAll(tabId, e2eOptions = null) {
                         ? 'apply.eeo'
                         : stage.type === 'preference'
                             ? 'apply.preference'
-                            : stage.type === 'agreement'
-                                ? 'apply.agreement'
-                                : 'apply.identity';
+                    : stage.type === 'agreement'
+                        ? 'apply.agreement'
+                        : stage.type === 'signature'
+                            ? 'apply.signature'
+                            : 'apply.identity';
 
             perf.start(perfPhase);
             const applyResult = await applyDraftBatchToTab(
@@ -2088,8 +2092,10 @@ async function runDraftAll(tabId, e2eOptions = null) {
                         ? 'draft-all.eeo'
                         : stage.type === 'preference'
                             ? 'draft-all.preference'
-                            : stage.type === 'agreement'
-                                ? 'draft-all.agreement'
+                        : stage.type === 'agreement'
+                            ? 'draft-all.agreement'
+                            : stage.type === 'signature'
+                                ? 'draft-all.signature'
                                 : 'draft-all.identity';
 
             logInfo('background', logPhase, `Applied ${stage.type} profile fields`, {

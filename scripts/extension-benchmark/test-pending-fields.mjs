@@ -2,8 +2,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+    isElectronicSignatureField,
     isMarketingOrFutureConsentField,
+    partitionElectronicSignatureFields,
     partitionMarketingConsentFields,
+    resolveElectronicSignatureAnswer,
+    resolveFullLegalNameFromProfile,
 } from '../../extension/src/shared/draft-all/consent-fields.js';
 import { partitionFieldsByQuestionMemo } from '../../extension/src/shared/draft-all-optimizations.js';
 import {
@@ -1010,6 +1014,42 @@ assert(
     'Formbio "work in the us" authorization should answer No for UK profile',
 );
 
+const blockJobPostingWorkAuthField = {
+    ref: 'f13',
+    label: 'are you authorized to work lawfully in the location posted for this position?',
+    field_type: 'select',
+    dom: { id: 'question_16266675008', role: 'combobox' },
+    job_posting_location: 'Bay Area, CA, United States of America',
+};
+
+assert(
+    resolvePreferenceProfileAnswer(blockJobPostingWorkAuthField, ukProfile) === 'No',
+    'Block location-posted work auth should answer No for UK profile on US job',
+);
+
+const blockUkJobPostingWorkAuthField = {
+    ...blockJobPostingWorkAuthField,
+    job_posting_location: 'London, England, United Kingdom',
+};
+
+assert(
+    resolvePreferenceProfileAnswer(blockUkJobPostingWorkAuthField, ukProfile) === 'Yes',
+    'Location-posted work auth should answer Yes when job posting matches UK profile',
+);
+
+const figmaCountryAppliedWorkAuthField = {
+    ref: 'f14',
+    label: 'are you authorized to work in the country for which you applied?',
+    field_type: 'select',
+    dom: { id: 'question_123', role: 'combobox' },
+    job_posting_location: 'San Francisco, CA, United States',
+};
+
+assert(
+    resolvePreferenceProfileAnswer(figmaCountryAppliedWorkAuthField, ukProfile) === 'No',
+    'Country-for-which-applied work auth should answer No for UK profile on US job',
+);
+
 assert(
     shouldRejectPhoneAnswerOnField(
         { label: 'disability status', field_type: 'select', dom: { id: 'disability_status' } },
@@ -1522,6 +1562,101 @@ assert(
     axonExportPartition.pendingFields.length === 1
         && axonExportPartition.pendingFields[0].reason === 'screening_clarify',
     'UK profile Axon export compliance must defer to screening_clarify',
+);
+
+const blockCertifyLabel = 'i certify that all of the information i have provided is correct and complete and realize that falsification or misrepresentation, including omission, on this or any other personnel record, or in the hiring process, may be grounds for refusal of employment. please sign by typing your full legal first, middle initial, and last name.';
+
+const blockSignatureField = {
+    ref: 'f22',
+    label: blockCertifyLabel,
+    field_type: 'text',
+    required: true,
+};
+
+const blockSignatureProfile = {
+    full_name: 'Toby Claxton',
+    email: 'tmwclaxton@gmail.com',
+};
+
+assert(
+    isElectronicSignatureField(blockSignatureField),
+    'Block Greenhouse certification signature field must classify as electronic signature',
+);
+
+assert(
+    isElectronicSignatureField({
+        ref: 'f22',
+        label: 'i certify that all of the information i have provided is correct and complete and realize that falsification or misrepresentation, including omission, on this or any other personnel record, or in the ',
+        field_type: 'text',
+        required: true,
+    }),
+    'truncated Greenhouse certification label must still classify as electronic signature',
+);
+
+assert(
+    resolveFullLegalNameFromProfile(blockSignatureProfile) === 'Toby Claxton',
+    'resolveFullLegalNameFromProfile should use full_name when no middle name',
+);
+
+assert(
+    resolveFullLegalNameFromProfile({
+        first_name: 'Toby',
+        middle_name: 'Michael',
+        last_name: 'Claxton',
+    }) === 'Toby M Claxton',
+    'resolveFullLegalNameFromProfile should format first, middle initial, and last',
+);
+
+assert(
+    resolveElectronicSignatureAnswer(blockSignatureField, blockSignatureProfile) === 'Toby Claxton',
+    'electronic signature answer should come from profile full name',
+);
+
+const blockSignaturePartition = partitionElectronicSignatureFields([blockSignatureField], blockSignatureProfile);
+
+assert(
+    blockSignaturePartition.signatureAnswers.length === 1
+        && blockSignaturePartition.signatureAnswers[0].answer === 'Toby Claxton'
+        && blockSignaturePartition.remainingFields.length === 0,
+    'partitionElectronicSignatureFields should auto-fill certification signature from profile',
+);
+
+const blockSignatureBatch = partitionBatchAnswers(
+    [{ ref: 'f22', label: blockCertifyLabel, answer: null }],
+    new Map([['f22', blockSignatureField]]),
+    blockSignatureProfile,
+);
+
+assert(
+    blockSignatureBatch.toApply.length === 1
+        && blockSignatureBatch.toApply[0].answer === 'Toby Claxton'
+        && blockSignatureBatch.pending.length === 0,
+    'partitionBatchAnswers should apply electronic signature without sidebar pending',
+);
+
+assert(
+    !shouldPromptUserForMissingDraftAnswer(blockSignatureField, blockSignatureProfile),
+    'electronic signature fields must not become clarifying questions',
+);
+
+assert(
+    !shouldSaveToApplicationAnswers(blockSignatureField, null),
+    'electronic signature answers must not save to application Q&A memos',
+);
+
+const blockUnfilledPending = buildPendingFieldsFromUnfilledSnapshot(
+    [{
+        ref: 'f22',
+        question: blockCertifyLabel,
+        field_type: 'text',
+        required: true,
+    }],
+    blockSignatureProfile,
+);
+
+assert(
+    blockUnfilledPending.length === 0,
+    'buildPendingFieldsFromUnfilledSnapshot should skip electronic signature fields',
 );
 
 console.log('test-pending-fields: all assertions passed');

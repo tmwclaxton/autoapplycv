@@ -204,6 +204,27 @@ test('buildDraftAllApplyPlan excludes employer screening traps from LLM fields',
     assert.equal(plan.pendingFields[0].reason, 'screening_clarify');
 });
 
+test('buildDraftAllApplyPlan auto-fills electronic certification signature from profile', () => {
+    const certifyLabel = 'I certify that all of the information I have provided is correct and complete. Please sign by typing your Full Legal First, Middle Initial, and Last Name.';
+    const plan = buildDraftAllApplyPlan({
+        fields: [
+            { id: 0, ref: 'f0', label: 'First name', field_type: 'text' },
+            { id: 1, ref: 'f1', label: certifyLabel, field_type: 'text', required: true },
+            { id: 2, ref: 'f2', label: 'Why do you want this role?', field_type: 'textarea' },
+        ],
+        profileData,
+        questionMemo: {},
+    });
+
+    assert.equal(plan.applyStages.some((stage) => stage.type === 'signature'), true);
+    const signature = plan.applyStages.find((stage) => stage.type === 'signature');
+    assert.equal(signature.answers[0].ref, 'f1');
+    assert.equal(signature.answers[0].answer, 'Toby Claxton');
+    assert.equal(plan.pendingFields.some((field) => field.ref === 'f1'), false);
+    assert.equal(plan.llmFields.length, 1);
+    assert.equal(plan.llmFields[0].ref, 'f2');
+});
+
 test('partitionDraftAllBatchAnswers keeps identity answers over null LLM output', () => {
     const fieldsByRef = new Map([
         ['f1', { ref: 'f1', label: 'First name', field_type: 'text' }],

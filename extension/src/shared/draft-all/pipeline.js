@@ -10,6 +10,7 @@
  */
 import {
     partitionAgreementCheckboxFields,
+    partitionElectronicSignatureFields,
     partitionMarketingConsentFields,
 } from './draft-all/consent-fields.js';
 import { compactFieldsForDraft, partitionFieldsByQuestionMemo } from './draft-all-optimizations.js';
@@ -57,6 +58,9 @@ export function buildDraftAllApplyPlan({
     const referencePartition = partitionReferenceProfileFields(remainingFields, profileData);
     remainingFields = referencePartition.remainingFields;
 
+    const signaturePartition = partitionElectronicSignatureFields(remainingFields, profileData);
+    remainingFields = signaturePartition.remainingFields;
+
     const identityPartition = partitionIdentityProfileFields(remainingFields, profileData);
     remainingFields = identityPartition.remainingFields;
 
@@ -103,6 +107,10 @@ export function buildDraftAllApplyPlan({
 
     if (identityPartition.identityAnswers.length > 0) {
         applyStages.push({ type: 'identity', answers: identityPartition.identityAnswers });
+    }
+
+    if (signaturePartition.signatureAnswers.length > 0) {
+        applyStages.push({ type: 'signature', answers: signaturePartition.signatureAnswers });
     }
 
     if (preferencePartition.preferenceAnswers.length > 0) {

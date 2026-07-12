@@ -2,7 +2,9 @@ import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
 import { isMeaningfulAnswer } from './draft-all/answer-utils.js';
 import {
     isAgreementCheckboxField,
+    isElectronicSignatureField,
     isMarketingOrFutureConsentField,
+    resolveElectronicSignatureAnswer,
 } from './draft-all/consent-fields.js';
 import { normalizeQuestionLabel } from './draft-all-optimizations.js';
 
@@ -1536,6 +1538,19 @@ function isWorkAuthorizationQuestionLabel(label) {
     return true;
 }
 
+function isJobPostingRelativeWorkAuthQuestion(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (/country you selected above/.test(normalized)) {
+        return false;
+    }
+
+    return /location posted/.test(normalized)
+        || /country for which you applied/.test(normalized)
+        || /country for which you are applying/.test(normalized)
+        || /country for which you(?:'re| are) applying/.test(normalized);
+}
+
 function isCountrySpecificWorkAuthQuestion(label, context = '') {
     const haystack = `${label || ''} ${context || ''}`.toLowerCase();
 
@@ -1543,31 +1558,51 @@ function isCountrySpecificWorkAuthQuestion(label, context = '') {
         return false;
     }
 
+    if (isJobPostingRelativeWorkAuthQuestion(label)) {
+        return true;
+    }
+
     return NAMED_WORK_AUTH_COUNTRIES.some((aliases) => haystackMentionsWorkAuthCountry(haystack, aliases));
 }
 
+function profileMatchesWorkAuthCountryAliases(profileCountry, aliases) {
+    return aliases.some(
+        (alias) => profileCountry.includes(alias) || alias.includes(profileCountry),
+    );
+}
+
+function resolveWorkAuthYesNoForCountry(field, profileCountry, aliases) {
+    const profileInCountry = profileMatchesWorkAuthCountryAliases(profileCountry, aliases);
+    const yesNoAnswer = profileInCountry ? 'Yes' : 'No';
+
+    if (field?.field_type === 'radio' || field?.field_type === 'select' || field?.dom?.role === 'combobox') {
+        return yesNoAnswer;
+    }
+
+    return '';
+}
+
 function resolveCountrySpecificWorkAuthAnswer(field, profileData) {
-    if (!isCountrySpecificWorkAuthQuestion(field?.label, field?.context)) {
+    const label = field?.label || field?.question || '';
+    const context = field?.context || '';
+    const jobPostingLocation = field?.job_posting_location || '';
+
+    if (!isCountrySpecificWorkAuthQuestion(label, context)) {
         return '';
     }
 
-    const label = `${field?.label || ''} ${field?.context || ''}`.toLowerCase();
+    const haystack = `${label} ${context} ${jobPostingLocation}`.toLowerCase();
     const profileCountry = normalizeCountryNameForApply(readProfileValue(profileData, 'country')).toLowerCase();
 
     for (const aliases of NAMED_WORK_AUTH_COUNTRIES) {
-        if (!haystackMentionsWorkAuthCountry(label, aliases)) {
+        if (!haystackMentionsWorkAuthCountry(haystack, aliases)) {
             continue;
         }
 
-        const profileInCountry = aliases.some(
-            (alias) => profileCountry.includes(alias) || alias.includes(profileCountry),
-        );
-        const yesNoAnswer = profileInCountry ? 'Yes' : 'No';
+        return resolveWorkAuthYesNoForCountry(field, profileCountry, aliases);
+    }
 
-        if (field?.field_type === 'radio' || field?.field_type === 'select' || field?.dom?.role === 'combobox') {
-            return yesNoAnswer;
-        }
-
+    if (isJobPostingRelativeWorkAuthQuestion(label)) {
         return '';
     }
 
@@ -1928,6 +1963,10 @@ export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
         return false;
     }
 
+    if (isElectronicSignatureField(field)) {
+        return false;
+    }
+
     if (isMeaningfulAnswer(resolveIdentityProfileAnswer(field, profileData))) {
         return false;
     }
@@ -1944,6 +1983,10 @@ export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
 }
 
 export function shouldSaveToApplicationAnswers(field, mapping) {
+    if (isElectronicSignatureField(field)) {
+        return false;
+    }
+
     if (!mapping?.path) {
         return true;
     }
@@ -1960,6 +2003,10 @@ export function isPreferenceProfilePath(path) {
 }
 
 export function resolveIdentityProfileAnswer(field, profileData) {
+    if (isElectronicSignatureField(field)) {
+        return '';
+    }
+
     if (isThirdPartyContactField(field)) {
         return '';
     }
@@ -2573,9 +2620,15 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
             options: answer.options,
         };
         let resolvedAnswer = answer.answer;
+        const signatureAnswer = resolveElectronicSignatureAnswer(field, profileData);
+
+        if (isMeaningfulAnswer(signatureAnswer)) {
+            resolvedAnswer = signatureAnswer;
+        }
+
         const identityAnswer = resolveIdentityProfileAnswer(field, profileData);
 
-        if (isMeaningfulAnswer(identityAnswer)) {
+        if (isMeaningfulAnswer(identityAnswer) && !isElectronicSignatureField(field)) {
             resolvedAnswer = identityAnswer;
         } else {
             const preferenceAnswer = resolvePreferenceProfileAnswer(field, profileData);
@@ -2734,6 +2787,10 @@ export function buildPendingFieldsFromUnfilledSnapshot(elements, profileData, ex
         }
 
         if (isAgreementCheckboxField(field)) {
+            continue;
+        }
+
+        if (isElectronicSignatureField(field)) {
             continue;
         }
 

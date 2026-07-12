@@ -96,3 +96,167 @@ export function partitionMarketingConsentFields(fields) {
 
     return { remainingFields };
 }
+
+const ELECTRONIC_SIGNATURE_FIELD_TYPES = new Set(['text', 'textarea', '']);
+
+function splitProfileFullName(fullName) {
+    const trimmed = String(fullName || '').trim();
+
+    if (!trimmed) {
+        return { first: '', last: '' };
+    }
+
+    const parts = trimmed.split(/\s+/).filter(Boolean);
+
+    if (parts.length === 1) {
+        return { first: parts[0], last: parts[0] };
+    }
+
+    return {
+        first: parts[0],
+        last: parts.slice(1).join(' '),
+    };
+}
+
+function readProfileString(profileData, ...paths) {
+    for (const path of paths) {
+        const parts = String(path).split('.').filter(Boolean);
+        let node = profileData;
+
+        for (const part of parts) {
+            node = node?.[part];
+        }
+
+        const value = String(node ?? '').trim();
+
+        if (value) {
+            return value;
+        }
+    }
+
+    return '';
+}
+
+function formatMiddleInitial(middle) {
+    const trimmed = String(middle || '').trim();
+
+    if (!trimmed) {
+        return '';
+    }
+
+    const initial = trimmed.replace(/\./g, '').charAt(0).toUpperCase();
+
+    return initial || '';
+}
+
+/**
+ * Build "First M Last" from profile name parts for typed electronic signatures.
+ */
+export function resolveFullLegalNameFromProfile(profileData) {
+    const fullName = readProfileString(
+        profileData,
+        'full_name',
+        'profile.full_name',
+        'candidate.name',
+        'user.name',
+    );
+    const split = splitProfileFullName(fullName);
+    const first = readProfileString(profileData, 'first_name', 'profile.first_name') || split.first;
+    const middle = readProfileString(
+        profileData,
+        'middle_name',
+        'middle_initial',
+        'profile.middle_name',
+        'profile.middle_initial',
+    );
+    const last = readProfileString(profileData, 'last_name', 'profile.last_name') || split.last;
+    const middleInitial = formatMiddleInitial(middle);
+    const parts = [first, middleInitial, last].filter(Boolean);
+
+    if (parts.length > 0) {
+        return parts.join(' ');
+    }
+
+    return fullName;
+}
+
+function electronicSignatureFieldText(field) {
+    const label = String(field?.label || field?.question || '');
+    const context = String(field?.context || '');
+    const domHint = [
+        field?.dom?.name,
+        field?.dom?.id,
+        field?.dom?.placeholder,
+        field?.dom?.question_prefix,
+    ].filter(Boolean).join(' ');
+
+    return normalizeQuestionLabel(`${label} ${context} ${domHint}`);
+}
+
+function hasCertificationAcknowledgmentLanguage(text) {
+    return /\b(i certify|i acknowledge|certify that all|applicant statement)\b/.test(text)
+        || /\b(correct and complete)\b.*\b(falsification|misrepresentation)\b/.test(text)
+        || /\b(falsification|misrepresentation)\b.*\b(correct and complete)\b/.test(text)
+        || /\belectronic signature acknowledgment\b/.test(text);
+}
+
+function hasTypedSignatureInstruction(text) {
+    return /\b(sign by typing|type your (?:full )?legal|electronic signature|e-?signature|typed signature|full legal(?:\s+first)?|middle initial(?:\s+and)?\s+last name|please sign)\b/.test(text)
+        || /\b(?:electronic[_-]?signature|e[_-]?signature|typed[_-]?signature|applicant[_-]?signature)\b/i.test(text);
+}
+
+/**
+ * Required certification text fields where the applicant types their legal name as signature.
+ */
+export function isElectronicSignatureField(field) {
+    if (isAgreementCheckboxField(field)) {
+        return false;
+    }
+
+    const fieldType = String(field?.field_type || '').toLowerCase();
+
+    if (!ELECTRONIC_SIGNATURE_FIELD_TYPES.has(fieldType)) {
+        return false;
+    }
+
+    const text = electronicSignatureFieldText(field);
+
+    if (!text) {
+        return false;
+    }
+
+    return hasCertificationAcknowledgmentLanguage(text)
+        && (hasTypedSignatureInstruction(text) || /\b(falsification|misrepresentation)\b/.test(text));
+}
+
+export function resolveElectronicSignatureAnswer(field, profileData) {
+    if (!isElectronicSignatureField(field)) {
+        return '';
+    }
+
+    return resolveFullLegalNameFromProfile(profileData);
+}
+
+export function partitionElectronicSignatureFields(fields, profileData) {
+    const signatureAnswers = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const answer = resolveElectronicSignatureAnswer(field, profileData);
+
+        if (isMeaningfulAnswer(answer)) {
+            signatureAnswers.push({
+                ref: field.ref,
+                label: field.label || field.question || '',
+                field_type: field.field_type,
+                options: field.options ?? null,
+                dom: field.dom || null,
+                answer,
+            });
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { signatureAnswers, remainingFields };
+}
