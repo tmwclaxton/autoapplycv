@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 125,
+    "forms_tested_count": 126,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2202,6 +2202,22 @@
         "Houdini crowd LLM honest gap-fill; privacy agreement checked; CV pending",
         "Submit not clicked"
       ]
+    },
+    {
+      "url": "https://emerse.recruitee.com/o/territory-sales-manager-north-west-public-safety-federal-3/c/new",
+      "ats": "recruitee",
+      "title": "Emerse Territory Sales Manager NW US (form 126)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 16,
+      "pending_count": 2,
+      "reviewed_at": "2026-07-12T20:50:00+01:00",
+      "notes": [
+        "Form 126: Recruitee Emerse 16-field US territory sales; redirects to jobs.emersesales.com",
+        "Identity PASS; territory/airport No; EEO declines PASS; GDPR consent checked",
+        "CRM experience + preferred work location checkboxes unfilled; travel Yes for UK profile questionable",
+        "CV pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2533,7 +2549,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 125,
+    "forms_tested_count": 126,
     "ats_covered": [
       "ashby",
       "greenhouse",
