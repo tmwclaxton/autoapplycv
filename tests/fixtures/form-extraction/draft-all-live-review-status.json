@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T17:35:00+01:00",
+  "updated_at": "2026-07-12T18:25:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.43",
   "incident": {
@@ -1286,17 +1286,37 @@
       "url": "https://cenosco.jobs.personio.com/job/2631663?language=en&display=en",
       "ats": "personio",
       "title": "Cenosco Growth and Marketing Lead",
-      "result": "pass_with_notes",
-      "fields_filled": 7,
+      "result": "pass_after_fix",
+      "fields_filled": 8,
       "inventory_count": 9,
-      "reviewed_at": "2026-07-12T17:35:00+01:00",
+      "reviewed_at": "2026-07-12T18:10:00+01:00",
       "fixture_id": "https-cenosco-jobs-personio-com-job-2631663",
       "notes": [
         "Identity first/last/email/phone PASS; notice period 2 weeks PASS",
         "Visa sponsorship No PASS (native select); salary 4000 EUR filled",
-        "Country reside empty (options NL/Croatia/Other only - UK should map Other); future-jobs left empty (correct)",
-        "Validation reports required field - likely country select; CV upload not on this step",
+        "Country reside Other PASS after personio-country-reside-other fix (UK profile, NL/Croatia/Other options)",
+        "Future-jobs required Yes/No still empty (marketing consent block - correct); validation may flag f8",
         "Corpus: https-cenosco-jobs-personio-com-job-2631663"
+      ]
+    },
+    {
+      "url": "https://securitas.teamtailor.com/jobs/7676694-senior-data-scientist/applications/new",
+      "ats": "teamtailor",
+      "title": "Securitas Senior Data Scientist",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 18,
+      "reviewed_at": "2026-07-12T18:25:00+01:00",
+      "fixture_id": "https-securitas-teamtailor-com-jobs-7676694-senior-data-scientist-applications-n",
+      "notes": [
+        "Queue Spotted Teamtailor URL 404 (German deleted page); substituted Securitas from queue",
+        "Identity first/last/email/phone + London location combobox PASS; CV upload PASS",
+        "Screening: current location London, Python 4/5, AWS checked, GenAI multiselect filled, mentoring Yes, notice 2 weeks",
+        "Salary 50000 filled (GBP profile on SEK field - currency mismatch note); locations Malm\u00f6 + Sweden checked",
+        "LLM pending: hybrid Malm\u00f6/Stockholm (UK cannot commute - correctly empty), English CEFR proficiency empty",
+        "Cover letter stale Aignostics PM text (wrong JD) - needs job-specific generation",
+        "No DOM validation errors after Draft All; submit not clicked",
+        "Corpus: https-securitas-teamtailor-com-jobs-7676694-senior-data-scientist-applications-n; Spotted 404 html also saved"
       ]
     }
   ],
@@ -1515,9 +1535,14 @@
     {
       "id": "greenhouse-api-job-posting-location",
       "summary": "Draft All fetches boards-api.greenhouse.io job location for embed/board URLs so location-posted work-auth resolves Yes/No against posting country"
+    },
+    {
+      "id": "personio-country-reside-other",
+      "summary": "Personio country-reside select maps UK profile to Other when options are NL/Croatia/Other only; exact match when profile country is listed"
     }
   ],
   "remaining_gaps": [
+    "Block Greenhouse consent/screening (arbitration, Block employment, interview AI, EEO demographics) - keep LLM pending; do not auto-fill if revisited",
     "CV/resume attach works on Recruitee; verify Lever/Workable/Ashby file inputs after FILL_RESUME",
     "Greenhouse education combobox hidden validation inputs sometimes empty after school/degree fill",
     "Lever location autocomplete often empty; LinkedIn URL sometimes truncated on parallel apply",
@@ -1556,7 +1581,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 74,
+    "forms_tested_count": 75,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1613,7 +1638,11 @@
         "https-job-boards-greenhouse-io-formhealth-jobs-5248852008",
         "https-job-boards-greenhouse-io-axon-jobs-6576640003",
         "https-job-boards-greenhouse-io-remotecom-jobs-7789831003",
-        "https-jobs-ashbyhq-com-synthesia-eb06b813-b691-45fa-884e-abc06c674390-applicatio"
+        "https-jobs-ashbyhq-com-synthesia-eb06b813-b691-45fa-884e-abc06c674390-applicatio",
+        "https-cenosco-jobs-personio-com-job-2631663",
+        "web-boards-greenhouse-io-block-jobs-5243410008",
+        "https-securitas-teamtailor-com-jobs-7676694-senior-data-scientist-applications-n",
+        "https-spotted-teamtailor-com-jobs-7850888-projektleiter-buehnen-80-100-m-w-d-app"
       ]
     }
   },

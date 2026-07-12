@@ -1,4 +1,8 @@
-import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
+import {
+    filterMeaningfulChoiceOptions,
+    findExactChoiceOptionMatch,
+    normalizeFieldAnswerForQuestion,
+} from './answer-normalization.js';
 import { isMeaningfulAnswer } from './draft-all/answer-utils.js';
 import {
     isAgreementCheckboxField,
@@ -1900,6 +1904,57 @@ function normalizeCountryNameForApply(value) {
     return raw;
 }
 
+function countryOptionMatchesProfile(option, profileCountry) {
+    const optionText = normalizeQuestionLabel(option);
+    const profileText = normalizeQuestionLabel(profileCountry);
+
+    if (!optionText || !profileText) {
+        return false;
+    }
+
+    if (optionText === profileText || optionText.includes(profileText) || profileText.includes(optionText)) {
+        return true;
+    }
+
+    const aliases = [
+        [/netherlands|holland/, /netherlands|holland/],
+        [/croatia/, /croatia/],
+        [/united kingdom|great britain|britain|england|scotland|wales|northern ireland|\buk\b/, /united kingdom|great britain|britain|\buk\b/],
+        [/united states|usa|\bus\b/, /united states|usa|\bus\b/],
+    ];
+
+    return aliases.some(([optionPattern, profilePattern]) => optionPattern.test(optionText) && profilePattern.test(profileText));
+}
+
+function resolveCountryOptionForField(profileCountry, field) {
+    const country = String(profileCountry || '').trim();
+    const options = filterMeaningfulChoiceOptions(field?.options);
+
+    if (!country || options.length === 0) {
+        return country;
+    }
+
+    const exactMatch = findExactChoiceOptionMatch(country, options);
+
+    if (exactMatch) {
+        return exactMatch;
+    }
+
+    for (const option of options) {
+        if (countryOptionMatchesProfile(option, country)) {
+            return option;
+        }
+    }
+
+    const otherOption = options.find((option) => /^other$/i.test(String(option).trim()));
+
+    if (otherOption) {
+        return otherOption;
+    }
+
+    return country;
+}
+
 function resolvePhoneNationalForApply(profileData) {
     const formatted = formatPhoneForForm(profileData, readProfileValue(profileData, 'phone'));
 
@@ -2098,13 +2153,21 @@ function profileValueForApply(mapping, profileData, field = null) {
         const normalized = normalizeCountryNameForApply(value);
 
         if (normalized) {
-            return normalized;
+            return field?.options?.length
+                ? resolveCountryOptionForField(normalized, field)
+                : normalized;
         }
 
         // When profile country is empty, infer from phone dial (UK campaign profile).
         const dialCountry = resolvePhoneCountryListboxAnswer(profileData);
 
-        return dialCountry || '';
+        if (!dialCountry) {
+            return '';
+        }
+
+        return field?.options?.length
+            ? resolveCountryOptionForField(dialCountry, field)
+            : dialCountry;
     }
 
     if (mapping.path === 'city' || mapping.path === 'location') {

@@ -1050,6 +1050,27 @@ assert(
     'Country-for-which-applied work auth should answer No for UK profile on US job',
 );
 
+const cenoscoCountryResideField = {
+    ref: 'f4',
+    label: 'in which country do you currently reside?',
+    field_type: 'select',
+    options: ['The Netherlands', 'Croatia', 'Other'],
+    dom: { id: 'field-custom_attribute_1950905', name: 'custom_attribute_1950905' },
+};
+
+assert(
+    resolveIdentityProfileAnswer(cenoscoCountryResideField, ukProfile) === 'Other',
+    'Personio NL/Croatia/Other country reside should map UK profile to Other',
+);
+
+assert(
+    resolveIdentityProfileAnswer(cenoscoCountryResideField, {
+        ...ukProfile,
+        profile: { ...ukProfile.profile, country: 'Netherlands' },
+    }) === 'The Netherlands',
+    'Personio country reside should match Netherlands profile to The Netherlands option',
+);
+
 assert(
     shouldRejectPhoneAnswerOnField(
         { label: 'disability status', field_type: 'select', dom: { id: 'disability_status' } },
