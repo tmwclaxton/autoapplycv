@@ -31,6 +31,10 @@ function bootHeuristics(dom) {
         CSS: dom.window.CSS,
         HTMLElement: dom.window.HTMLElement,
         Element: dom.window.Element,
+        Event: dom.window.Event,
+        InputEvent: dom.window.InputEvent,
+        FocusEvent: dom.window.FocusEvent,
+        MouseEvent: dom.window.MouseEvent,
     };
 
     context.globalThis = context;
@@ -105,6 +109,40 @@ function testMotocolFixtureHtml() {
     assert(Array.isArray(deepControls), 'collectReadableFieldValueControls should return an array');
 }
 
+function testSmartRecruitersPhoneFill() {
+    const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>', {
+        url: 'https://jobs.smartrecruiters.com/oneclick-ui/company/Motocol/publication/402e763c-f9a0-485c-ba48-ca0ea68e2eb4',
+    });
+    const { document } = dom.window;
+    const form = document.createElement('oc-oneclick-form');
+    document.body.appendChild(form);
+    const phoneHost = document.createElement('spl-phone-field');
+    phoneHost.id = 'spl-form-element_5';
+    phoneHost.setAttribute('value', '{"country":"US"}');
+    form.appendChild(phoneHost);
+
+    const shadow = phoneHost.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<input type="tel" id="phone-input" value="" />';
+
+    const heuristics = bootHeuristics(dom);
+    const telInput = shadow.querySelector('#phone-input');
+
+    return heuristics.setFieldValue(telInput, '+447700900123').then((filled) => {
+        assert(filled === true, 'expected smartrecruiters phone fill to succeed');
+
+        const controls = heuristics.collectReadableFieldValueControls(document);
+        const phoneControl = controls.find((control) => control.id === 'phone-input');
+
+        assert(phoneControl, 'phone control missing from readable controls');
+        assert(
+            phoneControl.value.replace(/\D/g, '').includes('7700900123'),
+            `expected national number in readback, got ${phoneControl.value}`,
+        );
+    });
+}
+
 testSyntheticShadowFixture();
 testMotocolFixtureHtml();
-console.log('smartrecruiters-read-field-values.test.mjs: ok');
+testSmartRecruitersPhoneFill().then(() => {
+    console.log('smartrecruiters-read-field-values.test.mjs: ok');
+});

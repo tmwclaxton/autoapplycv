@@ -641,6 +641,76 @@ const AutoCVApplyFormHeuristics = (() => {
         }
     }
 
+    function personioDocumentFieldLabelFromName(name) {
+        const normalized = String(name || '').toLowerCase();
+
+        if (normalized.includes('documents.cv') || normalized.endsWith('.cv')) {
+            return 'cv resume';
+        }
+
+        if (normalized.includes('work-sample')) {
+            return 'work sample';
+        }
+
+        if (normalized.includes('cover')) {
+            return 'cover letter';
+        }
+
+        if (normalized.includes('employment') || normalized.includes('reference')) {
+            return 'employment reference';
+        }
+
+        if (normalized.includes('documents.other') || normalized.endsWith('.other')) {
+            return 'other file';
+        }
+
+        return '';
+    }
+
+    function getPersonioQuestionLabel(element) {
+        if (!element || !isPersonioJobsHost(element.ownerDocument || document)) {
+            return '';
+        }
+
+        if (element.type === 'file') {
+            const fromName = personioDocumentFieldLabelFromName(element.name || element.id || '');
+
+            if (fromName.length >= 2) {
+                return fromName;
+            }
+
+            const wrapper = element.closest('[class*="documentCategoryWrapper"], [class*="DocumentCategory"]');
+            const wrapperText = normalize(wrapper?.textContent || '');
+
+            if (/^cv\b/i.test(wrapperText)) {
+                return 'cv resume';
+            }
+
+            if (/work sample/i.test(wrapperText)) {
+                return 'work sample';
+            }
+
+            if (/cover letter/i.test(wrapperText)) {
+                return 'cover letter';
+            }
+        }
+
+        return '';
+    }
+
+    function isPersonioApplicationFileInput(element) {
+        if (!element || element.type !== 'file' || element.disabled) {
+            return false;
+        }
+
+        if (!isPersonioJobsHost(element.ownerDocument || document)) {
+            return false;
+        }
+
+        return /^documents\./i.test(String(element.name || ''))
+            || getPersonioQuestionLabel(element).length >= 2;
+    }
+
     function isWorkableApplyHost(doc = document) {
         try {
             return /(?:^|\.)workable\.com$/i.test(doc.location?.hostname || '');
@@ -1817,6 +1887,18 @@ const AutoCVApplyFormHeuristics = (() => {
     }
 
     function comboboxSelectionMatches(element, expected, optionText) {
+        if (isWorkableSelectCombobox(element)) {
+            const root = element.closest('[data-input-type="select"]');
+            const hidden = resolveWorkableHiddenSelectInput(root, element);
+
+            if (hidden?.value?.trim() || String(element.value || '').trim()) {
+                return valueMatchesAnswer(readReactSelectValue(element), expected)
+                    || valueMatchesAnswer(readReactSelectValue(element), optionText)
+                    || valueMatchesAnswer(element.value, expected)
+                    || valueMatchesAnswer(element.value, optionText);
+            }
+        }
+
         return valueMatchesAnswer(readReactSelectValue(element), expected)
             || valueMatchesAnswer(readReactSelectValue(element), optionText)
             || valueMatchesAnswer(element.value, expected)
@@ -1837,6 +1919,7 @@ const AutoCVApplyFormHeuristics = (() => {
         const selectionCommitted = () => comboboxSelectionMatches(element, expected, optionText);
 
         const finalizeCommittedSelection = async () => {
+            syncWorkableHiddenSelectValue(element, optionText, option);
             element.setAttribute('aria-expanded', 'false');
             element.blur();
             clearValidationState(element);
@@ -1847,10 +1930,28 @@ const AutoCVApplyFormHeuristics = (() => {
 
         option.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 
+        if (isWorkableSelectCombobox(element)) {
+            const doc = element.ownerDocument || document;
+
+            openWorkableSelectDropdown(element);
+            await pauseMs(120);
+            clickWorkableListboxOption(doc, element, option, optionText);
+            await pauseMs(120);
+            syncWorkableHiddenSelectValue(element, optionText, option);
+
+            return finalizeCommittedSelection();
+        }
+
         for (const attempt of [0, 1]) {
             if (attempt === 1) {
                 element.focus();
-                openReactSelectDropdown(element);
+
+                if (isWorkableSelectCombobox(element)) {
+                    openWorkableSelectDropdown(element);
+                } else {
+                    openReactSelectDropdown(element);
+                }
+
                 await pauseMs(60);
             }
 
@@ -2067,7 +2168,12 @@ const AutoCVApplyFormHeuristics = (() => {
 
         // Workable custom select: companion value input beside the readonly combobox.
         const workableRoot = element.closest('[data-input-type="select"]');
-        const workableHidden = workableRoot?.querySelector('input[tabindex="-1"][aria-hidden="true"]');
+        const workableHidden = resolveWorkableHiddenSelectInput(workableRoot, element);
+        const comboboxText = String(element.value || '').replace(/\s+/g, ' ').trim();
+
+        if (comboboxText.length >= 2 && !/^select an option/i.test(comboboxText)) {
+            return comboboxText;
+        }
 
         if (workableHidden?.value?.trim()) {
             // Prefer visible option text when the value is an opaque id.
@@ -2175,10 +2281,153 @@ const AutoCVApplyFormHeuristics = (() => {
         return null;
     }
 
+    function isWorkableSelectCombobox(element) {
+        return Boolean(
+            element
+            && element.getAttribute?.('role') === 'combobox'
+            && isWorkableApplyHost(element.ownerDocument || document)
+            && element.closest('[data-input-type="select"]'),
+        );
+    }
+
+    function openWorkableSelectDropdown(element) {
+        const root = element?.closest?.('[data-input-type="select"]');
+
+        dispatchPointerClick(element);
+
+        const illustrated = root?.querySelector('[data-role="illustrated-input"]');
+
+        if (illustrated) {
+            dispatchPointerClick(illustrated);
+        }
+
+        if (root) {
+            root.setAttribute('data-open', 'true');
+        }
+
+        element.setAttribute('aria-expanded', 'true');
+    }
+
+    function resolveWorkableHiddenSelectInput(root, combobox) {
+        if (!root) {
+            return null;
+        }
+
+        const hidden = root.querySelector(
+            'input[tabindex="-1"][aria-hidden="true"], input[aria-hidden="true"]',
+        );
+
+        if (hidden) {
+            return hidden;
+        }
+
+        const comboboxId = String(combobox?.id || '');
+        const qaName = comboboxId.match(/input_(QA_[A-Za-z0-9_]+)_input/i)?.[1]
+            || comboboxId.match(/input_(CA_\d+)_input/i)?.[1];
+
+        if (qaName) {
+            return root.querySelector(`input[name="${qaName}"]`)
+                || combobox?.ownerDocument?.querySelector?.(`input[name="${qaName}"]`);
+        }
+
+        return null;
+    }
+
+    function resolveWorkableOptionValue(optionElement, optionText) {
+        const candidates = [
+            optionElement?.getAttribute?.('data-value'),
+            optionElement?.getAttribute?.('data-index'),
+            optionElement?.getAttribute?.('data-key'),
+            optionElement?.getAttribute?.('value'),
+            optionElement?.id,
+        ]
+            .map((value) => String(value || '').trim())
+            .filter(Boolean);
+
+        for (const candidate of candidates) {
+            if (/^\d+$/.test(candidate)) {
+                return candidate;
+            }
+        }
+
+        return candidates[0] || String(optionText || '').trim();
+    }
+
+    function clickWorkableListboxOption(doc, combobox, optionElement, optionText) {
+        const controlsId = combobox.getAttribute('aria-controls');
+        const listbox = controlsId ? doc.getElementById(controlsId) : null;
+        let target = optionElement;
+
+        if (listbox) {
+            const liveMatch = Array.from(listbox.querySelectorAll('[role="option"], li, [data-index], [data-value]'))
+                .find((node) => optionMatchesAnswer(
+                    normalize(node.textContent || node.getAttribute?.('aria-label') || ''),
+                    optionText,
+                ));
+
+            if (liveMatch) {
+                target = liveMatch;
+            }
+        }
+
+        const clickTargets = [
+            target,
+            target.querySelector?.('[role="option"]'),
+            target.querySelector?.('div, span, li, button'),
+            target.parentElement,
+        ].filter(Boolean);
+
+        for (const node of clickTargets) {
+            dispatchReactSelectOptionMouseDown(node);
+            nativeClick(node);
+            dispatchPointerClick(node);
+        }
+    }
+
+    function syncWorkableHiddenSelectValue(combobox, optionText, optionElement) {
+        if (!isWorkableSelectCombobox(combobox)) {
+            return;
+        }
+
+        const root = combobox.closest('[data-input-type="select"]');
+        const hidden = resolveWorkableHiddenSelectInput(root, combobox);
+        const optionValue = resolveWorkableOptionValue(optionElement, optionText);
+
+        if (optionText) {
+            setNativeValue(combobox, optionText);
+            combobox.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        if (hidden && optionValue) {
+            setNativeValue(hidden, optionValue);
+            hidden.dispatchEvent(new Event('input', { bubbles: true }));
+            hidden.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        root?.setAttribute('data-open', 'false');
+        root?.setAttribute('data-error', 'false');
+    }
+
     function collectComboboxOptions(doc, element) {
         const questionLabel = getQuestionLabel(element);
         let options = [];
-        const listbox = resolveComboboxListbox(doc, element);
+
+        if (isWorkableSelectCombobox(element)) {
+            const controlsId = element.getAttribute('aria-controls');
+            const listbox = controlsId ? doc.getElementById(controlsId) : null;
+
+            if (listbox) {
+                options = Array.from(listbox.querySelectorAll('[role="option"], li[data-value], [data-index]'));
+            }
+
+            if (options.length === 0) {
+                const root = element.closest('[data-input-type="select"]');
+
+                options = Array.from(root?.querySelectorAll('[role="option"], li[data-value], [data-index]') || []);
+            }
+        }
+
+        const listbox = options.length === 0 ? resolveComboboxListbox(doc, element) : null;
 
         if (listbox && !isIncidentalListbox(listbox, questionLabel)) {
             options = Array.from(listbox.querySelectorAll('[role="option"], .select__option'));
@@ -2206,6 +2455,10 @@ const AutoCVApplyFormHeuristics = (() => {
         if (options.length === 0 && element.getAttribute('aria-expanded') === 'true') {
             options = Array.from(doc.querySelectorAll('.basic-typeahead__selectable, [data-test-typeahead-result]'))
                 .filter(isVisible);
+        }
+
+        if (isWorkableSelectCombobox(element)) {
+            return options;
         }
 
         return options.filter(isVisible);
@@ -3069,8 +3322,14 @@ const AutoCVApplyFormHeuristics = (() => {
         await closeOpenComboboxMenus(doc);
 
         element.focus();
-        openReactSelectDropdown(element);
-        await pauseMs(60);
+
+        if (isWorkableSelectCombobox(element)) {
+            openWorkableSelectDropdown(element);
+        } else {
+            openReactSelectDropdown(element);
+        }
+
+        await pauseMs(isWorkableSelectCombobox(element) ? 180 : 60);
 
         const isYesNoAnswer = /^(yes|no)\b/i.test(stringValue.trim());
         const canType = !element.readOnly && !element.disabled;
@@ -3088,7 +3347,12 @@ const AutoCVApplyFormHeuristics = (() => {
         }
 
         if (options.length === 0 && !isYesNoAnswer) {
-            openReactSelectDropdown(element);
+            if (isWorkableSelectCombobox(element)) {
+                openWorkableSelectDropdown(element);
+            } else {
+                openReactSelectDropdown(element);
+            }
+
             options = await waitForComboboxOptions(doc, element, 1200);
         }
 
@@ -3283,6 +3547,12 @@ const AutoCVApplyFormHeuristics = (() => {
 
         if (greenhouseLabel.length >= 2) {
             return greenhouseLabel;
+        }
+
+        const personioLabel = getPersonioQuestionLabel(element);
+
+        if (personioLabel.length >= 2) {
+            return personioLabel;
         }
 
         const workableLabel = getWorkableQuestionLabel(element);
@@ -5439,6 +5709,124 @@ const AutoCVApplyFormHeuristics = (() => {
         }
     }
 
+    function findSmartRecruitersPhoneHost(element) {
+        let current = element;
+
+        while (current) {
+            const tag = String(current.tagName || '').toLowerCase();
+
+            if (tag === 'spl-phone-field' || tag === 'oc-phone-number') {
+                return current;
+            }
+
+            const root = current.getRootNode?.();
+
+            if (root instanceof ShadowRoot && root.host) {
+                current = root.host;
+                continue;
+            }
+
+            current = current.parentElement;
+        }
+
+        return null;
+    }
+
+    function isSmartRecruitersPhoneInput(element) {
+        if (!element || !isSmartRecruitersOneclickContext(element)) {
+            return false;
+        }
+
+        if (element.type === 'tel') {
+            return Boolean(findSmartRecruitersPhoneHost(element));
+        }
+
+        const tag = String(element.tagName || '').toLowerCase();
+
+        return tag === 'spl-phone-field' || tag === 'oc-phone-number';
+    }
+
+    function findSmartRecruitersPhoneTelInput(host) {
+        if (!host) {
+            return null;
+        }
+
+        if (host.type === 'tel') {
+            return host;
+        }
+
+        const shadowTel = host.shadowRoot?.querySelector('input[type="tel"]');
+
+        if (shadowTel) {
+            return shadowTel;
+        }
+
+        return querySelectorAllDeep(host, 'input[type="tel"]')[0] || null;
+    }
+
+    async function setSmartRecruitersPhoneValue(element, value) {
+        const stringValue = String(value || '').trim();
+
+        if (!stringValue || !isSmartRecruitersPhoneInput(element)) {
+            return false;
+        }
+
+        const host = findSmartRecruitersPhoneHost(element) || element;
+        const telInput = findSmartRecruitersPhoneTelInput(host);
+        const { iso, dialCodeDigits, nationalDigits } = parseIndeedPhoneParts(stringValue);
+        const country = iso || 'GB';
+        const e164 = stringValue.startsWith('+')
+            ? stringValue.replace(/\s/g, '')
+            : (dialCodeDigits ? `+${dialCodeDigits}${nationalDigits}` : stringValue);
+        const payload = {
+            country,
+            number: e164,
+        };
+
+        if (host && host !== telInput) {
+            host.value = payload;
+            host.setAttribute('value', JSON.stringify(payload));
+            host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+            host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+        }
+
+        if (telInput) {
+            telInput.focus();
+            dispatchPointerClick(telInput);
+            setNativeValue(telInput, nationalDigits || stringValue.replace(/\D/g, ''));
+            telInput.dispatchEvent(new InputEvent('input', {
+                bubbles: true,
+                composed: true,
+                cancelable: true,
+                inputType: 'insertFromPaste',
+                data: stringValue,
+            }));
+            telInput.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+            telInput.dispatchEvent(new FocusEvent('blur', { bubbles: true, composed: true }));
+        }
+
+        const readTarget = telInput || host;
+        const readback = readSmartRecruitersControlValue(readTarget);
+        const enteredDigits = normalizePhoneDigits(readback || telInput?.value || '');
+        const expectedDigits = normalizePhoneDigits(stringValue);
+
+        if (enteredDigits.length >= Math.min(expectedDigits.length, 8)) {
+            heuristicsLog('info', 'apply.phone', 'smartrecruiters phone filled', {
+                valuePreview: stringValue.slice(0, 80),
+                country,
+            });
+
+            return true;
+        }
+
+        heuristicsLog('warn', 'apply.phone', 'smartrecruiters phone fill did not verify', {
+            valuePreview: stringValue.slice(0, 80),
+            readbackPreview: String(readback || '').slice(0, 80),
+        });
+
+        return false;
+    }
+
     function readSmartRecruitersControlValue(element) {
         if (!element || !isSmartRecruitersOneclickContext(element)) {
             return null;
@@ -6345,6 +6733,10 @@ const AutoCVApplyFormHeuristics = (() => {
             return filled && verifyFieldApplied(element, 'select', value);
         }
 
+        if (element.type === 'tel' && isSmartRecruitersPhoneInput(element)) {
+            return setSmartRecruitersPhoneValue(element, value);
+        }
+
         if (element.type === 'tel' && isIndeedApplyPhoneInput(element)) {
             return setIndeedApplyPhoneInputValue(element, value);
         }
@@ -6518,6 +6910,10 @@ const AutoCVApplyFormHeuristics = (() => {
             }
 
             if (isAshbyStyledChoiceInput(element) || isOracleApplyFlowStyledChoiceInput(element)) {
+                return true;
+            }
+
+            if (isPersonioApplicationFileInput(element)) {
                 return true;
             }
 
@@ -6732,7 +7128,7 @@ const AutoCVApplyFormHeuristics = (() => {
         }
 
         if (element.type === 'file') {
-            return isLabeledApplicationFileInput(element);
+            return isLabeledApplicationFileInput(element) || isPersonioApplicationFileInput(element);
         }
 
         if (!isVisible(element) && !styledChoice && !recruiteeFormControl && !leverSurveyControl && !chosenSelect) {
