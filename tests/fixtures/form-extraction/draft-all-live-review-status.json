@@ -3,9 +3,9 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T17:25:00+01:00",
-  "deadline_local": "2026-07-11T20:00:00+01:00",
-  "extension_version": "2.25.46",
+  "updated_at": "2026-07-12T21:15:00+01:00",
+  "deadline_local": "2026-07-12T23:00:00+01:00",
+  "extension_version": "2.25.47",
   "incident": {
     "at": "2026-07-11T08:24:00+01:00",
     "severity": "Teamtailor Aignostics Draft All post-validation clicked Apply/Submit and created a real application (thanks URL).",
@@ -1451,14 +1451,14 @@
       "title": "Fairfood Freiburg Initiative Application",
       "result": "pass_with_notes",
       "fields_filled": 9,
-      "inventory_count": 10,
+      "inventory_count": 14,
       "reviewed_at": "2026-07-12T20:45:00+01:00",
       "fixture_id": "https-fairfood-freiburg-jobs-personio-de-job-270216",
       "notes": [
         "German Personio initiative: identity 9/9 text+select PASS (name, email, phone, availability, salary)",
         "LLM Stelle/Bereich text filled; Zeitumfang Vollzeit PASS; source LinkedIn PASS",
-        "CV and cover letter file uploads not in inventory; validation This field is required for files",
-        "0 sidebar pending; language combobox f9 not committed; submit not clicked",
+        "v2.25.47 re-verify: CV f9/cover letter f10/employment ref/other now in inventory (14 fields); files still pending attach",
+        "0 sidebar pending; language combobox f13 not committed; submit not clicked",
         "Corpus: https-fairfood-freiburg-jobs-personio-de-job-270216"
       ]
     },
@@ -1491,7 +1491,7 @@
       "notes": [
         "v2.25.46 re-verify: identity/phone/address PASS; WA No + relocate Yes PASS",
         "Interest f11 + position types f12 LLM PASS after manual f12 apply",
-        "Learn about f13: listbox option click commits numeric QA_1223184 hidden value when opened manually; Draft All apply_answer still flaky",
+        "Learn about f13: v2.25.47 live PASS - apply_answer Idealist commits QA_1223184=560797 without manual click",
         "County f6 hidden CA_45368 still required when WA=No (conditional field bug)",
         "0 sidebar pending; submit not clicked",
         "Corpus: https-apply-workable-com-inatai-j-4ad1565987-apply"
@@ -1510,7 +1510,57 @@
         "Identity/headline/phone/address/LinkedIn PASS; 6 social screening textareas LLM filled",
         "Salary expectations CA_39500 filled 50000; total compensation QA_11778263 empty",
         "Resume file required not attached; cover letter optional filled with wrong Aignostics template bleed",
-        "0 sidebar pending; validation clean; submit not clicked"
+        "0 sidebar pending; submit not clicked",
+        "Corpus: https-apply-workable-com-flosum-j-c5eab26a9d-apply"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/Hively/429e18b7-e52f-47a8-9ef3-278b677ebaad/apply",
+      "ats": "lever",
+      "title": "Hively General Application (re-verify v2.25.47)",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 16,
+      "reviewed_at": "2026-07-12T21:05:00+01:00",
+      "fixture_id": "https-jobs-lever-co-hively-429e18b7-e52f-47a8-9ef3-278b677ebaad-apply",
+      "notes": [
+        "Form 87: identity name/email/phone PASS; pronouns He/him; company CineArk; LinkedIn PASS",
+        "Opportunity type Full Time checked; experience textarea LLM PASS",
+        "Languages f10 sidebar pending (missing_answer); location empty",
+        "US work auth No PASS; EEO all decline PASS; disability signature name/date empty (not in initial inventory)",
+        "Resume file not in read_field_values; 1 sidebar pending; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/capimoney/f343f02f-196c-405d-ad77-b9fe025a1208/application",
+      "ats": "ashby",
+      "title": "Capi Money Staff Full Stack Engineer (re-verify v2.25.47)",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 8,
+      "reviewed_at": "2026-07-12T21:12:00+01:00",
+      "fixture_id": "live-review-ashby-capimoney-staff-fs-20260711",
+      "notes": [
+        "Form 88: visa No, French No, English Yes hidden radios PASS",
+        "Location London combobox PASS; interest textarea LLM PASS",
+        "Name truncated Toby C; email truncated tmwclaxton@gmail (missing .com) - investigate Ashby identity fill",
+        "Resume file pending; Draft All bridge timed out at 180s but fields landed",
+        "Submit not clicked"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/formhealth/jobs/5290202008",
+      "ats": "greenhouse",
+      "title": "Form Health IT Support Specialist",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 9,
+      "reviewed_at": "2026-07-12T21:20:00+01:00",
+      "notes": [
+        "Form 89: identity first/last/preferred/email PASS; country United Kingdom (+44) PASS",
+        "Phone +44 7837 370669 PASS; location London England PASS",
+        "Resume/cv required pending attach; cover letter optional blank",
+        "0 sidebar pending; submit not clicked; screening questions may appear after resume step"
       ]
     }
   ],
@@ -1544,7 +1594,19 @@
     },
     {
       "id": "personio-file-inventory",
-      "summary": "Personio documents.* hidden file inputs inventory as cv resume and work sample (d24024dd, v2.25.46)"
+      "summary": "Personio documents.* hidden file inputs inventory as cv resume/cover letter; eachDraftableField bypasses isVisible for hidden Personio files (4de5efb4, v2.25.47)"
+    },
+    {
+      "id": "workable-combobox-live-options",
+      "summary": "Workable select combobox re-queries live listbox options and keyboard-clicks when stale harvest fails (4de5efb4, v2.25.47)"
+    },
+    {
+      "id": "smartrecruiters-phone-apply-by-ref",
+      "summary": "SR phone apply-by-ref resolves spl-form-element tel via shadow walk; location no longer mis-filled (4de5efb4, v2.25.47)"
+    },
+    {
+      "id": "sr-data-test-shadow-walk",
+      "summary": "field-inventory findSrDataTest walks shadow host chain for personal-info-* data-test capture (4de5efb4, v2.25.47)"
     },
     {
       "id": "lever-yesno-checkbox-exclusive",
@@ -1799,7 +1861,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 86,
+    "forms_tested_count": 89,
     "ats_covered": [
       "ashby",
       "greenhouse",
