@@ -5,7 +5,7 @@
   "started_at": "2026-07-11T07:56:00+01:00",
   "updated_at": "2026-07-12T19:20:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
-  "extension_version": "2.25.54",
+  "extension_version": "2.25.56",
   "campaign_status": "resumed",
   "premature_wrap": {
     "at": "2026-07-12T18:30:00+01:00",
@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 103,
+    "forms_tested_count": 104,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -1872,6 +1872,22 @@
         "Custom JS textarea f9 empty after draft; resume not attached; Webflow experience No (profile honest)",
         "Submit not clicked"
       ]
+    },
+    {
+      "url": "https://up42gmbh.recruitee.com/o/sales-manager-north-america-mfx-2/c/new",
+      "ats": "recruitee",
+      "title": "UP42 Sales Manager North America (form 104)",
+      "result": "pass",
+      "fields_filled": 8,
+      "inventory_count": 11,
+      "reviewed_at": "2026-07-12T19:05:00+01:00",
+      "notes": [
+        "Form 104: openQuestion Legal Agreements f10 auto-checked v2.25.56 (legal-input-field-value-input)",
+        "Agreement stage ran; candidate.openQuestionAnswers.7068255.flag checked=true after Draft All",
+        "Only GIS background f5 sidebar pending (profile gap); marketing/future opt-ins N/A",
+        "Fix: Recruitee Legal Agreements context + true/yes single-checkbox apply; memo partition skip",
+        "Submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2203,7 +2219,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 103,
+    "forms_tested_count": 104,
     "ats_covered": [
       "ashby",
       "greenhouse",

@@ -47,7 +47,19 @@ function isTechnicalCheckboxOptionValue(option) {
 }
 
 function isRecruiteeAgreementConsentField(field) {
-    return /candidate\.agreements\.\d+\.consent/i.test(String(field?.dom?.name || ''));
+    const domName = String(field?.dom?.name || '');
+    const dataTestId = String(field?.dom?.data_testid || '');
+    const context = normalizeQuestionLabel(String(field?.context || ''));
+
+    if (/candidate\.agreements\.\d+\.consent/i.test(domName)) {
+        return true;
+    }
+
+    if (dataTestId === 'legal-input-field-value-input') {
+        return true;
+    }
+
+    return /\blegal agreements?\b/.test(context);
 }
 
 function findMarketingConsentDeclineOption(options) {
@@ -113,7 +125,7 @@ export function isAgreementCheckboxField(field) {
         return false;
     }
 
-    return /\b(i certify|i have read|read and understood|hereby confirm|i understand|i agree|i accept|accept the use of my data|applicant statement|terms (?:and|&) conditions|privacy policy|legal agreement|acknowledge|true complete and correct|wyrażam zgodę|polityk[aę] prywatności)\b/.test(text)
+    return /\b(i certify|i have read|read and understood|read and understand|hereby confirm|i understand|i agree|i accept|accept the use of my data|applicant statement|terms (?:and|&) conditions|privacy policy|legal agreements?|acknowledge|true complete and correct|wyrażam zgodę|polityk[aę] prywatności)\b/.test(text)
         && !/\bprzyszł/.test(text);
 }
 

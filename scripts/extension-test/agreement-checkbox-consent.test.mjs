@@ -40,6 +40,20 @@ const MARKETING_OPT_IN_FIELD = {
     options: ['Coalfire has my consent to contact me about future job opportunities.'],
 };
 
+const UP42_OPEN_QUESTION_AGREEMENT_FIELD = {
+    ref: 'f10',
+    label: 'your participation in the recruitment procedure imperatively requires the collection of your personal data. we will process your personal data exclusively for reasons of the recrui',
+    field_type: 'checkbox',
+    options: ['false'],
+    context: 'Legal Agreements',
+    dom: {
+        tag: 'input',
+        type: 'checkbox',
+        name: 'candidate.openQuestionAnswers.7068255.flag',
+        data_testid: 'legal-input-field-value-input',
+    },
+};
+
 test('Framestore Recruitee privacy agreement is detected and resolves to yes not false', () => {
     assert.equal(isAgreementCheckboxField(FRAMESTORE_AGREEMENT_FIELD), true);
     assert.equal(isMarketingOrFutureConsentField(FRAMESTORE_AGREEMENT_FIELD), false);
@@ -57,6 +71,40 @@ test('marketing/future retention opt-ins stay out of agreement auto-check', () =
     assert.equal(isMarketingOrFutureConsentField(MARKETING_OPT_IN_FIELD), true);
     assert.equal(isAgreementCheckboxField(MARKETING_OPT_IN_FIELD), false);
     assert.equal(resolveAgreementCheckboxAnswer(MARKETING_OPT_IN_FIELD), '');
+});
+
+test('UP42 Recruitee openQuestion legal agreement is detected via Legal Agreements context', () => {
+    assert.equal(isAgreementCheckboxField(UP42_OPEN_QUESTION_AGREEMENT_FIELD), true);
+    assert.equal(isMarketingOrFutureConsentField(UP42_OPEN_QUESTION_AGREEMENT_FIELD), false);
+    assert.equal(resolveAgreementCheckboxAnswer(UP42_OPEN_QUESTION_AGREEMENT_FIELD), 'yes');
+    assert.equal(
+        filterMarketingConsentPendingFields([UP42_OPEN_QUESTION_AGREEMENT_FIELD]).length,
+        0,
+    );
+});
+
+test('technical true answer checks single agreement checkbox via consent apply path', async () => {
+    const html = readFileSync(
+        join(ROOT, 'tests/fixtures/form-extraction/html/https-framestore-recruitee-com-o-vfx-production-coordinator-07-2026-c-new.html'),
+        'utf8',
+    );
+    const { window } = buildFormDomContext({
+        html,
+        pageUrl: 'https://framestore.recruitee.com/o/vfx-production-coordinator-07-2026/c/new',
+    });
+
+    const consentInput = window.document.querySelector('input[name="candidate.agreements.0.consent"]');
+
+    assert(consentInput, 'expected Recruitee agreement consent checkbox in fixture');
+
+    const filled = await window.AutoCVApplyFormHeuristics.applyAnswerByLabel(
+        window.document,
+        FRAMESTORE_AGREEMENT_FIELD.label,
+        'true',
+    );
+
+    assert.equal(filled, true);
+    assert.equal(consentInput.checked, true);
 });
 
 test('agreement checkbox fields skip sidebar prompt and Application Q&A memos', () => {

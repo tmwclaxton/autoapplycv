@@ -4395,7 +4395,7 @@ const AutoCVApplyFormHeuristics = (() => {
             clearCheckboxGroupSelections(visibleCheckboxes);
         }
 
-        if (visibleCheckboxes.length === 1 && /^yes\b/i.test(String(answer).trim())) {
+        if (visibleCheckboxes.length === 1 && /^(yes|true)\b/i.test(String(answer).trim())) {
             return markInputChecked(visibleCheckboxes[0]);
         }
 
