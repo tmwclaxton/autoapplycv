@@ -1841,6 +1841,22 @@
         "2 sidebar pending: salary expectations missing_answer; disciplined/dismissed prior_employer_contact",
         "Corpus captured; submit not clicked"
       ]
+    },
+    {
+      "url": "https://framestore.recruitee.com/o/vfx-production-coordinator-07-2026/c/new",
+      "ats": "recruitee",
+      "title": "Framestore VFX Coordinator (form 102 re-verify v2.25.54)",
+      "result": "pass",
+      "fields_filled": 11,
+      "inventory_count": 13,
+      "reviewed_at": "2026-07-12T19:20:00+01:00",
+      "fixture_id": "https-framestore-recruitee-com-o-vfx-production-coordinator-07-2026-c-new",
+      "notes": [
+        "Form 102 re-verify: f12 privacy agreement auto-checked deterministically (candidate.agreements.0.consent checked=true)",
+        "Fix v2.25.54: resolveAgreementCheckboxAnswer yes not false; skip sidebar/memo for agreement fields",
+        "Identity/radios filled; 1 sidebar pending salary only; CV/cover letter files not attached",
+        "Regression: agreement-checkbox-consent.test.mjs PASS; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
