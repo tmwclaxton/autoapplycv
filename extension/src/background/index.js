@@ -1,4 +1,5 @@
 import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
+import { originsMatch } from './api-origin.js';
 import { mapApplicationSettingsForAssist } from './application-settings.js';
 import {
     AUTO_APPLY_VALIDATION_RETRY_LIMIT,
@@ -22,6 +23,7 @@ import {
 } from './auto-apply-orchestrator.js';
 import { loadAutoApplySession } from './auto-apply-session.js';
 import { initExtensionBridge } from './bridge-client.js';
+import { getSidebarApi } from './extension-browser.js';
 import { resolvePendingFieldFillAnswer } from './clarifying-fill.js';
 import {
     clearConnection,
@@ -614,6 +616,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
 
+    if (message.type === 'EXTENSION_AUTH_COMPLETE') {
+        const senderOrigin = sender.tab?.url
+            ? new URL(sender.tab.url).origin
+            : null;
+
+        handleExtensionAuthComplete(message, senderOrigin, sendResponse);
+
+        return true;
+    }
+
     if (message.type === 'GET_AUTH_STATUS') {
         chrome.storage.local.get(['apiToken', 'apiBase', 'loginEndpoint'], (result) => {
             sendResponse({
@@ -902,38 +914,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 });
 
-chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
-    if (message.type === 'PROFILE_UPDATED') {
-        invalidateProfileCache();
-        void clearQuestionMemo();
-        sendResponse({ success: true });
-
-        return;
-    }
-
-    if (message.type !== 'EXTENSION_AUTH_COMPLETE') {
-        return;
-    }
-
+function handleExtensionAuthComplete(message, senderOrigin, sendResponse) {
     if (!message.token || !message.apiBase) {
         sendResponse({ error: 'Invalid auth payload.' });
 
         return;
     }
 
-    let apiOrigin;
-
-    try {
-        apiOrigin = new URL(message.apiBase).origin;
-    } catch {
-        sendResponse({ error: 'Invalid API base.' });
-
-        return;
-    }
-
-    const senderOrigin = sender.url ? new URL(sender.url).origin : null;
-
-    if (senderOrigin !== apiOrigin) {
+    if (!originsMatch(senderOrigin, message.apiBase)) {
         sendResponse({ error: 'Origin mismatch.' });
 
         return;
@@ -950,6 +938,24 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
             sendResponse({ success: true });
         })
         .catch((err) => sendResponse({ error: err.message }));
+}
+
+chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+    if (message.type === 'PROFILE_UPDATED') {
+        invalidateProfileCache();
+        void clearQuestionMemo();
+        sendResponse({ success: true });
+
+        return;
+    }
+
+    if (message.type !== 'EXTENSION_AUTH_COMPLETE') {
+        return;
+    }
+
+    const senderOrigin = sender.url ? new URL(sender.url).origin : null;
+
+    handleExtensionAuthComplete(message, senderOrigin, sendResponse);
 
     return true;
 });
@@ -997,16 +1003,19 @@ async function openSidePanelForTab(tabId) {
         throw new Error('Open a job application tab first.');
     }
 
-    if (!chrome.sidePanel?.open) {
+    const tab = await chrome.tabs.get(tabId);
+    const sidebarApi = getSidebarApi();
+
+    if (chrome.sidePanel?.open) {
+        await chrome.sidePanel.open({
+            tabId,
+            windowId: tab.windowId,
+        });
+    } else if (sidebarApi?.open) {
+        await sidebarApi.open();
+    } else {
         throw new Error('Side panel API is not available in this browser.');
     }
-
-    const tab = await chrome.tabs.get(tabId);
-
-    await chrome.sidePanel.open({
-        tabId,
-        windowId: tab.windowId,
-    });
 
     await rememberSidePanelHostTab({
         tabId,
@@ -1032,6 +1041,8 @@ async function closeSidePanelForWindow(windowId = null) {
 
     if (chrome.sidePanel?.close) {
         await chrome.sidePanel.close({ windowId: resolvedWindowId });
+    } else if (chrome.sidebarAction?.close) {
+        await chrome.sidebarAction.close();
     } else {
         await markSidePanelClosed();
     }

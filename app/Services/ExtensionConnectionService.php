@@ -9,7 +9,7 @@ class ExtensionConnectionService
     /**
      * @return array{token: string, api_base: string}
      */
-    public function mintFor(User $user): array
+    public function mintFor(User $user, ?string $apiBase = null): array
     {
         $user->tokens()->where('name', 'extension')->delete();
 
@@ -17,7 +17,7 @@ class ExtensionConnectionService
 
         return [
             'token' => $token->plainTextToken,
-            'api_base' => rtrim((string) config('app.url'), '/'),
+            'api_base' => rtrim($apiBase ?? (string) config('app.url'), '/'),
         ];
     }
 }

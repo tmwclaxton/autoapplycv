@@ -7,6 +7,8 @@
         "build": "vite build",
         "build:ssr": "vite build && vite build --ssr",
         "build:extension": "node scripts/build-extension.mjs",
+        "extension:firefox:path": "node -e \"console.log(require('path').resolve('extension/dist-firefox/manifest.json'))\"",
+        "extension:firefox:run": "npx --yes web-ext run -s extension/dist-firefox -f /Applications/Firefox.app/Contents/MacOS/firefox --no-input",
         "screenshots:readme": "node scripts/capture-readme-screenshots.mjs",
         "dev": "vite",
         "format": "prettier --write resources/",

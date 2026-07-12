@@ -192,7 +192,11 @@ function patchManifest(apiBase) {
 
     excludeMatches.add(apiOriginPattern);
 
-    manifest.host_permissions = ['<all_urls>'];
+    manifest.host_permissions = [
+        '<all_urls>',
+        'ws://127.0.0.1/*',
+        'ws://localhost/*',
+    ];
 
     const connectableMatches = new Set(
         manifest.externally_connectable?.matches || [
@@ -212,6 +216,21 @@ function patchManifest(apiBase) {
         script.matches = ['<all_urls>'];
         script.exclude_matches = [...excludeMatches];
     }
+
+    const apiUrl = new URL(`${apiBase}/`);
+    const authBridgeMatches = new Set([
+        'http://localhost/extension/login/complete*',
+        'http://127.0.0.1/extension/login/complete*',
+        'https://autocvapply.com/extension/login/complete*',
+        `${apiUrl.origin}/extension/login/complete*`,
+    ]);
+
+    manifest.content_scripts = manifest.content_scripts || [];
+    manifest.content_scripts.push({
+        matches: [...authBridgeMatches],
+        js: ['extension-auth-bridge.js'],
+        run_at: 'document_start',
+    });
 
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 4)}\n`);
 }
@@ -246,6 +265,8 @@ copyFileSync(
     join(DIST, 'draft-all-stream.js'),
 );
 copyFileSync(join(SRC, 'shared/connection.js'), join(DIST, 'connection.js'));
+copyFileSync(join(SRC, 'shared/extension-browser.js'), join(DIST, 'extension-browser.js'));
+copyFileSync(join(SRC, 'shared/api-origin.js'), join(DIST, 'api-origin.js'));
 copyFileSync(
     join(SRC, 'shared/application-settings.js'),
     join(DIST, 'application-settings.js'),
@@ -499,6 +520,10 @@ copyFileSync(
 copyFileSync(join(SRC, 'content/portal-bar.js'), join(DIST, 'portal-bar.js'));
 copyFileSync(join(SRC, 'content/index.js'), join(DIST, 'content.js'));
 copyFileSync(
+    join(SRC, 'content/extension-auth-bridge.js'),
+    join(DIST, 'extension-auth-bridge.js'),
+);
+copyFileSync(
     join(SRC, 'sidepanel/sidepanel.html'),
     join(DIST, 'sidepanel.html'),
 );
@@ -624,10 +649,8 @@ function buildFirefoxDist() {
             strict_min_version: '121.0',
         },
     };
-    // Firefox still runs MV3 backgrounds as event pages (service workers disabled).
-    // Dual keys: Chrome uses service_worker; Firefox 121+ uses scripts.
+    // Firefox event pages only: service_worker must not be present.
     manifest.background = {
-        service_worker: 'background.js',
         scripts: ['background.js'],
         type: 'module',
     };
@@ -635,8 +658,50 @@ function buildFirefoxDist() {
         default_panel: 'sidepanel.html',
         default_title: 'AutoCVApply',
     };
+    delete manifest.side_panel;
     delete manifest.action?.default_popup;
+    delete manifest.externally_connectable;
+    manifest.permissions = (manifest.permissions || []).filter((permission) => permission !== 'sidePanel');
+    if (!manifest.permissions.includes('alarms')) {
+        manifest.permissions.push('alarms');
+    }
+    manifest.host_permissions = ['<all_urls>'];
+    // Firefox MV3 defaults upgrade ws:// to wss://, which breaks the local dev bridge.
+    manifest.content_security_policy = {
+        extension_pages:
+            "script-src 'self'; object-src 'self'; connect-src 'self' ws://127.0.0.1:7432 ws://localhost:7432 http://127.0.0.1:8000 http://localhost:8000 https:;",
+    };
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 4)}\n`);
+
+    writeFileSync(
+        join(firefoxDist, 'LOAD-IN-FIREFOX.txt'),
+        [
+            'Firefox temporary install (about:debugging)',
+            '',
+            '1. Open about:debugging -> This Firefox',
+            '2. Remove any old AutoCVApply add-on',
+            '3. Click Load Temporary Add-on',
+            `4. Select THIS file's sibling manifest.json:`,
+            `   ${manifestPath}`,
+            '',
+            'DO NOT load extension/dist/manifest.json (Chrome build with service_worker).',
+            '',
+            'This build must have:',
+            '  background.scripts = ["background.js"]',
+            '  NO background.service_worker',
+            '',
+        ].join('\n'),
+    );
+
+    const firefoxBackground = JSON.parse(readFileSync(manifestPath, 'utf8')).background ?? {};
+
+    if (firefoxBackground.service_worker) {
+        throw new Error('Firefox manifest must not include background.service_worker.');
+    }
+
+    if (!Array.isArray(firefoxBackground.scripts) || firefoxBackground.scripts.length === 0) {
+        throw new Error('Firefox manifest must include background.scripts.');
+    }
 
     return firefoxDist;
 }
@@ -646,8 +711,8 @@ copyFileSync(CHROME_ZIP, LEGACY_ZIP);
 
 const firefoxDist = buildFirefoxDist();
 zipDirectory(firefoxDist, FIREFOX_ZIP);
-rmSync(firefoxDist, { recursive: true, force: true });
 
 console.log(`Extension built to ${DIST}/`);
-console.log(`  Chrome zip:  ${CHROME_ZIP}`);
-console.log(`  Firefox zip: ${FIREFOX_ZIP}`);
+console.log(`  Chrome zip:   ${CHROME_ZIP}`);
+console.log(`  Firefox zip:  ${FIREFOX_ZIP}`);
+console.log(`  Firefox dist: ${firefoxDist}/ (load manifest.json in about:debugging)`);

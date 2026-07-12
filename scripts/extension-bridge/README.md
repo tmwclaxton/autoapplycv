@@ -1,6 +1,6 @@
 # AutoCVApply Extension Bridge
 
-Local dev bridge that connects your real Chrome profile (with site cookies and SSO) to Cursor agents via MCP.
+Local dev bridge that connects your real Chrome or Firefox profile (with site cookies and SSO) to Cursor agents via MCP.
 
 ## Components
 
@@ -43,6 +43,39 @@ npm run build:extension
 ```
 
 Reload the unpacked extension from `extension/dist/` in Chrome.
+
+## Enable the bridge in Firefox
+
+Use the Firefox build output, not the Chrome dist folder:
+
+```bash
+npm run build:extension
+```
+
+In Firefox, open `about:debugging` → **This Firefox** → **Load Temporary Add-on** → select:
+
+`extension/dist-firefox/manifest.json`
+
+(Firefox needs the unpacked manifest file. The zip at `public/extension/autoapplycv-firefox.zip` is for the website download link only.)
+
+The bridge auto-connects when:
+
+- `api_base` is `http://localhost:8000` or `http://127.0.0.1:8000`, or
+- the add-on is a temporary/dev install (no store `update_url`).
+
+Firefox uses a background event page, so the client also runs a 1-minute `alarms` keepalive to stay connected to `ws://127.0.0.1:7432`.
+
+After reloading the add-on, verify:
+
+```bash
+curl -s http://127.0.0.1:7433/instances
+```
+
+You should see a second instance with id `autocvapply@autocvapply.com` and `"browser": "firefox"`.
+
+Use `set_active_instance` in MCP (or `POST /active-instance`) to switch between Chrome and Firefox profiles.
+
+**Note:** Firefox cannot open the sidebar from MCP without a user gesture. Tab navigation, field inventory, autofill, and Auto Apply bridge commands still work once the instance is connected.
 
 ## Connect MCP in Cursor
 

@@ -63,10 +63,52 @@ class ExtensionAuthTest extends TestCase
         $this->assertSame(1, $user->fresh()->tokens()->where('name', 'extension')->count());
     }
 
+    public function test_extension_login_complete_uses_request_root_for_api_base(): void
+    {
+        $user = User::factory()->create();
+        $extensionId = str_repeat('d', 32);
+
+        $this->actingAs($user)
+            ->get('http://localhost:8000/extension/login/complete?extension_id='.$extensionId)
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Extension/Connect')
+                ->where('apiBase', 'http://localhost:8000'));
+    }
+
     public function test_extension_login_requires_valid_extension_id(): void
     {
         $this->get(route('extension.login', [
             'extension_id' => 'not-valid',
         ]))->assertStatus(422);
+    }
+
+    public function test_extension_login_accepts_firefox_extension_id(): void
+    {
+        $user = User::factory()->create();
+        $extensionId = 'autocvapply@autocvapply.com';
+
+        $this->actingAs($user)
+            ->get(route('extension.login', [
+                'extension_id' => $extensionId,
+            ]))
+            ->assertRedirect(route('extension.login.complete', [
+                'extension_id' => $extensionId,
+            ]));
+    }
+
+    public function test_extension_login_accepts_firefox_guid_extension_id(): void
+    {
+        $user = User::factory()->create();
+        $extensionId = '{559b529e-0336-4881-8ed7-6b1de79db0ac}';
+
+        $this->actingAs($user)
+            ->get(route('extension.login.complete', [
+                'extension_id' => $extensionId,
+            ]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Extension/Connect')
+                ->where('extensionId', $extensionId));
     }
 }

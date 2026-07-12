@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ExtensionConnectionService;
+use App\Support\ExtensionId;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -34,7 +35,10 @@ class ExtensionAuthController extends Controller
     public function complete(Request $request): Response
     {
         $extensionId = $this->validatedExtensionId($request);
-        $connection = $this->connections->mintFor($request->user());
+        $connection = $this->connections->mintFor(
+            $request->user(),
+            rtrim($request->root(), '/'),
+        );
 
         $request->session()->forget('extension_auth_extension_id');
 
@@ -53,7 +57,7 @@ class ExtensionAuthController extends Controller
             $extensionId = (string) $request->session()->get('extension_auth_extension_id', '');
         }
 
-        if ($extensionId === '' || ! preg_match('/^[a-z]{32}$/', $extensionId)) {
+        if (! ExtensionId::isValid($extensionId)) {
             abort(422, 'A valid extension_id query parameter is required.');
         }
 

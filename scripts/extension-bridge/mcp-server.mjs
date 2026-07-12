@@ -17,7 +17,7 @@ import {
 const config = resolveBridgeConfig();
 
 const instanceIdSchema = z.string().optional().describe(
-    'Extension instance id when multiple Chrome profiles are connected. Defaults to EXTENSION_BRIDGE_INSTANCE_ID env or the sole connected instance.',
+    'Extension instance id when multiple browser profiles are connected. Defaults to EXTENSION_BRIDGE_INSTANCE_ID env or the sole connected instance.',
 );
 
 const windowIdSchema = z.number().int().optional().describe(
@@ -38,7 +38,7 @@ const server = new McpServer({
 
 server.tool(
     'extension_status',
-    'Check whether local Chrome extension instances are connected to the bridge and report token/tab state.',
+    'Check whether local Chrome or Firefox extension instances are connected to the bridge and report token/tab state.',
     {
         instanceId: instanceIdSchema,
     },
@@ -70,7 +70,7 @@ server.tool(
 
 server.tool(
     'list_extension_instances',
-    'List all Chrome extension profiles currently connected to the bridge.',
+    'List all Chrome and Firefox extension profiles currently connected to the bridge.',
     {},
     async () => {
         const result = await bridgeFetch('/instances');

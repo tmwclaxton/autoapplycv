@@ -225,7 +225,16 @@ function selectBrowser(browser: BrowserChoice): void {
                     class="mt-4 list-decimal space-y-2 pl-5 text-sm text-muted-foreground"
                 >
                     <li>
-                        Extract the downloaded zip to a folder on your computer.
+                        Run
+                        <code
+                            class="bg-postbox-grey px-1 py-0.5 font-mono text-xs"
+                            >npm run build:extension</code
+                        >
+                        so the Firefox build exists at
+                        <code
+                            class="bg-postbox-grey px-1 py-0.5 font-mono text-xs"
+                            >extension/dist-firefox/</code
+                        >.
                     </li>
                     <li>
                         Open
@@ -236,7 +245,27 @@ function selectBrowser(browser: BrowserChoice): void {
                         → This Firefox.
                     </li>
                     <li>
-                        Click Load Temporary Add-on and select the extracted
+                        Click Load Temporary Add-on and select
+                        <code
+                            class="bg-postbox-grey px-1 py-0.5 font-mono text-xs"
+                            >extension/dist-firefox/manifest.json</code
+                        >.
+                    </li>
+                    <li>
+                        Do not load
+                        <code
+                            class="bg-postbox-grey px-1 py-0.5 font-mono text-xs"
+                            >extension/dist/manifest.json</code
+                        >
+                        - that is the Chrome build and will fail with a
+                        <code
+                            class="bg-postbox-grey px-1 py-0.5 font-mono text-xs"
+                            >service_worker</code
+                        >
+                        error in Firefox.
+                    </li>
+                    <li>
+                        Or extract the downloaded Firefox zip and select its
                         <code
                             class="bg-postbox-grey px-1 py-0.5 font-mono text-xs"
                             >manifest.json</code
@@ -247,8 +276,8 @@ function selectBrowser(browser: BrowserChoice): void {
                         the extension after each browser restart.
                     </li>
                     <li>
-                        Generate a connection in the dashboard and paste it into
-                        the extension sidebar.
+                        Sign in from the extension sidebar or paste connection
+                        JSON from the dashboard.
                     </li>
                 </ol>
             </div>

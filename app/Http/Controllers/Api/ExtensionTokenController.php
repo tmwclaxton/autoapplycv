@@ -15,7 +15,10 @@ class ExtensionTokenController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $connection = $this->connections->mintFor($request->user());
+        $connection = $this->connections->mintFor(
+            $request->user(),
+            rtrim($request->root(), '/'),
+        );
 
         return response()->json([
             'connection_json' => json_encode($connection, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),

@@ -31,7 +31,19 @@ class ExtensionBuildTest extends TestCase
         );
         $this->assertSame('121.0', $firefoxManifest['browser_specific_settings']['gecko']['strict_min_version'] ?? null);
         $this->assertSame(['background.js'], $firefoxManifest['background']['scripts'] ?? null);
-        $this->assertSame('background.js', $firefoxManifest['background']['service_worker'] ?? null);
+        $this->assertArrayNotHasKey('service_worker', $firefoxManifest['background'] ?? []);
+        $this->assertContains('alarms', $firefoxManifest['permissions'] ?? []);
+        $this->assertNotContains('sidePanel', $firefoxManifest['permissions'] ?? []);
+        $this->assertArrayNotHasKey('side_panel', $firefoxManifest);
+        $this->assertSame('sidepanel.html', $firefoxManifest['sidebar_action']['default_panel'] ?? null);
+        $this->assertSame(['<all_urls>'], $firefoxManifest['host_permissions'] ?? null);
+        $this->assertSame(
+            "script-src 'self'; object-src 'self'; connect-src 'self' ws://127.0.0.1:7432 ws://localhost:7432 http://127.0.0.1:8000 http://localhost:8000 https:;",
+            $firefoxManifest['content_security_policy']['extension_pages'] ?? null,
+        );
+        $this->assertArrayNotHasKey('externally_connectable', $firefoxManifest);
+        $this->assertFileExists(base_path('extension/dist-firefox/LOAD-IN-FIREFOX.txt'));
+        $this->assertDirectoryExists(base_path('extension/dist-firefox'));
 
         $chromeManifest = $this->readManifestFromZip($chromeZip);
         $this->assertArrayNotHasKey('browser_specific_settings', $chromeManifest);

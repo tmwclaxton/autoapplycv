@@ -512,7 +512,18 @@ document.getElementById('workos-login-btn').addEventListener('click', async () =
         await persistLoginEndpoint();
 
         const endpoint = normalizeLoginEndpoint(loginEndpointInput.value);
-        const url = `${endpoint}/extension/login?extension_id=${encodeURIComponent(chrome.runtime.id)}`;
+        const extensionId = String(chrome.runtime?.id ?? '').trim();
+
+        if (!extensionId) {
+            showMessage(
+                'Could not read the extension ID. Reload the extension and try again.',
+                'error',
+            );
+
+            return;
+        }
+
+        const url = `${endpoint}/extension/login?extension_id=${encodeURIComponent(extensionId)}`;
 
         chrome.tabs.create({ url });
         showMessage('Complete sign-in in the browser tab.');

@@ -3,92 +3,98 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T21:58:32+01:00",
+  "updated_at": "2026-07-12T23:00:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.61",
-  "campaign_status": "resumed",
+  "campaign_status": "final_wrap",
   "premature_wrap": {
     "at": "2026-07-12T18:30:00+01:00",
     "note": "final_wrap logged at ~18:30 local by mistake; campaign continues until real 23:00 London",
     "supersedes_commit": "fca4b587"
   },
   "final_wrap": {
-    "status": "premature_superseded",
-    "completed_at": "2026-07-12T18:30:00+01:00",
-    "staging_head": "4aa67d85",
-    "extension_version": "2.25.51",
+    "status": "complete",
+    "completed_at": "2026-07-12T23:00:00+01:00",
+    "staging_head": "6e5586bf",
+    "extension_version": "2.25.61",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 254,
-    "forms_reviewed_july_12": 121,
-    "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
-    "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
+    "forms_tested_count": 260,
+    "forms_reviewed_july_12": 127,
+    "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON. No real submits (reportValidity only).",
+    "incident": "Teamtailor Aignostics real submit 2026-07-11 fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
       {
-        "version": "2.25.46-47",
-        "commit": "4de5efb4",
-        "summary": "Workable combobox live commit; SR phone apply-by-ref shadow walk; Personio hidden file inventory (documents.cv/cover letter)"
+        "version": "2.25.61",
+        "commit": "6e5586bf",
+        "summary": "GitHub/portfolio/website URL profile links in identity instant fill; Lever urls[GitHub] no longer sidebar pending"
       },
       {
-        "version": "2.25.48",
-        "commit": "2ccc8437",
-        "summary": "Workable WA county conditional skip + None of the above on WA No; Ashby instant identity fill; resume discovery (_systemfield_resume, documents.cv); MCP Draft All 600s"
+        "version": "2.25.60",
+        "commit": "dc5b7755",
+        "summary": "Workable yes/no radio coercion for availability start dates (Booksy QA_11301620 Sept 2026)"
       },
       {
-        "version": "2.25.49",
-        "commit": "742b5801",
-        "summary": "Ashby LinkedIn/portfolio/github/website URL instant fill (label-based)"
+        "version": "2.25.59",
+        "commit": "a591d1ee",
+        "summary": "Lever card-radio groups, GH react-select readback, Personio custom selects, Workable radio batch"
       },
       {
-        "version": "2.25.50",
-        "commit": "8f3f4cf0",
-        "summary": "Checkbox/radio group inventory, sidebar highlighting, and option fill"
-      },
-      {
-        "version": "2.25.51",
+        "version": "2.25.46-51",
         "commit": "4aa67d85",
-        "summary": "Real Ashby phone/SMS target split when data-field-path shared; tel guard against consent prose; bridge Draft All min timeout 900s"
-      },
-      {
-        "version": "bridge",
-        "commit": "b7c1bc18",
-        "summary": "Bridge HTTP floors start_draft_all at 600s then 900s even when MCP client sends 180s"
+        "summary": "Workable combobox, Ashby identity/URLs, Personio files, choice groups, bridge 900s timeout"
       }
     ],
-    "unit_tests_added_tonight": [
-      "scripts/extension-test/workable-wa-county-conditional.test.mjs",
-      "scripts/extension-test/ashby-instant-identity-fill.test.mjs",
-      "scripts/extension-test/ashby-real-phone-sms-consent.test.mjs",
-      "scripts/extension-test/choice-group-inventory.test.mjs"
-    ],
+    "verification_verdicts": {
+      "booksy_workable_sept_2026_radio": {
+        "verdict": "pass",
+        "extension_version": "2.25.60",
+        "commit": "dc5b7755",
+        "note": "QA_11301620 checked yes; was FAIL on v2.25.59 (a591d1ee)"
+      },
+      "github_url_profile_mapping": {
+        "verdict": "pass",
+        "extension_version": "2.25.61",
+        "commit": "6e5586bf",
+        "live_check": "GetPoint Lever f8 urls[GitHub] -> https://github.com/tmwclaxton; pendingCount 0"
+      },
+      "greenhouse_react_select": {
+        "verdict": "pass",
+        "live_check": "Econoler 16/16 readback (French Aucune, English Bilingue, Canada auth No)"
+      },
+      "personio_custom_selects": {
+        "verdict": "pass",
+        "live_check": "adidas English C2 + Fairfood Vollzeit/LinkedIn selects"
+      },
+      "lever_card_radios": {
+        "verdict": "partial",
+        "note": "Asobo experience-years card empty; Cirrus commutable-distance field0 empty"
+      },
+      "ashby_resume_attach": {
+        "verdict": "partial_fail",
+        "note": "_systemfield_resume unfilled on AMI/Astera/Synthesia/Kindred despite discovery helpers"
+      },
+      "recruitee_cv_inventory_gap": {
+        "verdict": "open_gap",
+        "forms": "248-251",
+        "note": "Augustine/Apex/Bally/UP42 spontaneous forms: CV required on page but missing from inventory on some variants"
+      }
+    },
     "highlights": [
-      "96 live forms reviewed (Jul 11-12); extension v2.25.46 -> v2.25.51 on staging",
-      "Kindred Ashby 19/20 with full identity + URLs after instant fill + 600s Draft All",
-      "Inatai Workable WA=No auto-clears county to None of the above (live verified)",
-      "Real Ashby 28-field: 4/45 at 180s -> 20/45 at 600s; phone/SMS bleed fixed in v2.25.51",
-      "Personio Fairfood 14 fields incl hidden CV/cover letter; Motocol SR phone by ref",
-      "SmartRecruiters read_field_values shadow-root traversal shipped v2.25.45"
+      "260 live forms tested; 127 reviewed on 2026-07-12 evening session",
+      "Extension v2.25.46 -> v2.25.61 on staging (6e5586bf)",
+      "Booksy Workable Sept 2026 radio PASS after v2.25.60; GitHub URL instant fill PASS on GetPoint v2.25.61",
+      "GH Econoler react-select 16/16 PASS; Personio adidas/Fairfood custom selects PASS",
+      "Lever Asobo/Cirrus card-radios partial; Ashby resume attach still open",
+      "Recruitee CV inventory gap on forms 248-251 (spontaneous variants) remains open"
     ],
     "open_gaps": [
-      "Resume file attach still pending on most Ashby/Greenhouse/Lever forms despite discovery helpers - FILL_RESUME/GET_CV_DOCUMENT live path not verified end-to-end",
-      "Real Ashby 28-field full Draft All at 900s not completed (partial 20/45); employment/relationship textareas and notice period truncation remain",
-      "Greenhouse get_field_inventory hangs (Remote 7789831003, Axon 6576640003) at 30-120s after extension reload - content-script or DOM scan perf issue",
-      "Greenhouse multi-checkbox department interest groups often unfilled (Blip, Discord, GiveDirectly pattern)",
-      "Teamtailor/Hively/Lever: phone empty after Draft All; languages combobox sidebar pending",
-      "Workable Flosum cover letter template bleed from prior form; GH French diploma combobox needs option select",
-      "MCP server process may need Cursor restart to pick up 900s start_draft_all timeout (bridge HTTP enforces floor regardless)",
-      "Cursor MCP get_field_inventory still 30s default - consider raising for heavy GH pages"
+      "Ashby/Greenhouse/Lever resume file attach end-to-end not verified despite _systemfield_resume discovery",
+      "Lever card-radio experience-years and commutable-distance fields still empty on Asobo/Cirrus",
+      "Recruitee CV required on page but absent from inventory on Augustine/Apex/Bally/UP42 (forms 248-251)",
+      "Greenhouse get_field_inventory hangs on Remote/Axon heavy pages",
+      "Veeam GH react-select screening comboboxes partial readback vs Econoler PASS"
     ],
-    "corpus_fixtures_added_july_12": [
-      "https-apply-workable-com-inatai-j-4ad1565987-apply",
-      "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-",
-      "https-fairfood-freiburg-jobs-personio-de-job-270216",
-      "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
-      "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application",
-      "https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application",
-      "https-job-boards-greenhouse-io-remotecom-jobs-7789831003",
-      "https-apply-workable-com-flosum-j-c5eab26a9d-apply"
-    ],
-    "verdict": "Campaign complete at 23:00 London. Staging 4aa67d85 / v2.25.51 ships meaningful Draft All quality fixes across Workable, Ashby, Personio, SmartRecruiters, and choice groups. Resume attach and GH inventory hang are the top follow-ups before next live batch."
+    "verdict": "Campaign complete at 23:00 London. Staging 6e5586bf / v2.25.61 ships Booksy radio fix (v2.25.60), GitHub URL profile mapping (v2.25.61), and v2.25.59 partial-fix batch. Top follow-ups: resume attach E2E, Recruitee CV inventory gap, Lever card-radio remainder, GH inventory hang."
   },
   "incident": {
     "at": "2026-07-11T08:24:00+01:00",
@@ -4749,7 +4755,7 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "23:00 London wrap complete. 96 forms reviewed; staging 4aa67d85 / v2.25.51. Top follow-ups: resume attach E2E, GH inventory hang, Real 28-field full Draft All at 900s.",
+    "verdict": "Campaign complete at 23:00 London. Staging 6e5586bf / v2.25.61 ships Booksy radio fix (v2.25.60), GitHub URL profile mapping (v2.25.61), and v2.25.59 partial-fix batch. Top follow-ups: resume attach E2E, Recruitee CV inventory gap, Lever card-radio remainder, GH inventory hang.",
     "queue_pending": 4208,
     "queue_tested": 29,
     "staging_head": "6e5586bf",
@@ -4814,7 +4820,42 @@
         "https-apply-workable-com-inatai-j-4ad1565987-apply"
       ]
     },
-    "forms_reviewed_july_12": 127
+    "forms_reviewed_july_12": 127,
+    "verification_verdicts": {
+      "booksy_workable_sept_2026_radio": {
+        "verdict": "pass",
+        "extension_version": "2.25.60",
+        "commit": "dc5b7755",
+        "note": "QA_11301620 checked yes; was FAIL on v2.25.59 (a591d1ee)"
+      },
+      "github_url_profile_mapping": {
+        "verdict": "pass",
+        "extension_version": "2.25.61",
+        "commit": "6e5586bf",
+        "live_check": "GetPoint Lever f8 urls[GitHub] -> https://github.com/tmwclaxton; pendingCount 0"
+      },
+      "greenhouse_react_select": {
+        "verdict": "pass",
+        "live_check": "Econoler 16/16 readback (French Aucune, English Bilingue, Canada auth No)"
+      },
+      "personio_custom_selects": {
+        "verdict": "pass",
+        "live_check": "adidas English C2 + Fairfood Vollzeit/LinkedIn selects"
+      },
+      "lever_card_radios": {
+        "verdict": "partial",
+        "note": "Asobo experience-years card empty; Cirrus commutable-distance field0 empty"
+      },
+      "ashby_resume_attach": {
+        "verdict": "partial_fail",
+        "note": "_systemfield_resume unfilled on AMI/Astera/Synthesia/Kindred despite discovery helpers"
+      },
+      "recruitee_cv_inventory_gap": {
+        "verdict": "open_gap",
+        "forms": "248-251",
+        "note": "Augustine/Apex/Bally/UP42 spontaneous forms: CV required on page but missing from inventory on some variants"
+      }
+    }
   },
   "user_feedback": {
     "at": "2026-07-11T09:10:00+01:00",

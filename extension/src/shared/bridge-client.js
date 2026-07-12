@@ -1,10 +1,12 @@
 import { logDebug, logInfo, logWarn } from './debug-log.js';
+import { getExtensionBrowser, isFirefoxExtension } from './extension-browser.js';
 
 const DEFAULT_BRIDGE_HOST = '127.0.0.1';
 const DEFAULT_BRIDGE_PORT = 7432;
 const RECONNECT_BASE_MS = 1000;
 const RECONNECT_MAX_MS = 30000;
 const STATUS_INTERVAL_MS = 15000;
+const FIREFOX_KEEPALIVE_ALARM = 'autocvapply-bridge-keepalive';
 
 /** @type {WebSocket | null} */
 let socket = null;
@@ -44,9 +46,13 @@ export function isLocalhostApiBase(apiBase) {
     }
 }
 
-/** Unpacked "Load unpacked" installs lack Chrome Web Store update_url. */
+/** Dev / temporary installs lack a store update_url (Chrome and Firefox). */
 export function isUnpackedDevExtension() {
-    return !chrome.runtime.getManifest().update_url;
+    try {
+        return !chrome.runtime.getManifest().update_url;
+    } catch {
+        return true;
+    }
 }
 
 export async function shouldEnableExtensionBridge() {
@@ -159,6 +165,7 @@ async function buildStatusPayload() {
         connected: socket?.readyState === WebSocket.OPEN,
         instanceId,
         instanceLabel,
+        browser: getExtensionBrowser(),
         tokenSet: Boolean(apiToken),
         apiBase: apiBase ?? null,
         activeTab,
@@ -225,7 +232,8 @@ function attachSocketHandlers(ws) {
                 type: 'hello',
                 version: 2,
                 instanceId,
-                instanceLabel,
+                instanceLabel: instanceLabel || getExtensionBrowser(),
+                browser: getExtensionBrowser(),
                 extensionVersion: chrome.runtime.getManifest().version,
             });
         });
@@ -290,9 +298,34 @@ async function connectBridge() {
     } catch (error) {
         logWarn('background', 'bridge.connect', 'Failed to open bridge WebSocket', {
             error: error instanceof Error ? error.message : error,
+            browser: getExtensionBrowser(),
         });
         scheduleReconnect();
     }
+}
+
+function configureFirefoxBridgeKeepalive() {
+    if (!isFirefoxExtension() || !chrome.alarms?.create) {
+        return;
+    }
+
+    chrome.alarms.create(FIREFOX_KEEPALIVE_ALARM, {
+        periodInMinutes: 1,
+    }).catch(() => {});
+
+    chrome.alarms.onAlarm.addListener((alarm) => {
+        if (alarm.name !== FIREFOX_KEEPALIVE_ALARM) {
+            return;
+        }
+
+        void refreshBridgeState();
+
+        if (bridgeEnabled && (!socket || socket.readyState !== WebSocket.OPEN)) {
+            void connectBridge();
+        } else if (bridgeEnabled) {
+            void pushStatus();
+        }
+    });
 }
 
 function disconnectBridge() {
@@ -344,7 +377,16 @@ export function initExtensionBridge({ resolveActiveTabId, handlers }) {
     resolveActiveTabIdFn = resolveActiveTabId;
     commandHandlers = handlers;
 
+    configureFirefoxBridgeKeepalive();
     void refreshBridgeState();
+
+    chrome.runtime.onStartup?.addListener(() => {
+        void refreshBridgeState();
+    });
+
+    chrome.runtime.onInstalled?.addListener(() => {
+        void refreshBridgeState();
+    });
 
     chrome.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local') {
