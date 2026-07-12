@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T21:32:00+01:00",
+  "updated_at": "2026-07-12T20:45:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 182,
-    "forms_reviewed_july_12": 58,
+    "forms_tested_count": 191,
+    "forms_reviewed_july_12": 67,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -3075,15 +3075,16 @@
       "url": "https://job-boards.eu.greenhouse.io/jonssonworkwear/jobs/4048773101",
       "ats": "greenhouse",
       "title": "Jonsson Workwear General Application (form 183)",
-      "result": "blocked",
-      "fields_filled": 0,
+      "result": "pass_with_notes",
+      "fields_filled": 23,
       "inventory_count": 27,
-      "pending_count": 0,
-      "reviewed_at": "2026-07-12T21:22:00+01:00",
+      "pending_count": 2,
+      "reviewed_at": "2026-07-12T20:44:00+01:00",
       "notes": [
-        "Form 183: GH EU Jonsson SA talent pool 27-field mega-form",
-        "start_draft_all BLOCKED: MCP validation snapshot.elements.17.options > 30 items (field of study has 32 options)",
-        "Fixture captured; SA EEO province/language checkboxes not tested"
+        "Form 183: GH EU Jonsson SA talent pool 27-field - RETEST after MCP options cap fix",
+        "Was blocked (field-of-study 32 options > max 30); Laravel max raised to 64",
+        "Draft All 23/27; MCP 33/49: identity + UK country + phone + employer/role + English checkbox + story + LinkedIn PASS",
+        "Gender/race SA EEO correctly sidebar eeo_clarify; DOB empty; resume pending; how-heard prose bleed on combobox"
       ]
     },
     {
@@ -3155,6 +3156,55 @@
         "14/17 MCP: headline + London address + 16/18 Yes + US located No + summary PASS",
         "Cover letter 4Subsea bleed; resume pending; age comboboxes filled via hidden CA ids"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/edgility-search/j/A25F04A38B/apply",
+      "ats": "workable",
+      "title": "Edgility VP External Relations TEACH (form 189)",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "inventory_count": 26,
+      "pending_count": 3,
+      "reviewed_at": "2026-07-12T20:38:00+01:00",
+      "fixture_id": "https-apply-workable-com-edgility-search-j-a25f04a38b-apply",
+      "notes": [
+        "Form 189: Workable Edgility 26-field mega DEI + fundraising essays",
+        "Identity split-name + phone + address + LinkedIn + summary + gender prefer-not + US auth No + start date PASS",
+        "How-heard f9, DEI ethnicity/LGBTQ/first-gen comboboxes, salary/travel/SEA textareas mostly empty",
+        "Validation This field is required; resume pending; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/flosum/j/C5EAB26A9D/apply",
+      "ats": "workable",
+      "title": "Flosum Social Media Manager (form 190)",
+      "result": "pass_with_notes",
+      "fields_filled": 15,
+      "inventory_count": 19,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:40:00+01:00",
+      "fixture_id": "https-apply-workable-com-flosum-j-c5eab26a9d-apply",
+      "notes": [
+        "Form 190: Workable Flosum 19-field social media screening - STRONG 15/19 MCP",
+        "Identity + headline + London + LinkedIn + salary 50000 + 5 essay fields PASS",
+        "Total compensation QA_11778263 textarea empty; cover letter 4Subsea bleed; resume pending"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/dane-street-llc/j/656FFB3DF3/apply",
+      "ats": "workable",
+      "title": "Dane Street Group Health QA Specialist (form 191)",
+      "result": "pass_with_notes",
+      "fields_filled": 13,
+      "inventory_count": 17,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:42:00+01:00",
+      "fixture_id": "https-apply-workable-com-dane-street-llc-j-656ffb3df3-apply",
+      "notes": [
+        "Form 191: Workable Dane Street 17-field Group Health QA remote",
+        "Draft All 12/14; MCP 13/17: identity + summary + salary 50000 + schedule essay + US auth No PASS",
+        "Related-employee f15 wrongly London England; referrer f16 filled with own name; cover 4Subsea bleed; resume pending"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3173,6 +3223,10 @@
     ]
   },
   "fixes": [
+    {
+      "id": "mcp-options-array-cap-64",
+      "summary": "Raised InventoryApplicationRequest/DraftAllApplicationRequest/DraftFieldRequest options array max from 30 to 64 so GH combobox harvest with 32+ options (Jonsson field-of-study) no longer blocks start_draft_all"
+    },
     {
       "id": "ashby-real-phone-sms-split",
       "summary": "Real Ashby phone tel vs communicationConsent radio resolve separately when data-field-path shared; tel refuses SMS prose (4aa67d85, v2.25.51)"
@@ -3486,7 +3540,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 182,
+    "forms_tested_count": 191,
     "ats_covered": [
       "ashby",
       "greenhouse",
