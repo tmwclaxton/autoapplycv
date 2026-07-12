@@ -5338,6 +5338,138 @@ const AutoCVApplyFormHeuristics = (() => {
         return optionMatchesAnswer(actual, expected);
     }
 
+    const SMART_RECRUITERS_VALUE_HOST_TAGS = new Set([
+        'spl-input',
+        'spl-textarea',
+        'spl-autocomplete',
+        'spl-phone-field',
+        'spl-checkbox',
+        'oc-input',
+        'oc-textarea',
+        'oc-phone-number',
+        'oc-location-autocomplete',
+    ]);
+
+    function isSmartRecruitersOneclickContext(element) {
+        const pageHost = element?.ownerDocument?.defaultView?.location?.hostname || '';
+
+        if (/smartrecruiters\.com/i.test(pageHost)) {
+            return true;
+        }
+
+        let current = element;
+
+        while (current) {
+            const tag = String(current.tagName || '').toLowerCase();
+
+            if (tag === 'oc-oneclick-form' || tag === 'oc-personal-information') {
+                return true;
+            }
+
+            const root = current.getRootNode?.();
+
+            if (root instanceof ShadowRoot && root.host) {
+                current = root.host;
+                continue;
+            }
+
+            break;
+        }
+
+        return false;
+    }
+
+    function readSmartRecruitersHostValue(host) {
+        let attrValue = String(host?.getAttribute?.('value') || '').trim();
+
+        if (!attrValue && host?.value != null) {
+            if (typeof host.value === 'string') {
+                attrValue = host.value.trim();
+            } else if (typeof host.value === 'object') {
+                attrValue = JSON.stringify(host.value);
+            }
+        }
+
+        if (!attrValue) {
+            return null;
+        }
+
+        if (attrValue.startsWith('{')) {
+            try {
+                const parsed = JSON.parse(attrValue);
+
+                if (typeof parsed.number === 'string' && parsed.number.trim()) {
+                    return parsed.number.trim();
+                }
+
+                if (typeof parsed.nationalNumber === 'string' && parsed.nationalNumber.trim()) {
+                    return parsed.nationalNumber.trim();
+                }
+
+                if (typeof parsed.value === 'string' && parsed.value.trim()) {
+                    return parsed.value.trim();
+                }
+
+                return null;
+            } catch {
+                return null;
+            }
+        }
+
+        return attrValue;
+    }
+
+    function isSmartRecruitersJsonStub(value) {
+        if (!String(value || '').trim().startsWith('{')) {
+            return false;
+        }
+
+        try {
+            const parsed = JSON.parse(String(value));
+
+            return Boolean(
+                parsed
+                && typeof parsed === 'object'
+                && !parsed.number
+                && !parsed.nationalNumber
+                && !parsed.value,
+            );
+        } catch {
+            return false;
+        }
+    }
+
+    function readSmartRecruitersControlValue(element) {
+        if (!element || !isSmartRecruitersOneclickContext(element)) {
+            return null;
+        }
+
+        let current = element;
+
+        while (current) {
+            const tag = String(current.tagName || '').toLowerCase();
+
+            if (SMART_RECRUITERS_VALUE_HOST_TAGS.has(tag)) {
+                const hostValue = readSmartRecruitersHostValue(current);
+
+                if (hostValue) {
+                    return hostValue;
+                }
+            }
+
+            const root = current.getRootNode?.();
+
+            if (root instanceof ShadowRoot && root.host) {
+                current = root.host;
+                continue;
+            }
+
+            break;
+        }
+
+        return null;
+    }
+
     function readSimpleFieldValue(element, fieldType) {
         if (!element) {
             return null;
@@ -5348,7 +5480,10 @@ const AutoCVApplyFormHeuristics = (() => {
         }
 
         if (element.getAttribute?.('role') === 'combobox') {
-            return readReactSelectValue(element);
+            return readReactSelectValue(element)
+                || readSmartRecruitersControlValue(element)
+                || element.value?.trim()
+                || null;
         }
 
         if (isPhoneCountryListboxButton(element)) {
@@ -5362,10 +5497,160 @@ const AutoCVApplyFormHeuristics = (() => {
         }
 
         if (fieldType === 'textarea' || element.tagName?.toLowerCase() === 'textarea') {
-            return element.value?.trim() || null;
+            return readSmartRecruitersControlValue(element)
+                || element.value?.trim()
+                || null;
         }
 
-        return element.value?.trim() || null;
+        if (fieldType === 'tel' || element.type === 'tel') {
+            const srValue = readSmartRecruitersControlValue(element);
+
+            if (srValue) {
+                return srValue;
+            }
+
+            const raw = element.value?.trim() || '';
+
+            if (raw.startsWith('{')) {
+                try {
+                    const parsed = JSON.parse(raw);
+
+                    if (typeof parsed.number === 'string' && parsed.number.trim()) {
+                        return parsed.number.trim();
+                    }
+
+                    if (typeof parsed.nationalNumber === 'string' && parsed.nationalNumber.trim()) {
+                        return parsed.nationalNumber.trim();
+                    }
+                } catch {
+                    return null;
+                }
+
+                return null;
+            }
+
+            return raw || null;
+        }
+
+        return readSmartRecruitersControlValue(element)
+            || (element.value?.trim() && !isSmartRecruitersJsonStub(element.value.trim()) ? element.value.trim() : null);
+    }
+
+    function shouldSkipReadableControl(element, skipTypes) {
+        const tag = String(element.tagName || '').toLowerCase();
+        const type = String(
+            element.type || (tag === 'textarea' ? 'textarea' : tag === 'select' ? 'select-one' : 'text'),
+        ).toLowerCase();
+        const name = element.name || '';
+        const id = element.id || '';
+        const labelBits = `${name} ${id} ${element.getAttribute('aria-label') || ''}`.toLowerCase();
+
+        if (skipTypes.has(type)) {
+            return true;
+        }
+
+        return /search|captcha|honeypot|leave this blank|csrf|_token/.test(labelBits);
+    }
+
+    function buildReadableControlRecord(element, index) {
+        const tag = String(element.tagName || '').toLowerCase();
+        const type = String(
+            element.type || (tag === 'textarea' ? 'textarea' : tag === 'select' ? 'select-one' : 'text'),
+        ).toLowerCase();
+        const name = element.name || '';
+        const id = element.id || '';
+        let value = '';
+        let checked = false;
+
+        if (type === 'checkbox' || type === 'radio') {
+            checked = Boolean(element.checked);
+            value = checked ? String(element.value || 'on') : '';
+
+            if (
+                type === 'checkbox'
+                && element.closest('[class*="_yesno_"]')
+            ) {
+                const yesNoValue = readAshbyYesNoValueForInput(element);
+
+                if (yesNoValue) {
+                    value = yesNoValue;
+                    checked = true;
+                }
+            }
+        } else if (tag === 'select') {
+            value = String(readSimpleFieldValue(element, 'select') || element.value || '');
+        } else {
+            value = String(readSimpleFieldValue(element, type) || element.value || '');
+        }
+
+        return {
+            index,
+            tag,
+            type,
+            id: id || null,
+            name: name || null,
+            value,
+            checked,
+            required: Boolean(element.required),
+            visible: element.offsetParent !== null
+                || (element.getClientRects?.().length ?? 0) > 0,
+        };
+    }
+
+    function collectReadableFieldValueControls(root = document) {
+        const skipTypes = new Set(['hidden', 'submit', 'button', 'image', 'reset', 'file']);
+        const controls = [];
+        let index = 0;
+
+        for (const element of querySelectorAllDeep(root, 'input, textarea, select')) {
+            if (shouldSkipReadableControl(element, skipTypes)) {
+                continue;
+            }
+
+            controls.push(buildReadableControlRecord(element, index));
+            index += 1;
+        }
+
+        return controls;
+    }
+
+    function collectReadableFieldValueControlsAllFrames() {
+        const controls = [];
+        let index = 0;
+        const skipTypes = new Set(['hidden', 'submit', 'button', 'image', 'reset', 'file']);
+
+        forEachIframeDocument((doc) => {
+            for (const element of querySelectorAllDeep(doc, 'input, textarea, select')) {
+                if (shouldSkipReadableControl(element, skipTypes)) {
+                    continue;
+                }
+
+                controls.push(buildReadableControlRecord(element, index));
+                index += 1;
+            }
+        });
+
+        return controls;
+    }
+
+    function summarizeReadableFieldValueControls(controls, pageUrl, pageTitle) {
+        const filled = controls.filter((control) => {
+            if (control.type === 'checkbox' || control.type === 'radio') {
+                return control.checked;
+            }
+
+            return String(control.value || '').trim() !== '';
+        });
+
+        return {
+            success: true,
+            page_url: pageUrl,
+            page_title: pageTitle,
+            count: controls.length,
+            filled_count: filled.length,
+            fill_rate: controls.length === 0 ? 0 : Number((filled.length / controls.length).toFixed(4)),
+            controls,
+        };
     }
 
     function readNativeInputGroupSelection(element, fieldType) {
@@ -7100,6 +7385,9 @@ const AutoCVApplyFormHeuristics = (() => {
         revealDeferredApplicationForm,
         readAshbyYesNoValueForInput,
         readFieldControlValue: readSimpleFieldValue,
+        collectReadableFieldValueControls,
+        collectReadableFieldValueControlsAllFrames,
+        summarizeReadableFieldValueControls,
         resolveTargetFromDom,
         setFieldValue,
         setGroupValue,

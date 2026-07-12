@@ -1347,85 +1347,18 @@ const contentMessageListener = (message, sender, sendResponse) => {
         }
 
         if (message.type === 'BRIDGE_READ_FIELD_VALUES') {
-            const skipTypes = new Set(['hidden', 'submit', 'button', 'image', 'reset', 'file']);
-            const controls = [];
+            if (typeof AutoCVApplyFormHeuristics === 'undefined') {
+                sendResponse({ success: false, error: 'Form heuristics unavailable.' });
 
-            document.querySelectorAll('input, textarea, select').forEach((element, index) => {
-                const tag = String(element.tagName || '').toLowerCase();
-                const type = String(element.type || (tag === 'textarea' ? 'textarea' : tag === 'select' ? 'select-one' : 'text')).toLowerCase();
-                const name = element.name || '';
-                const id = element.id || '';
-                const labelBits = `${name} ${id} ${element.getAttribute('aria-label') || ''}`.toLowerCase();
+                return;
+            }
 
-                if (skipTypes.has(type)) {
-                    return;
-                }
-
-                if (/search|captcha|honeypot|leave this blank|csrf|_token/.test(labelBits)) {
-                    return;
-                }
-
-                let value = '';
-                let checked = false;
-
-                if (type === 'checkbox' || type === 'radio') {
-                    checked = Boolean(element.checked);
-                    value = checked ? String(element.value || 'on') : '';
-
-                    if (
-                        type === 'checkbox'
-                        && typeof AutoCVApplyFormHeuristics !== 'undefined'
-                        && element.closest('[class*="_yesno_"]')
-                    ) {
-                        const yesNoValue = AutoCVApplyFormHeuristics.readAshbyYesNoValueForInput(element);
-
-                        if (yesNoValue) {
-                            value = yesNoValue;
-                            checked = true;
-                        }
-                    }
-                } else if (tag === 'select') {
-                    value = String(element.value || '');
-                } else if (
-                    typeof AutoCVApplyFormHeuristics !== 'undefined'
-                    && element.getAttribute?.('role') === 'combobox'
-                ) {
-                    value = AutoCVApplyFormHeuristics.readFieldControlValue(element, type) || String(element.value || '');
-                } else {
-                    value = String(element.value || '');
-                }
-
-                controls.push({
-                    index,
-                    tag,
-                    type,
-                    id: id || null,
-                    name: name || null,
-                    value,
-                    checked,
-                    required: Boolean(element.required),
-                    visible: element.offsetParent !== null
-                        || (element.getClientRects?.().length ?? 0) > 0,
-                });
-            });
-
-            const filled = controls.filter((control) => {
-                if (control.type === 'checkbox' || control.type === 'radio') {
-                    return control.checked;
-                }
-
-                return String(control.value || '').trim() !== '';
-            });
-
-            sendResponse({
-                success: true,
-                page_url: window.location.href.split('?')[0],
-                page_title: document.title || '',
-                count: controls.length,
-                filled_count: filled.length,
-                fill_rate: controls.length === 0 ? 0 : Number((filled.length / controls.length).toFixed(4)),
+            const controls = AutoCVApplyFormHeuristics.collectReadableFieldValueControlsAllFrames();
+            sendResponse(AutoCVApplyFormHeuristics.summarizeReadableFieldValueControls(
                 controls,
-            });
+                window.location.href.split('?')[0],
+                document.title || '',
+            ));
 
             return;
         }
