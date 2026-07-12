@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T15:42:00+01:00",
+  "updated_at": "2026-07-12T16:05:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.41",
   "incident": {
@@ -1185,18 +1185,34 @@
       "url": "https://jobs.ashbyhq.com/synthesia/eb06b813-b691-45fa-884e-abc06c674390/application",
       "ats": "ashby",
       "title": "Synthesia Product Designer Growth",
-      "result": "pass_with_notes",
-      "fields_filled": 8,
+      "result": "pass_after_fix",
+      "fields_filled": 9,
       "inventory_count": 11,
-      "reviewed_at": "2026-07-12T15:42:00+01:00",
+      "reviewed_at": "2026-07-12T16:00:00+01:00",
       "fixture_id": "https-jobs-ashbyhq-com-synthesia-eb06b813-b691-45fa-884e-abc06c674390-applicatio",
       "notes": [
-        "Work-auth Yes/No button radios: draft_all logs filled:true but hidden checkbox inputs stay unchecked in read_field_values (verify false positive)",
+        "Ashby Yes/No verify fixed: isAshbyYesNoCommitted + read_field_values reports button selection (No shows value=No, checked=true)",
         "Identity/LinkedIn/portfolio/location London/LLM textarea PASS; resume + portfolio password pending",
         "Clarifying mapping fix (51f61e96) not exercised - no dropdown clarifying fields on this form",
         "Corpus: https-jobs-ashbyhq-com-synthesia-eb06b813-b691-45fa-884e-abc06c674390-applicatio"
       ]
-    }
+    },
+    {
+      "url": "https://jobs.lever.co/matchgroup/83ecb51f-033d-4c9b-8fcb-81a7052ff4dd/apply",
+      "ats": "lever",
+      "title": "Match Group Social Content Lead",
+      "result": "pass_with_notes",
+      "fields_filled": 20,
+      "inventory_count": 21,
+      "reviewed_at": "2026-07-12T16:05:00+01:00",
+      "fixture_id": "https-jobs-lever-co-matchgroup-83ecb51f-033d-4c9b-8fcb-81a7052ff4dd-apply",
+      "notes": [
+        "20/21 filled; resume attached; identity/URLs/phone/location PASS",
+        "US work auth No + future sponsorship No PASS; LA relocate willing + hybrid Yes PASS",
+        "EEO ethnicity/gender/LGBTQ prefer-not-disclose PASS; pronouns He/him checkbox + textarea PASS",
+        "Clarifying mapping not tested - pronouns are checkboxes not sidebar clarifying dropdown",
+        "Corpus: https-jobs-lever-co-matchgroup-83ecb51f-033d-4c9b-8fcb-81a7052ff4dd-apply"
+      ]
   ],
   "fixes": [
     {
@@ -1382,6 +1398,10 @@
     {
       "id": "clarifying-answer-option-mapping",
       "summary": "Sidebar Save & fill maps clarifying prose to allowed options via deterministic match then draft-field LLM (51f61e96)"
+    },
+    {
+      "id": "ashby-yesno-commit-verify",
+      "summary": "Ashby Yes/No uses isAshbyYesNoCommitted (button _active_ + checkbox semantics); read_field_values reports No without false empty"
     }
   ],
   "remaining_gaps": [
@@ -1423,7 +1443,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 68,
+    "forms_tested_count": 69,
     "ats_covered": [
       "ashby",
       "greenhouse",
