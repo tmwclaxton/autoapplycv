@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 167,
-    "forms_reviewed_july_12": 43,
+    "forms_tested_count": 168,
+    "forms_reviewed_july_12": 44,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -2860,6 +2860,21 @@
         "Identity + LinkedIn PASS; German comboboxes mostly empty in MCP read",
         "Work-auth field bleed (United Kingdom); EUR salary unfilled; resume pending"
       ]
+    },
+    {
+      "url": "https://allright.recruitee.com/o/online-english-teacher-for-kids/c/new",
+      "ats": "recruitee",
+      "title": "AllRight Online English Teacher (form 169)",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 16,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:35:00+01:00",
+      "notes": [
+        "Form 169: Recruitee AllRight ESL teacher 16-field",
+        "Identity + degree No + ESL cert No + no teaching experience PASS",
+        "DOB/residence/languages unfilled; already applied banner"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3191,7 +3206,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 167,
+    "forms_tested_count": 168,
     "ats_covered": [
       "ashby",
       "greenhouse",
