@@ -824,6 +824,11 @@ assert(
 );
 
 assert(
+    !/NaN/.test(structuredSalary) && /45,000/.test(structuredSalary),
+    'structured salary should parse formatted profile amounts without NaN',
+);
+
+assert(
     isEmployerScreeningTrapLabel("What is Devon's favourite fruit?"),
     'Devon fruit should be a screening trap label',
 );

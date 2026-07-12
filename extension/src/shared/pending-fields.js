@@ -789,6 +789,25 @@ export function shouldClarifyLocationCommute(field, answer, profileData) {
     return false;
 }
 
+function parseSalaryAmount(value) {
+    const raw = String(value ?? '').trim();
+
+    if (!raw) {
+        return null;
+    }
+
+    if (/^\d+$/.test(raw)) {
+        const parsed = Number.parseInt(raw, 10);
+
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    const cleaned = raw.replace(/[^\d.]/g, '');
+    const parsed = Number.parseFloat(cleaned);
+
+    return Number.isFinite(parsed) ? parsed : null;
+}
+
 export function formatStructuredSalaryAnswer(label, answer, profileData) {
     let raw = String(answer ?? '').trim();
 
@@ -812,15 +831,17 @@ export function formatStructuredSalaryAnswer(label, answer, profileData) {
 
     const yearly = readProfileValue(profileData, 'application_settings.expected_salary_yearly');
     const monthly = readProfileValue(profileData, 'application_settings.expected_salary_monthly');
-    const numeric = /^\d+$/.test(raw) ? raw : (yearly || monthly || '');
+    const rawAmount = /^\d+$/.test(raw) ? parseSalaryAmount(raw) : null;
+    const yearlyAmount = parseSalaryAmount(yearly);
+    const monthlyAmount = parseSalaryAmount(monthly);
     const parts = ['Permanent employment contract', 'Gross'];
 
-    if (yearly) {
-        parts.push(`GBP ${Number(yearly).toLocaleString('en-GB')} per year`);
-    } else if (monthly) {
-        parts.push(`GBP ${Number(monthly).toLocaleString('en-GB')} per month`);
-    } else if (numeric) {
-        parts.push(`GBP ${Number(numeric).toLocaleString('en-GB')}`);
+    if (yearlyAmount != null) {
+        parts.push(`GBP ${yearlyAmount.toLocaleString('en-GB')} per year`);
+    } else if (monthlyAmount != null) {
+        parts.push(`GBP ${monthlyAmount.toLocaleString('en-GB')} per month`);
+    } else if (rawAmount != null) {
+        parts.push(`GBP ${rawAmount.toLocaleString('en-GB')}`);
     }
 
     return parts.join('; ');

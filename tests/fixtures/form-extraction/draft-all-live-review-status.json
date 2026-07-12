@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 153,
+    "forms_tested_count": 156,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2636,6 +2636,50 @@
         "Match competence Yes + identity + CV S3 upload + cover letter PASS",
         "Cover letter still references 4Subsea from prior context"
       ]
+    },
+    {
+      "url": "https://advancy.recruitee.com/o/sydney-strategy-consultant-1-3-years-experience/c/new",
+      "ats": "recruitee",
+      "title": "Advancy Sydney Strategy Consultant (form 154)",
+      "result": "pass_with_notes",
+      "fields_filled": 3,
+      "inventory_count": 3,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-13T01:25:00+01:00",
+      "notes": [
+        "Form 154: Recruitee Advancy Sydney truncated already-applied state",
+        "Identity 3/3 PASS only; resume/questions hidden by prior application"
+      ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/ecoworks/jobs/4166910101",
+      "ats": "greenhouse",
+      "title": "ecoworks Initiativbewerbung (form 155)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 10,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-13T01:30:00+01:00",
+      "notes": [
+        "Form 155: GH EU ecoworks German open app 10-field strong",
+        "Identity + country + LinkedIn + website + GDPR consent PASS",
+        "Lebenslauf pending; optional retention consent unfilled"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/airrack/j/4644A8699E/apply",
+      "ats": "workable",
+      "title": "Airrack Short-Form Producer (form 156)",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 9,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-13T01:40:00+01:00",
+      "notes": [
+        "Form 156: Workable Airrack producer 9-field video required",
+        "Identity + address + summary PASS; 1 clarifying Q for video link",
+        "Resume pending; video URL correctly left for user input"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2967,7 +3011,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 153,
+    "forms_tested_count": 156,
     "ats_covered": [
       "ashby",
       "greenhouse",
