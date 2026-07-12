@@ -135,6 +135,10 @@ export function partitionAgreementCheckboxFields(fields) {
 /**
  * Auto-decline voluntary marketing / future-jobs opt-ins before LLM and memo paths.
  */
+export function filterMarketingConsentPendingFields(pendingFields = []) {
+    return (pendingFields || []).filter((field) => !isMarketingOrFutureConsentField(field));
+}
+
 export function partitionMarketingConsentFields(fields) {
     const marketingConsentAnswers = [];
     const remainingFields = [];

@@ -57,6 +57,7 @@ import {
     buildDraftAllApplyPlan,
     partitionDraftAllBatchAnswers,
 } from './draft-all-pipeline.js';
+import { filterMarketingConsentPendingFields } from './draft-all/consent-fields.js';
 import { requestDraftAllStream, requestDraftField, requestAssistChatStream, requestFieldInventory, requestJobContext } from './draft-all-stream.js';
 import {
     appendDraftChatQueueEntry,
@@ -1406,6 +1407,9 @@ async function applyPostDraftValidation(tabId, formFrameId, pendingFields, messa
         pendingCount = nextPendingFields.length;
         await savePendingFields(tabId, nextPendingFields);
     }
+
+    nextPendingFields = filterMarketingConsentPendingFields(nextPendingFields);
+    pendingCount = nextPendingFields.length;
 
     if (validationScan.hasErrors) {
         const errorPreview = validationScan.validationErrors.slice(0, 2).join('; ')

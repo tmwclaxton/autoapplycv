@@ -1202,8 +1202,20 @@ const contentMessageListener = (message, sender, sendResponse) => {
                 return new Promise((resolve) => window.setTimeout(resolve, humanDelayMs(minMs, maxMs)));
             }
 
+            function shouldClickRefBeforeBatchApply(answer) {
+                const fieldType = String(answer?.field_type || answer?.dom?.type || '').toLowerCase();
+
+                // Native selects/radios/checkboxes lose programmatic fills after a pre-click
+                // (Personio future-jobs consent, Greenhouse Yes/No selects, etc.).
+                if (['select', 'select-one', 'radio', 'checkbox', 'range'].includes(fieldType)) {
+                    return false;
+                }
+
+                return Boolean(answer?.ref && typeof AutoCVApplyFieldInventory !== 'undefined');
+            }
+
             async function applySingleAnswer(answer) {
-                if (answer.ref && typeof AutoCVApplyFieldInventory !== 'undefined') {
+                if (shouldClickRefBeforeBatchApply(answer)) {
                     AutoCVApplyFieldInventory.clickRefAllFrames(document, answer.ref);
                     await humanPause(120, 260);
                 }

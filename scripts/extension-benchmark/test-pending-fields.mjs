@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import {
     isElectronicSignatureField,
     isMarketingOrFutureConsentField,
+    filterMarketingConsentPendingFields,
     partitionElectronicSignatureFields,
     partitionMarketingConsentFields,
     resolveElectronicSignatureAnswer,
@@ -1420,6 +1421,24 @@ const cenoscoLlmBatch = partitionBatchAnswers(
 assert(
     cenoscoLlmBatch.toApply.length === 0 && cenoscoLlmBatch.pending.length === 0,
     'LLM Yes on Cenosco retention select must not be auto-applied or prompted',
+);
+
+assert(
+    filterMarketingConsentPendingFields([
+        {
+            ref: 'f32',
+            label: cenoscoRetentionField.label,
+            field_type: 'select',
+            reason: 'missing_answer',
+        },
+        {
+            ref: 'f0',
+            label: 'first name',
+            field_type: 'text',
+            reason: 'missing_answer',
+        },
+    ]).length === 1,
+    'filterMarketingConsentPendingFields must strip Cenosco retention from sidebar pending',
 );
 
 const gitlabSponsorshipLabel = 'will you now or in the future require sponsorship for a visa to remain in your current location?';
