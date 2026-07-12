@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T15:15:00+01:00",
+  "updated_at": "2026-07-12T15:42:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.41",
   "incident": {
@@ -1148,7 +1148,9 @@
       "notes": [
         "Boston/Seattle 4-day onsite relocate was wrongly Yes; fixed location_clarify for UK profiles",
         "Export compliance deferred to screening_clarify for UK (was optimistic Yes)",
-        "US auth/sponsorship/identity verification No PASS; EEO deferred; resume pending",
+        "US auth/sponsorship/identity verification No PASS after v2.25.41 combobox commit fix",
+        "Relocate Yes + 18+ Yes + employed No comboboxes now stick in read_field_values",
+        "EEO deferred; resume pending",
         "Corpus: https-job-boards-greenhouse-io-axon-jobs-6576640003"
       ]
     },
@@ -1177,6 +1179,22 @@
         "Identity/UK country/work eligibility filled; pronouns/brighthire/consent/EEO pending",
         "Resume/cover letter attached from prior session; GDPR demographic checkbox pending",
         "Corpus: https-job-boards-greenhouse-io-remotecom-jobs-7789831003"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/synthesia/eb06b813-b691-45fa-884e-abc06c674390/application",
+      "ats": "ashby",
+      "title": "Synthesia Product Designer Growth",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 11,
+      "reviewed_at": "2026-07-12T15:42:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-synthesia-eb06b813-b691-45fa-884e-abc06c674390-applicatio",
+      "notes": [
+        "Work-auth Yes/No button radios: draft_all logs filled:true but hidden checkbox inputs stay unchecked in read_field_values (verify false positive)",
+        "Identity/LinkedIn/portfolio/location London/LLM textarea PASS; resume + portfolio password pending",
+        "Clarifying mapping fix (51f61e96) not exercised - no dropdown clarifying fields on this form",
+        "Corpus: https-jobs-ashbyhq-com-synthesia-eb06b813-b691-45fa-884e-abc06c674390-applicatio"
       ]
     }
   ],
@@ -1356,6 +1374,14 @@
     {
       "id": "combobox-option-harvest-inventory",
       "summary": "Lazy per-combobox option harvest during inventory; scoped aria-controls listbox; options flow to Draft All LLM schema"
+    },
+    {
+      "id": "combobox-commit-persistence",
+      "summary": "react-select commits via mousedown-first + close menus between fields; removed DOM-only false-positive fallback (v2.25.40-41)"
+    },
+    {
+      "id": "clarifying-answer-option-mapping",
+      "summary": "Sidebar Save & fill maps clarifying prose to allowed options via deterministic match then draft-field LLM (51f61e96)"
     }
   ],
   "remaining_gaps": [
@@ -1397,7 +1423,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 67,
+    "forms_tested_count": 68,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1453,7 +1479,8 @@
         "https-job-boards-greenhouse-io-trueanomalyinc-jobs-5107218007",
         "https-job-boards-greenhouse-io-formhealth-jobs-5248852008",
         "https-job-boards-greenhouse-io-axon-jobs-6576640003",
-        "https-job-boards-greenhouse-io-remotecom-jobs-7789831003"
+        "https-job-boards-greenhouse-io-remotecom-jobs-7789831003",
+        "https-jobs-ashbyhq-com-synthesia-eb06b813-b691-45fa-884e-abc06c674390-applicatio"
       ]
     }
   },
