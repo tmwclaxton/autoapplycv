@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 140,
+    "forms_tested_count": 142,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2442,6 +2442,36 @@
         "How-did-you-hear got essay prose not select option; other languages unfilled",
         "Coconut VA queue URL dead (not_found); resume + Zeugnisse pending; submit not clicked"
       ]
+    },
+    {
+      "url": "https://boards.eu.greenhouse.io/charleshurst/jobs/4817034101",
+      "ats": "greenhouse",
+      "title": "Charles Hurst GH EU (form 141 skipped)",
+      "result": "skipped_closed",
+      "fields_filled": 0,
+      "inventory_count": 0,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T23:30:00+01:00",
+      "notes": [
+        "Form 141 skipped: GH EU Charles Hurst queue URL redirects error=true",
+        "Both boards.eu and job-boards.eu variants failed; no apply form rendered"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/crewbloom/j/5612FD042A/apply",
+      "ats": "workable",
+      "title": "CrewBloom Data Entry Specialist (form 142)",
+      "result": "pass_with_notes",
+      "fields_filled": 24,
+      "inventory_count": 36,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T23:35:00+01:00",
+      "notes": [
+        "Form 142: Workable CrewBloom 36-field BPO contractor application",
+        "Identity + skill/tools essays + hourly USD rates + screening radios PASS",
+        "WhatsApp empty; 4 device/speed file uploads + video intro unfilled",
+        "Validation error required field; resume pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2773,7 +2803,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 140,
+    "forms_tested_count": 142,
     "ats_covered": [
       "ashby",
       "greenhouse",
