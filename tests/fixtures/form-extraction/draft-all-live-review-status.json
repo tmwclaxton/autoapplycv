@@ -2078,6 +2078,22 @@
         "USD salary f13 sidebar missing_answer (profile GBP); resume not attached; submit not clicked",
         "Edge case: do-not-use-AI personality test - correct to leave pending"
       ]
+    },
+    {
+      "url": "https://jobs.lever.co/getpoint/4cdeaefb-0ee7-44bb-be52-d051a23acda4/apply",
+      "ats": "lever",
+      "title": "GetPoint Senior React Native Engineer (form 118)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 11,
+      "pending_count": 2,
+      "reviewed_at": "2026-07-12T20:05:00+01:00",
+      "notes": [
+        "Form 118: identity name/email/phone E.164 + company + LinkedIn/portfolio PASS",
+        "GitHub required f8 filled https://github.com/tmwclaxton (sidebar briefly pending then landed)",
+        "Twitter empty sidebar missing_answer correct; location combobox empty; resume not attached",
+        "Submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
