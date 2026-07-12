@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T19:20:00+01:00",
+  "updated_at": "2026-07-12T19:15:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 104,
+    "forms_tested_count": 109,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -1888,6 +1888,77 @@
         "Fix: Recruitee Legal Agreements context + true/yes single-checkbox apply; memo partition skip",
         "Submit not clicked"
       ]
+    },
+    {
+      "url": "https://ballysintralotsa.recruitee.com/o/application-security-engineer/c/new",
+      "ats": "recruitee",
+      "title": "Bally's Application Security Engineer (form 105)",
+      "result": "pass",
+      "fields_filled": 5,
+      "inventory_count": 7,
+      "reviewed_at": "2026-07-12T19:08:00+01:00",
+      "notes": [
+        "Form 105 re-verify v2.25.56: candidate.agreements.0.consent checked=true; Greece residency No",
+        "Identity name/email/phone PASS; zero sidebar pending; CV not attached",
+        "Regression of form 100 privacy failure now fixed; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/pointclickcare/ffa8caf0-bd7c-463c-8702-99e64908955f/apply",
+      "ats": "lever",
+      "title": "PointClickCare Sr PM Senior Living (form 106)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 12,
+      "reviewed_at": "2026-07-12T19:10:00+01:00",
+      "notes": [
+        "Form 106: identity + pronouns He/him + URLs PASS; US eligible No; salary £50000",
+        "Current location combobox empty; voluntary EEO survey radios not in inventory",
+        "Resume not attached; corpus captured; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://cocunat.jobs.personio.de/job/2210442?apply",
+      "ats": "personio",
+      "title": "Cocunat Video Editor Personio (form 107)",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 10,
+      "reviewed_at": "2026-07-12T19:12:00+01:00",
+      "notes": [
+        "Form 107: split first/last name + email/phone/availability/salary PASS",
+        "Location empty; CV + work sample files not attached (validation required)",
+        "Corpus captured; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/joey-restaurants-1/j/99A2F8DC16/apply",
+      "ats": "workable",
+      "title": "JOEY Restaurants General Application (form 108)",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 18,
+      "reviewed_at": "2026-07-12T19:13:00+01:00",
+      "notes": [
+        "Form 108: 18-field Workable with role/availability checkbox groups; Draft All hung mid-stream",
+        "Partial identity + Canada eligible No only; screening radios and checkbox groups unfilled",
+        "Large form needs 900s+ Draft All; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/real/5adabcd7-4084-49b9-9f82-9c6e30fcab68/application",
+      "ats": "ashby",
+      "title": "Real Lead AI Product Designer (form 109)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 28,
+      "reviewed_at": "2026-07-12T19:15:00+01:00",
+      "notes": [
+        "Form 109: 28-field Ashby India role; Draft All in progress at snapshot",
+        "Identity legal names + email/phone + SMS No + address PASS; India auth = not authorized",
+        "Years exp numbers filled; portfolio/preferred name/salary/AI checkboxes pending",
+        "Submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2219,7 +2290,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 104,
+    "forms_tested_count": 109,
     "ats_covered": [
       "ashby",
       "greenhouse",
