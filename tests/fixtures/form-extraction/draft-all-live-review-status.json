@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 101,
+    "forms_tested_count": 103,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -1857,6 +1857,21 @@
         "Identity/radios filled; 1 sidebar pending salary only; CV/cover letter files not attached",
         "Regression: agreement-checkbox-consent.test.mjs PASS; submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/synthesia/dcc970b0-9043-4fc6-b628-3b8dad021c84/application",
+      "ats": "ashby",
+      "title": "Synthesia Webflow Developer (form 103)",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "inventory_count": 11,
+      "reviewed_at": "2026-07-12T19:25:00+01:00",
+      "notes": [
+        "Form 103: identity name/email/LinkedIn PASS; location London combobox PASS",
+        "Visa/auth radios all No PASS; websites textarea LLM PASS; APIs textarea PASS",
+        "Custom JS textarea f9 empty after draft; resume not attached; Webflow experience No (profile honest)",
+        "Submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2188,7 +2203,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 101,
+    "forms_tested_count": 103,
     "ats_covered": [
       "ashby",
       "greenhouse",
