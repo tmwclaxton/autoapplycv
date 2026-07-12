@@ -2404,6 +2404,10 @@ export function shouldSaveToApplicationAnswers(field, mapping) {
         return false;
     }
 
+    if (isAgreementCheckboxField(field)) {
+        return false;
+    }
+
     if (isMarketingOrFutureConsentField(field)) {
         return false;
     }

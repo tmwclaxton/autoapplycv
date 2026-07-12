@@ -27,6 +27,29 @@ function marketingConsentFieldOptions(field) {
         .filter((option) => option !== '');
 }
 
+function agreementCheckboxFieldText(field) {
+    const label = String(field?.label || field?.question || '');
+    const context = String(field?.context || '');
+    const domName = String(field?.dom?.name || '');
+    const optionsText = Array.isArray(field?.options) ? field.options.join(' ') : '';
+
+    return normalizeQuestionLabel(`${label} ${context} ${domName} ${optionsText}`);
+}
+
+function isTechnicalCheckboxOptionValue(option) {
+    const normalized = String(option ?? '').trim().toLowerCase();
+
+    return normalized === ''
+        || normalized === 'false'
+        || normalized === 'true'
+        || normalized === 'on'
+        || normalized === 'off';
+}
+
+function isRecruiteeAgreementConsentField(field) {
+    return /candidate\.agreements\.\d+\.consent/i.test(String(field?.dom?.name || ''));
+}
+
 function findMarketingConsentDeclineOption(options) {
     return options.find((option) => (
         /^(no|n|false)\b/i.test(option)
@@ -76,9 +99,11 @@ export function isAgreementCheckboxField(field) {
         return false;
     }
 
-    const label = String(field.label || field.question || '');
-    const optionsText = Array.isArray(field.options) ? field.options.join(' ') : '';
-    const text = normalizeQuestionLabel(`${label} ${optionsText}`);
+    if (isRecruiteeAgreementConsentField(field)) {
+        return !isMarketingOrFutureConsentField(field);
+    }
+
+    const text = agreementCheckboxFieldText(field);
 
     if (!text) {
         return false;
@@ -88,7 +113,7 @@ export function isAgreementCheckboxField(field) {
         return false;
     }
 
-    return /\b(i certify|i have read|i understand|i agree|applicant statement|terms (?:and|&) conditions|privacy policy|acknowledge|true complete and correct|wyrażam zgodę|polityk[aę] prywatności)\b/.test(text)
+    return /\b(i certify|i have read|read and understood|hereby confirm|i understand|i agree|i accept|accept the use of my data|applicant statement|terms (?:and|&) conditions|privacy policy|legal agreement|acknowledge|true complete and correct|wyrażam zgodę|polityk[aę] prywatności)\b/.test(text)
         && !/\bprzyszł/.test(text);
 }
 
@@ -102,10 +127,18 @@ export function resolveAgreementCheckboxAnswer(field) {
         .filter((option) => option !== '');
 
     const affirmative = options.find((option) => (
-        /^(yes\b|i (?:agree|certify|have read|understand|accept|consent|provide))/i.test(option)
+        /^(yes\b|i (?:agree|certify|have read|understand|accept|consent|provide|hereby confirm))/i.test(option)
     ));
 
-    return affirmative || options[0] || 'yes';
+    if (affirmative) {
+        return affirmative;
+    }
+
+    if (options.length === 0 || options.every(isTechnicalCheckboxOptionValue)) {
+        return 'yes';
+    }
+
+    return options[0] || 'yes';
 }
 
 export function partitionAgreementCheckboxFields(fields) {
@@ -134,9 +167,13 @@ export function partitionAgreementCheckboxFields(fields) {
 
 /**
  * Auto-decline voluntary marketing / future-jobs opt-ins before LLM and memo paths.
+ * Required privacy/terms agreement checkboxes are handled deterministically and
+ * should never surface as sidebar clarifying questions.
  */
 export function filterMarketingConsentPendingFields(pendingFields = []) {
-    return (pendingFields || []).filter((field) => !isMarketingOrFutureConsentField(field));
+    return (pendingFields || []).filter((field) => (
+        !isMarketingOrFutureConsentField(field) && !isAgreementCheckboxField(field)
+    ));
 }
 
 export function partitionMarketingConsentFields(fields) {

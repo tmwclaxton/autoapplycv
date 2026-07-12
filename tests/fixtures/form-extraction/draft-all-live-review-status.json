@@ -3,9 +3,9 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T22:45:00+01:00",
+  "updated_at": "2026-07-12T19:20:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
-  "extension_version": "2.25.53",
+  "extension_version": "2.25.54",
   "campaign_status": "resumed",
   "premature_wrap": {
     "at": "2026-07-12T18:30:00+01:00",
@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 97,
+    "forms_tested_count": 101,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -1773,6 +1773,74 @@
         "Regression: choice-group-inventory.test.mjs highlight test PASS; extension reloaded v2.25.53",
         "Live inventory 16 fields in 90s; highlight visual re-verify needs sidebar open; submit not clicked"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/hadley-designs/j/E2D11F1EAD/apply/",
+      "ats": "workable",
+      "title": "Hadley Designs Director of TA (form 98)",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 16,
+      "reviewed_at": "2026-07-12T19:00:00+01:00",
+      "fixture_id": "https-apply-workable-com-hadley-designs-j-e2d11f1ead-apply",
+      "notes": [
+        "Form 98: identity first/last/email/phone/headline/address PASS; summary PASS",
+        "why work Hadley textarea LLM PASS; hourly rate 30; US central hours Yes PASS",
+        "Personality/culture external assessment fields empty (expected sidebar pending f12)",
+        "Cover letter Aignostics JD bleed; resume not attached; duplicate phone inventory f4+f15",
+        "Corpus captured; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/paradox/7282c9d0-15e8-464a-a0d5-aec06a9fb39f/application",
+      "ats": "ashby",
+      "title": "Paradox Talent Network (form 99)",
+      "result": "pass_with_notes",
+      "fields_filled": 29,
+      "inventory_count": 31,
+      "reviewed_at": "2026-07-12T19:02:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-paradox-7282c9d0-15e8-464a-a0d5-aec06a9fb39f-application",
+      "notes": [
+        "Form 99: Draft All 29/31; name/email/phone/LinkedIn/GitHub PASS",
+        "Multi checkbox groups (contract type, working prefs, studios) filled",
+        "Ashby combobox nationality/residence set United Kingdom",
+        "Long-form LLM textareas Paradox-specific PASS; resume file not attached",
+        "Corpus captured; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://ballysintralotsa.recruitee.com/o/application-security-engineer/c/new",
+      "ats": "recruitee",
+      "title": "Bally's Intralot Application Security Engineer (form 100)",
+      "result": "pass_with_notes",
+      "fields_filled": 4,
+      "inventory_count": 7,
+      "reviewed_at": "2026-07-12T19:05:00+01:00",
+      "fixture_id": "web-ballysintralotsa-recruitee-com-application-security-engineer",
+      "notes": [
+        "Form 100: identity name/email/phone PASS; Greece residency No PASS",
+        "Privacy policy consent checkbox f6 NOT checked after Draft All - investigate Recruitee agreements.0.consent fill",
+        "CV required not attached; page shows prior-application banner (no submit this session)",
+        "Submit not clicked"
+      ]
+    },
+    {
+      "url": "https://jobs.lever.co/myob-2/86533798-93b8-4f44-9269-391f952db48f/apply",
+      "ats": "lever",
+      "title": "MYOB Senior Product Manager (form 101)",
+      "result": "pass_with_notes",
+      "fields_filled": 15,
+      "inventory_count": 31,
+      "reviewed_at": "2026-07-12T19:12:00+01:00",
+      "fixture_id": "https-jobs-lever-co-myob-2-86533798-93b8-4f44-9269-391f952db48f-apply",
+      "notes": [
+        "Form 101: identity name/email/phone/org/URLs PASS; pronouns He/him PASS",
+        "Preferred first/surname PASS; work rights Do not hold valid working rights PASS",
+        "Gender Prefer not to disclose PASS; London in elsewhere-country text PASS",
+        "Lever card custom <select> fields mostly still Select... (heard about, salary, country, city, start, consent, criminal) - fill gap",
+        "2 sidebar pending: salary expectations missing_answer; disciplined/dismissed prior_employer_contact",
+        "Corpus captured; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2104,7 +2172,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 97,
+    "forms_tested_count": 101,
     "ats_covered": [
       "ashby",
       "greenhouse",
