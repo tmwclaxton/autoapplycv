@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T20:59:00+01:00",
+  "updated_at": "2026-07-12T21:12:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 178,
-    "forms_reviewed_july_12": 54,
+    "forms_tested_count": 181,
+    "forms_reviewed_july_12": 57,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -3055,6 +3055,21 @@
         "UK nationality, 18+ Yes, referrer No, edu degree No, teaching <1yr, 20hr NY Yes",
         "Onboarding 2 days; how-heard + legal checkboxes unfilled; already-applied"
       ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/thequalitygroupgmbh1/jobs/4841800101",
+      "ats": "greenhouse",
+      "title": "The Quality Group Planning Intern (form 182)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 11,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T21:16:00+01:00",
+      "notes": [
+        "Form 182: GH EU TQG German Planning Intern 11-field More Nutrition",
+        "Identity + salary £50000 (no NaN) + notes essay + GDPR retention checkbox PASS",
+        "Start date empty; resume pending; bilingual DE/EN salary labels"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3386,7 +3401,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 178,
+    "forms_tested_count": 181,
     "ats_covered": [
       "ashby",
       "greenhouse",
