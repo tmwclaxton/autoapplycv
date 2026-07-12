@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 142,
+    "forms_tested_count": 144,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2472,6 +2472,36 @@
         "WhatsApp empty; 4 device/speed file uploads + video intro unfilled",
         "Validation error required field; resume pending; submit not clicked"
       ]
+    },
+    {
+      "url": "https://boards.eu.greenhouse.io/cyclepharmaceuticals/jobs/4789426101",
+      "ats": "greenhouse",
+      "title": "Cycle Pharmaceuticals GH EU (form 143 skipped)",
+      "result": "skipped_closed",
+      "fields_filled": 0,
+      "inventory_count": 0,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T23:40:00+01:00",
+      "notes": [
+        "Form 143 skipped: GH EU Cycle Pharmaceuticals queue URL redirects error=true",
+        "No apply form rendered; burned queue URL"
+      ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/agentis-capital-advisors/f87ed245-5038-44bc-a2c9-4febc0faefd1/application",
+      "ats": "ashby",
+      "title": "Agentis VP Co-Investment Advisory (form 144)",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 12,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T23:45:00+01:00",
+      "notes": [
+        "Form 144: Ashby Agentis 12-field VP finance advisory application",
+        "Identity + London address + city combobox + LinkedIn PASS",
+        "US work permit No honest; phone number empty on number input",
+        "Start/experience/location radios unfilled; combined resume pending"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2803,7 +2833,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 142,
+    "forms_tested_count": 144,
     "ats_covered": [
       "ashby",
       "greenhouse",
