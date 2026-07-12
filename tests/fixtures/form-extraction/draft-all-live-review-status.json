@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 138,
+    "forms_tested_count": 139,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2410,6 +2410,22 @@
         "Anglais language + CDI contract checkbox filled",
         "CV file missing from inventory; resume attach pending; submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/abridge/b8206fdb-4d85-472c-bd8f-7c7a2dcbfa69/application",
+      "ats": "ashby",
+      "title": "Abridge Staff AppSec Engineer (form 139)",
+      "result": "pass_with_notes",
+      "fields_filled": 21,
+      "inventory_count": 23,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T23:15:00+01:00",
+      "notes": [
+        "Form 139: Ashby Abridge 23-field US AppSec + EEO application",
+        "Strong pass 21/23: identity, LinkedIn, US auth No, why-Abridge essay",
+        "SAST/DAST Yes + security 1-2y; EEO prefer-not-to-answer batch PASS",
+        "Preferred name unfilled; resume pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2741,7 +2757,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 138,
+    "forms_tested_count": 139,
     "ats_covered": [
       "ashby",
       "greenhouse",
