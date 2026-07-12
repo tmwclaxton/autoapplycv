@@ -3,9 +3,9 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T20:25:00+01:00",
+  "updated_at": "2026-07-12T20:35:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
-  "extension_version": "2.25.44",
+  "extension_version": "2.25.45",
   "incident": {
     "at": "2026-07-11T08:24:00+01:00",
     "severity": "Teamtailor Aignostics Draft All post-validation clicked Apply/Submit and created a real application (thanks URL).",
@@ -1420,10 +1420,29 @@
       "fixture_id": "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-",
       "notes": [
         "Draft All 9/13 on oneclick-ui; 0 sidebar pending after e4ad56ed sidebar filter",
-        "Identity/CV/social/message/consent drafted; read_field_values returns 0 controls (SR shadow/React)",
+        "Identity/CV/social/message/consent drafted; read_field_values now 8/12 after 9541efe5 shadow DOM fix",
+        "Phone empty on SR oneclick tel; LinkedIn/Facebook/Twitter optional left blank",
         "Skipped queue: FanDuel 7909041 redirected to careers (closed); Pale Blue Dot Recruitee burned duplicate",
         "No validation errors triggered; submit not clicked",
         "Corpus: https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-"
+      ]
+    },
+    {
+      "url": "https://vekst.teamtailor.com/jobs/2848071/applications/new",
+      "ats": "teamtailor",
+      "title": "Vekst Spontanansökan",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 13,
+      "reviewed_at": "2026-07-12T20:35:00+01:00",
+      "fixture_id": "https-vekst-teamtailor-com-jobs-2848071-applications-new",
+      "notes": [
+        "Swedish spontaneous application: LLM filled why-Vekst, current role, relevant experience textareas",
+        "Department f0 Commercial only checked (Performance Marketing & Media may fit profile better)",
+        "Identity name/email PASS; CV upload PASS; city London PASS; privacy f11 checked PASS",
+        "Future-jobs f12 unchecked PASS; 0 sidebar pending (application-specific routed to batch LLM)",
+        "Phone empty (Teamtailor tel timeout); no validation errors; submit not clicked",
+        "Corpus: https-vekst-teamtailor-com-jobs-2848071-applications-new"
       ]
     }
   ],
@@ -1443,6 +1462,10 @@
     ]
   },
   "fixes": [
+    {
+      "id": "smartrecruiters-read-field-values-shadow",
+      "summary": "read_field_values traverses SR oneclick open shadow roots and reads spl-/oc- host value properties (9541efe5, v2.25.45)"
+    },
     {
       "id": "lever-yesno-checkbox-exclusive",
       "summary": "Mutually exclusive Yes/No Lever checkbox pairs clear siblings before selecting latest answer"
@@ -1696,7 +1719,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 81,
+    "forms_tested_count": 82,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1763,7 +1786,8 @@
         "https-vekst-teamtailor-com-jobs-6209277-applications-new",
         "https-up42gmbh-recruitee-com-o-sales-manager-north-america-mfx-2-c-new",
         "https-cocunat-jobs-personio-de-job-2210442",
-        "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-"
+        "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-",
+        "https-vekst-teamtailor-com-jobs-2848071-applications-new"
       ]
     }
   },
