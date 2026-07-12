@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 127,
+    "forms_tested_count": 128,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2234,6 +2234,22 @@
         "LinkedIn/GitHub/portfolio + tailored interest essay LLM PASS",
         "DEI sidebar all prefer-not-to-answer PASS; Twitter empty; resume pending"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/feeldco/j/F3ACA8AEC9/apply",
+      "ats": "workable",
+      "title": "Feeld MarTech Manager London (form 128)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 19,
+      "pending_count": 2,
+      "reviewed_at": "2026-07-12T21:05:00+01:00",
+      "notes": [
+        "Form 128: Workable Feeld 19-field MarTech London remote; SWK Tech queue URL was dead",
+        "Identity split-name + UK phone + London address/based PASS; GDPR consent checked",
+        "Experience radio, remote essay, source, MarTech screening essays unfilled; resume pending",
+        "Submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2565,7 +2581,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 127,
+    "forms_tested_count": 128,
     "ats_covered": [
       "ashby",
       "greenhouse",
