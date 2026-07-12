@@ -1578,6 +1578,23 @@
         "Identity/email/phone/address/salary/experience fields empty after timeout; India work auth unanswered",
         "Resume pending; investigate long Ashby Draft All timeout on 25+ field forms"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/litmus/9608b815-8da1-4b34-91c8-ca1b0eca6cec/application",
+      "ats": "ashby",
+      "title": "Litmus GTM Enablement Manager",
+      "result": "pass_with_notes",
+      "fields_filled": 5,
+      "inventory_count": 6,
+      "reviewed_at": "2026-07-12T21:42:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application",
+      "notes": [
+        "Form 91: v2.25.48 Ashby instant identity PASS - name Toby Claxton, email tmwclaxton@gmail.com full",
+        "Phone +447837370669 PASS; location London combobox PASS",
+        "LinkedIn profile truncated to https (char-by-char timeout); fixed in v2.25.49 instant fill for URL labels",
+        "Resume file pending attach; Draft All MCP still 180s until bridge restart (code now 600s)",
+        "Submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1601,8 +1618,20 @@
       "summary": "read_field_values traverses SR oneclick open shadow roots and reads spl-/oc- host value properties (9541efe5, v2.25.45)"
     },
     {
-      "id": "workable-select-combobox-commit",
-      "summary": "Workable readonly select combobox opens listbox, clicks option, syncs numeric hidden QA_/CA_ value (d24024dd, v2.25.46)"
+      "id": "workable-wa-county-conditional",
+      "summary": "Skip inactive Washington county when residency is No; auto-select None of the above on WA No (2ccc8437, v2.25.48)"
+    },
+    {
+      "id": "ashby-instant-identity-fill",
+      "summary": "Ashby _systemfield_name/email/phone use instant fill instead of char-by-char truncation (2ccc8437, v2.25.48)"
+    },
+    {
+      "id": "draft-all-mcp-timeout",
+      "summary": "Extension bridge start_draft_all MCP timeout raised to 600s for long Ashby forms (2ccc8437, v2.25.48)"
+    },
+    {
+      "id": "resume-file-discovery",
+      "summary": "Resume attach finds Ashby _systemfield_resume and Personio documents.cv inputs (2ccc8437, v2.25.48)"
     },
     {
       "id": "smartrecruiters-phone-json-fill",
@@ -1877,7 +1906,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 90,
+    "forms_tested_count": 91,
     "ats_covered": [
       "ashby",
       "greenhouse",

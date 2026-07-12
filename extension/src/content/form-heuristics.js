@@ -1769,11 +1769,16 @@ const AutoCVApplyFormHeuristics = (() => {
 
         if (getAshbyFieldEntry(element)) {
             const fieldPath = String(element.getAttribute?.('data-field-path') || element.id || '');
+            const questionLabel = getAshbyQuestionTitle(element);
 
             if (/^_systemfield_(name|email|phone|location|resume)/i.test(fieldPath)
                 || element.type === 'email'
                 || element.type === 'tel'
                 || element.type === 'url') {
+                return false;
+            }
+
+            if (/linkedin|portfolio|github|website|url/i.test(questionLabel)) {
                 return false;
             }
 
