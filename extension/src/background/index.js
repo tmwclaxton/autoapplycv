@@ -42,6 +42,7 @@ import {
     logInfo,
     logWarn,
 } from './debug-log.js';
+import { filterMarketingConsentPendingFields } from './draft-all/consent-fields.js';
 import {
     buildMechanicalInventoryFields,
     canUseMechanicalInventory,
@@ -57,7 +58,6 @@ import {
     buildDraftAllApplyPlan,
     partitionDraftAllBatchAnswers,
 } from './draft-all-pipeline.js';
-import { filterMarketingConsentPendingFields } from './draft-all/consent-fields.js';
 import { requestDraftAllStream, requestDraftField, requestAssistChatStream, requestFieldInventory, requestJobContext } from './draft-all-stream.js';
 import {
     appendDraftChatQueueEntry,
@@ -396,6 +396,7 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 let draftAllRunning = false;
+const savedCoverLetterSourceKeys = new Set();
 let sidePanelPort = null;
 
 function isInjectableTabUrl(url) {
@@ -2648,17 +2649,66 @@ function buildDraftCoverLetterText(profileData, job = {}) {
     return paragraphs.filter((line, index, lines) => !(line === '' && lines[index - 1] === '')).join('\n');
 }
 
+function coverLetterSourceKey(job = {}) {
+    const link = String(job?.link || '').trim().toLowerCase();
+
+    if (link) {
+        return link;
+    }
+
+    return `${String(job?.title || '').trim().toLowerCase()}|${String(job?.company || '').trim().toLowerCase()}`;
+}
+
+async function persistCoverLetterDocument({ job = null, bytes, fileName }) {
+    const sourceKey = coverLetterSourceKey(job || {});
+
+    if (savedCoverLetterSourceKeys.has(sourceKey)) {
+        return { saved: false, duplicate: true };
+    }
+
+    try {
+        const apiToken = await getApiToken();
+        const apiBase = await getStoredApiBase();
+        const response = await fetch(`${apiBase}/api/profile/cover-letters`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${apiToken}`,
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                job: job || {},
+                file_base64: arrayBufferToBase64(bytes.buffer),
+                file_name: fileName,
+            }),
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+            savedCoverLetterSourceKeys.add(sourceKey);
+            invalidateProfileCache();
+        }
+
+        return data;
+    } catch {
+        return { saved: false, duplicate: false };
+    }
+}
+
 async function getCoverLetterDocument(job = null) {
     const profileData = await getProfile();
     const text = buildDraftCoverLetterText(profileData, job || {});
     const bytes = buildCoverLetterPdfBytes(text, { profile: profileData, job: job || {} });
+    const fileName = buildCoverLetterPdfFileName({
+        jobTitle: job?.title || null,
+        company: job?.company || null,
+    });
+
+    void persistCoverLetterDocument({ job, bytes, fileName });
 
     return {
         base64: `data:application/pdf;base64,${arrayBufferToBase64(bytes)}`,
-        fileName: buildCoverLetterPdfFileName({
-            jobTitle: job?.title || null,
-            company: job?.company || null,
-        }),
+        fileName,
         mimeType: 'application/pdf',
     };
 }
