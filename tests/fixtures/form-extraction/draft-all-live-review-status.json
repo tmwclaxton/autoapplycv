@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 111,
+    "forms_tested_count": 112,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -1988,6 +1988,22 @@
         "How-did-you-hear f9, DEI ethnicity f11, salary/travel/SEA textareas unfilled; LGBTQ/first-gen comboboxes empty",
         "Resume not attached; validation This field is required; submit not clicked"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/rocketams/j/263C4A5E95/apply",
+      "ats": "workable",
+      "title": "RocketAMS Amazon Account Specialist PH (form 112)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 14,
+      "pending_count": 2,
+      "reviewed_at": "2026-07-12T19:35:00+01:00",
+      "notes": [
+        "Form 112: identity split-name + email + phone + address London PASS",
+        "Filipino citizen f7 + AEST timezone f8 correctly sidebar location_clarify (UK profile)",
+        "Internet/equipment + Excel + promo calendar radios Yes; Amazon Seller Central f12 unfilled (honest gap)",
+        "Resume not attached; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2319,7 +2335,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 111,
+    "forms_tested_count": 112,
     "ats_covered": [
       "ashby",
       "greenhouse",
