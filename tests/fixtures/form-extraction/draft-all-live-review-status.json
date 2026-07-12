@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T22:05:00+01:00",
+  "updated_at": "2026-07-12T22:25:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.49",
   "incident": {
@@ -1612,6 +1612,39 @@
         "Immigration sponsorship No; pronouns He/Him; resume file pending attach",
         "Bridge server now enforces 600s min timeout for start_draft_all even when MCP client sends 180s"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/real/5adabcd7-4084-49b9-9f82-9c6e30fcab68/application",
+      "ats": "ashby",
+      "title": "Real Lead AI Product Designer (re-verify v2.25.49)",
+      "result": "pass_with_notes",
+      "fields_filled": 20,
+      "inventory_count": 28,
+      "reviewed_at": "2026-07-12T22:20:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
+      "notes": [
+        "Form 90 re-verify: 600s bridge timeout but 20/45 controls filled vs 4/45 at 180s",
+        "Portfolio GitHub URL full; email tmwclaxton@gmail.com PASS; first/last name split fields PASS",
+        "Phone tel got SMS consent text bleed (No - I do not consent...) - wrong field mapping bug",
+        "Notice period truncated I am curr; employment textareas empty; 28-field forms may need >600s timeout",
+        "Resume pending; submit not clicked"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/inatai/j/4AD1565987/apply",
+      "ats": "workable",
+      "title": "Inatai Foundation (WA county conditional re-verify)",
+      "result": "pass_after_fix",
+      "fields_filled": 14,
+      "inventory_count": 16,
+      "reviewed_at": "2026-07-12T22:25:00+01:00",
+      "fixture_id": "https-apply-workable-com-inatai-j-4ad1565987-apply",
+      "notes": [
+        "Form 93: apply_answer f5 WA No PASS; county f15 auto-set None of the above PASS",
+        "County required=false in inventory when WA=No; validation clean after trigger",
+        "Relocate Yes selected; Idealist combobox committed; resume already attached on page",
+        "v2.25.48 dismissWorkableWashingtonCountyWhenNotResident verified live"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1923,7 +1956,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 92,
+    "forms_tested_count": 94,
     "ats_covered": [
       "ashby",
       "greenhouse",
