@@ -1283,6 +1283,10 @@
     {
       "id": "itar-screening-clarify",
       "summary": "UK/non-US profiles defer ITAR eligibility combobox to screening_clarify instead of LLM U.S. Person answers"
+    },
+    {
+      "id": "us-employment-auth-basis-screening-clarify",
+      "summary": "UK profiles defer US employment-authorization basis text/combobox to screening_clarify instead of LLM yes"
     }
   ],
   "remaining_gaps": [
