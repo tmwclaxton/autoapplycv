@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 151,
+    "forms_tested_count": 153,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2606,6 +2606,36 @@
         "Identity + essays + availability + consent PASS; source Inne checked",
         "Hybrid Warsaw radio + CV unfilled; salary shows GBP NaN bug"
       ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/econoler/jobs/4552009101",
+      "ats": "greenhouse",
+      "title": "Econoler Candidature Spontanee (form 152)",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 13,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-13T01:05:00+01:00",
+      "notes": [
+        "Form 152: GH EU Econoler French spontaneous 13-field",
+        "Identity + motivation essay + expertise PASS; country UK set",
+        "French/English/Canada auth react-selects empty in MCP read; CV gap"
+      ]
+    },
+    {
+      "url": "https://acrease.teamtailor.com/jobs/1652030-open-application/applications/new",
+      "ats": "teamtailor",
+      "title": "Accrease Open Application (form 153)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 9,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-13T01:15:00+01:00",
+      "notes": [
+        "Form 153: Teamtailor Accrease open app 9-field strong fill",
+        "Match competence Yes + identity + CV S3 upload + cover letter PASS",
+        "Cover letter still references 4Subsea from prior context"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2937,7 +2967,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 151,
+    "forms_tested_count": 153,
     "ats_covered": [
       "ashby",
       "greenhouse",
