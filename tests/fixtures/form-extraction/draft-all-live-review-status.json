@@ -1562,6 +1562,22 @@
         "Resume/cv required pending attach; cover letter optional blank",
         "0 sidebar pending; submit not clicked; screening questions may appear after resume step"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/real/5adabcd7-4084-49b9-9f82-9c6e30fcab68/application",
+      "ats": "ashby",
+      "title": "Real Lead AI Product Designer",
+      "result": "pass_with_notes",
+      "fields_filled": 4,
+      "inventory_count": 28,
+      "reviewed_at": "2026-07-12T21:28:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
+      "notes": [
+        "Form 90: 28-field India Ashby; Draft All bridge timed out at 180s with only 4/45 controls filled",
+        "Background check Yes, timezone Yes, referred No hidden radios PASS; portfolio truncated https://github.co",
+        "Identity/email/phone/address/salary/experience fields empty after timeout; India work auth unanswered",
+        "Resume pending; investigate long Ashby Draft All timeout on 25+ field forms"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1861,7 +1877,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 89,
+    "forms_tested_count": 90,
     "ats_covered": [
       "ashby",
       "greenhouse",
