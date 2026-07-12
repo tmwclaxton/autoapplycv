@@ -1461,6 +1461,23 @@
         "0 sidebar pending; language combobox f9 not committed; submit not clicked",
         "Corpus: https-fairfood-freiburg-jobs-personio-de-job-270216"
       ]
+    },
+    {
+      "url": "https://jobs.smartrecruiters.com/CNCSINFOTECHLLC/109629315-application-developer",
+      "ats": "smartrecruiters",
+      "title": "CNCSINFOTECH Application Developer",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "inventory_count": 13,
+      "reviewed_at": "2026-07-12T20:55:00+01:00",
+      "fixture_id": "https-jobs-smartrecruiters-com-oneclick-ui-company-cncsinfotechllc-publication-8",
+      "notes": [
+        "SR oneclick-ui 8/12 read_field_values PASS after 9541efe5: identity, location, website, message, consent",
+        "0 sidebar pending; phone empty; LinkedIn/Facebook/Twitter optional blank",
+        "Message text references Application Packager (Motocol template bleed) not Application Developer",
+        "No validation errors; submit not clicked",
+        "Corpus: https-jobs-smartrecruiters-com-oneclick-ui-company-cncsinfotechllc-publication-8"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -1736,7 +1753,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 83,
+    "forms_tested_count": 84,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1805,7 +1822,8 @@
         "https-cocunat-jobs-personio-de-job-2210442",
         "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-",
         "https-vekst-teamtailor-com-jobs-2848071-applications-new",
-        "https-fairfood-freiburg-jobs-personio-de-job-270216"
+        "https-fairfood-freiburg-jobs-personio-de-job-270216",
+        "https-jobs-smartrecruiters-com-oneclick-ui-company-cncsinfotechllc-publication-8"
       ]
     }
   },
