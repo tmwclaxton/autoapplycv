@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 109,
+    "forms_tested_count": 110,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -1959,6 +1959,20 @@
         "Years exp numbers filled; portfolio/preferred name/salary/AI checkboxes pending",
         "Submit not clicked"
       ]
+    },
+    {
+      "url": "https://jobs.lever.co/onceuponafarm/05a3f35e-97a2-4274-93e9-c589d9251851/apply",
+      "ats": "lever",
+      "title": "Once Upon a Farm Don't See Your Role (form 110)",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "inventory_count": 16,
+      "reviewed_at": "2026-07-12T19:18:00+01:00",
+      "notes": [
+        "Form 110: identity + pronouns He/him + URLs + location Wycombe PASS",
+        "Current employee No PASS; voluntary EEO ethnicity f15 correctly in sidebar (eeo_clarify)",
+        "How did you hear f12 empty; resume not attached; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2290,7 +2304,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 109,
+    "forms_tested_count": 110,
     "ats_covered": [
       "ashby",
       "greenhouse",
