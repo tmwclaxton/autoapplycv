@@ -64,6 +64,7 @@ class ApplicationAssistantService
         }
 
         $needsFullJobContext = $this->batchNeedsFullProfile($llmQuestions);
+        $clarifyingInstructions = $this->clarifyingAnswerInstructions($llmQuestions);
         $payload = $this->nanoGpt->chatJson([
             [
                 'role' => 'system',
@@ -78,6 +79,7 @@ class ApplicationAssistantService
                         .'When a question includes ref, you MUST echo that exact ref on the matching answer row. '
                         .'Read each question label carefully, including any helper text embedded in it, and answer that specific question - do not paste a generic CV summary unless the question explicitly asks for a full background overview. '
                         .'Use job.title, job.company, and job.job_description to tailor answers to this employer and role. '
+                        .$clarifyingInstructions
                         .'For field_type radio, select, or checkbox with an options array, you MUST return one exact option string copied verbatim from options. Pick the best fit using application_settings when relevant (visa, relocation, salary, start date, office preference, employment type). '
                         .'For open text questions about motivation, interest, fit, portfolio, GitHub, security, experience, or skills, write 2-4 sentences in first person. '
                         .'Every open-ended answer MUST name at least one real employer AND job title from profile.experience (for example "At Riverbank Systems as Senior Engineer I..."). '
@@ -129,7 +131,9 @@ class ApplicationAssistantService
             }
 
             if ($answer !== null && in_array(strtolower($answer), ['yes', 'no'], true)) {
-                $answer = strtolower($answer);
+                $matchedOption = $this->matchAnswerToOption($answer, is_array($question['options'] ?? null) ? $question['options'] : []);
+
+                $answer = $matchedOption ?? strtolower($answer);
             }
 
             $entry = [
@@ -163,6 +167,31 @@ class ApplicationAssistantService
             'answers' => $answers,
             'usage' => $usage,
         ];
+    }
+
+    /**
+     * @param  array<int, array{label: string, ref?: string, field_type?: string, max_chars?: int, options?: array<int, string>|null, clarifying_answer?: string}>  $questions
+     */
+    private function clarifyingAnswerInstructions(array $questions): string
+    {
+        foreach ($questions as $question) {
+            if (! is_array($question)) {
+                continue;
+            }
+
+            $clarifyingAnswer = $question['clarifying_answer'] ?? null;
+
+            if (! is_string($clarifyingAnswer) || trim($clarifyingAnswer) === '') {
+                continue;
+            }
+
+            return 'When a question includes clarifying_answer, the candidate already answered in their own words in the sidebar. '
+                .'Map clarifying_answer to exactly one allowed option from that question\'s options array (copy verbatim). '
+                .'Use the profile, job context, and question label to choose the best option. '
+                .'For select, radio, or checkbox fields with options, never return the clarifying_answer prose - return only an exact option string. ';
+        }
+
+        return '';
     }
 
     /**

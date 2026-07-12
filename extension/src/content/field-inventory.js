@@ -382,6 +382,52 @@ const AutoCVApplyFieldInventory = (() => {
         return snapshot;
     }
 
+    async function enrichSnapshotOptions(elements) {
+        if (typeof AutoCVApplyFormHeuristics?.harvestLazyComboboxOptionLabels !== 'function') {
+            return elements;
+        }
+
+        const MAX_LAZY_HARVESTS = 24;
+        let harvestCount = 0;
+
+        for (const element of elements || []) {
+            if (!['select', 'radio'].includes(element.field_type)) {
+                continue;
+            }
+
+            if (Array.isArray(element.options) && element.options.length >= 2) {
+                continue;
+            }
+
+            const entry = refRegistry.get(element.ref);
+            const target = entry?.target;
+            const anchor = Array.isArray(target) ? target[0] : target;
+
+            if (!anchor || anchor.getAttribute?.('role') !== 'combobox') {
+                continue;
+            }
+
+            if (harvestCount >= MAX_LAZY_HARVESTS) {
+                break;
+            }
+
+            harvestCount += 1;
+
+            const labels = await AutoCVApplyFormHeuristics.harvestLazyComboboxOptionLabels(anchor);
+
+            if (labels.length >= 2) {
+                element.options = labels;
+            }
+        }
+
+        inventoryLog('info', 'snapshot.options', 'Lazy combobox option harvest complete', {
+            harvestCount,
+            withOptions: (elements || []).filter((element) => Array.isArray(element.options) && element.options.length >= 2).length,
+        });
+
+        return elements;
+    }
+
     function buildSnapshotAllFrames(root, profile, settings, memo = {}) {
         resetRegistry();
 
@@ -400,6 +446,14 @@ const AutoCVApplyFieldInventory = (() => {
             elementCount: merged.elements.length,
             controlCount: merged.controls.length,
         });
+
+        return merged;
+    }
+
+    async function buildSnapshotAllFramesAsync(root, profile, settings, memo = {}) {
+        const merged = buildSnapshotAllFrames(root, profile, settings, memo);
+
+        await enrichSnapshotOptions(merged.elements);
 
         return merged;
     }
@@ -737,6 +791,7 @@ const AutoCVApplyFieldInventory = (() => {
     return {
         buildSnapshot,
         buildSnapshotAllFrames,
+        buildSnapshotAllFramesAsync,
         applyAnswerByRef,
         applyAnswerByRefAllFrames,
         applyAnswerByRefWithFallback,

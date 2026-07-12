@@ -536,6 +536,14 @@ export function isItarEligibilityQuestionLabel(label) {
     return /\bitar\b/.test(normalized) || /international traffic in arms/.test(normalized);
 }
 
+export function isUsExportComplianceQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /export administration controlled technology/.test(normalized)
+        || (/trade compliance/.test(normalized) && /non[- ]?us person/.test(normalized))
+        || /deemed export license/.test(normalized);
+}
+
 export function isUsEmploymentAuthorizationBasisQuestionLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
@@ -562,6 +570,10 @@ export function shouldClarifyScreeningTrap(field, answer, profileData = null) {
     }
 
     if (isItarEligibilityQuestionLabel(label) && profileData && !profileInUnitedStates(profileData)) {
+        return isMeaningfulAnswer(answer);
+    }
+
+    if (isUsExportComplianceQuestionLabel(label) && profileData && !profileInUnitedStates(profileData)) {
         return isMeaningfulAnswer(answer);
     }
 
@@ -611,13 +623,11 @@ export function shouldClarifyLocationCommute(field, answer, profileData) {
     }
 
     if (profileInUk && isAffirmativeRelocateAnswer(answer)) {
-        const willingRaw = readProfileValue(profileData, 'application_settings.willing_to_relocate');
-        const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
-        const isStrictOnsiteRequirement = /\bon[- ]?site\b/.test(normalizedLabel)
+        const isStrictOnsiteRequirement = (/\bon[- ]?site\b/.test(normalizedLabel)
+                || /\bwork in (?:our )?office\b/.test(normalizedLabel))
             && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite|work model|collaborate onsite|available to collaborate)\b/.test(normalizedLabel);
 
-        if (wouldApplyYes
-            && (isStrictOnsiteRequirement || !profileNearRelocateDestination(label, profileLocation))) {
+        if (isStrictOnsiteRequirement || !profileNearRelocateDestination(label, profileLocation)) {
             return true;
         }
     }
@@ -2356,10 +2366,11 @@ export function partitionCitySpecificRelocateFields(fields, profileData) {
         }
 
         const profileLocation = profileLocationTokens(profileData);
+        const profileInUk = /london|england|united kingdom|uk\b|britain/.test(profileLocation);
         const willingRaw = readProfileValue(profileData, 'application_settings.willing_to_relocate');
         const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
 
-        if (wouldApplyYes && !profileNearRelocateDestination(label, profileLocation)) {
+        if ((profileInUk || wouldApplyYes) && !profileNearRelocateDestination(label, profileLocation)) {
             pendingFields.push(createPendingField(
                 field,
                 resolvePendingProfileMapping(field, profileData),
@@ -2391,11 +2402,13 @@ export function partitionOnSiteCommuteFields(fields, profileData) {
         const willingRaw = readProfileValue(profileData, 'application_settings.willing_to_relocate');
         const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
         const normalized = normalizeQuestionLabel(label);
-        const isStrictOnsiteRequirement = /\bon[- ]?site\b/.test(normalized)
+        const isStrictOnsiteRequirement = (/\bon[- ]?site\b/.test(normalized)
+                || /\bwork in (?:our )?office\b/.test(normalized))
             && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite|work model|collaborate onsite|available to collaborate)\b/.test(normalized);
 
-        if (profileInUk && wouldApplyYes
-            && (isStrictOnsiteRequirement || !profileNearRelocateDestination(label, profileLocation))) {
+        if (profileInUk
+            && (isStrictOnsiteRequirement || !profileNearRelocateDestination(label, profileLocation))
+            || (wouldApplyYes && !profileNearRelocateDestination(label, profileLocation))) {
             pendingFields.push(createPendingField(
                 field,
                 resolvePendingProfileMapping(field, profileData),
@@ -2509,6 +2522,7 @@ export function partitionScreeningTrapFields(fields, profileData) {
         if (isEmployerScreeningTrapLabel(label)
             || (isSecurityClearanceQuestionLabel(label) && !profileInUnitedStates(profileData))
             || (isItarEligibilityQuestionLabel(label) && !profileInUnitedStates(profileData))
+            || (isUsExportComplianceQuestionLabel(label) && !profileInUnitedStates(profileData))
             || (isUsEmploymentAuthorizationBasisQuestionLabel(label) && !profileInUnitedStates(profileData))) {
             pendingFields.push(createPendingField(
                 field,

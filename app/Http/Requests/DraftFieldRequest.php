@@ -29,6 +29,7 @@ class DraftFieldRequest extends FormRequest
             'field.max_chars' => ['nullable', 'integer', 'min:20', 'max:5000'],
             'field.options' => ['nullable', 'array', 'max:30'],
             'field.options.*' => ['string', 'max:255'],
+            'clarifying_answer' => ['nullable', 'string', 'max:2000'],
             'settings' => ['nullable', 'array'],
         ];
     }

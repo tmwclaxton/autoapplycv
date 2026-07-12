@@ -1,4 +1,5 @@
 import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
+import { resolvePendingFieldFillAnswer } from './clarifying-fill.js';
 import { mapApplicationSettingsForAssist } from './application-settings.js';
 import {
     AUTO_APPLY_VALIDATION_RETRY_LIMIT,
@@ -1086,18 +1087,71 @@ function broadcastPendingFieldsUpdated(tabId, fields) {
     }).catch(() => {});
 }
 
+async function enrichPendingFieldFromSnapshot(tabId, field) {
+    if (Array.isArray(field?.options) && field.options.length >= 2) {
+        return field;
+    }
+
+    try {
+        const formFrameId = await findBestFormFrameId(tabId);
+        const snapshotResponse = await collectSnapshotFromTab(tabId, formFrameId);
+        const element = (snapshotResponse?.snapshot?.elements || [])
+            .find((item) => item.ref === field.ref);
+
+        if (!element) {
+            return field;
+        }
+
+        return {
+            ...field,
+            field_type: field.field_type || element.field_type || null,
+            options: Array.isArray(element.options) && element.options.length >= 2
+                ? element.options
+                : field.options ?? null,
+            dom: field.dom || element.dom || null,
+        };
+    } catch {
+        return field;
+    }
+}
+
+async function resolvePendingFieldJob(tabId) {
+    const tab = await chrome.tabs.get(tabId);
+
+    let job = {
+        title: tab.title || 'Job application',
+        company: 'Unknown company',
+        link: tab.url?.split('?')[0] || tab.url,
+    };
+
+    try {
+        const meta = await chrome.tabs.sendMessage(tabId, { type: 'GET_JOB_META' });
+
+        if (meta?.job) {
+            job = meta.job;
+        }
+    } catch {
+        // Use tab fallback metadata.
+    }
+
+    return job;
+}
+
 async function savePendingFieldAnswer(tabId, field, answer) {
     if (!field?.ref) {
         throw new Error('Missing field reference.');
     }
 
     const profileData = await getProfile();
+    const userAnswer = String(answer || '').trim();
+    const enrichedField = await enrichPendingFieldFromSnapshot(tabId, field);
     const trimmed = normalizeFieldAnswerForQuestion(
-        field.label || field.question || '',
-        String(answer || '').trim(),
+        enrichedField.label || enrichedField.question || '',
+        userAnswer,
         {
             profileYears: profileData?.application_settings?.years_of_experience ?? null,
-            fieldType: field.field_type || null,
+            fieldType: enrichedField.field_type || null,
+            options: enrichedField.options || null,
         },
     );
 
@@ -1105,17 +1159,17 @@ async function savePendingFieldAnswer(tabId, field, answer) {
         throw new Error('Enter an answer first.');
     }
 
-    const mapping = field.profile_path
-        ? { path: field.profile_path, label: field.profile_label ?? null }
-        : resolveProfileMappingForLabel(field.label || field.question || '', profileData, field.dom || null);
+    const mapping = enrichedField.profile_path
+        ? { path: enrichedField.profile_path, label: enrichedField.profile_label ?? null }
+        : resolveProfileMappingForLabel(enrichedField.label || enrichedField.question || '', profileData, enrichedField.dom || null);
 
-    if (shouldSaveToApplicationAnswers(field, mapping)) {
-        await appendApplicationAnswer(field.label || field.question, trimmed);
+    if (shouldSaveToApplicationAnswers(enrichedField, mapping)) {
+        await appendApplicationAnswer(enrichedField.label || enrichedField.question, trimmed);
     } else if (mapping?.path) {
         const pathParts = mapping.path.split('.');
         const fieldKey = pathParts[pathParts.length - 1];
         const profileValue = formatProfileSaveValue(
-            { ...field, profile_path: mapping.path },
+            { ...enrichedField, profile_path: mapping.path },
             trimmed,
             profileData,
         );
@@ -1128,47 +1182,67 @@ async function savePendingFieldAnswer(tabId, field, answer) {
     }
 
     await saveLocalMemo([{
-        label: field.label || field.question,
+        label: enrichedField.label || enrichedField.question,
         answer: trimmed,
     }]);
 
     let applied = false;
+    let fillAnswer = trimmed;
 
     try {
-        const formFrameId = await findBestFormFrameId(tabId);
-        const result = await sendTabMessage(tabId, {
-            type: 'APPLY_DRAFT_ANSWER',
-            ref: field.ref,
-            label: field.label || field.question,
-            answer: trimmed,
-        }, formFrameId);
+        const [formFrameId, job, settings] = await Promise.all([
+            findBestFormFrameId(tabId),
+            resolvePendingFieldJob(tabId),
+            buildAutofillSettings(),
+        ]);
+
+        fillAnswer = await resolvePendingFieldFillAnswer(enrichedField, userAnswer, {
+            requestDraftField,
+            job,
+            settings,
+            profileData,
+        });
+
+        const result = await applyDraftAnswerToTab(
+            tabId,
+            enrichedField.label || enrichedField.question,
+            fillAnswer,
+            {
+                ref: enrichedField.ref,
+                dom: enrichedField.dom || null,
+                field_type: enrichedField.field_type || null,
+                options: enrichedField.options || null,
+                data_field_path: enrichedField.dom?.data_field_path || null,
+                frameId: formFrameId,
+            },
+        );
         applied = Boolean(result?.success);
     } catch {
         // Best-effort fill after profile save.
     }
 
-    const pending = (await loadPendingFields(tabId)).filter((item) => item.ref !== field.ref);
+    const pending = (await loadPendingFields(tabId)).filter((item) => item.ref !== enrichedField.ref);
     await savePendingFields(tabId, pending);
 
     const autoApplySession = await loadAutoApplySession();
 
     if (
         autoApplySession?.status === 'paused_for_input'
-        && autoApplySession.pauseContext?.blockerField?.ref === field.ref
+        && autoApplySession.pauseContext?.blockerField?.ref === enrichedField.ref
     ) {
-        const modalState = await validateBlockedFieldOnTab(tabId, field);
+        const modalState = await validateBlockedFieldOnTab(tabId, enrichedField);
 
         const validationError = modalState?.validationError
-            || (modalState ? findFieldValidationError(modalState, field) : null);
+            || (modalState ? findFieldValidationError(modalState, enrichedField) : null);
 
-        if (validationError && (modalState?.valid === false || fieldHasValidationError(modalState, field))) {
+        if (validationError && (modalState?.valid === false || fieldHasValidationError(modalState, enrichedField))) {
             const validationAttempt = (autoApplySession.pauseContext?.validationAttempt || 0) + 1;
             const pauseContext = await rePauseAutoApplyForValidationRetry({
                 tabId,
                 job: autoApplySession.pauseContext.job,
                 modalState,
-                blockerField: field,
-                lastAttempt: trimmed,
+                blockerField: enrichedField,
+                lastAttempt: fillAnswer,
                 validationError,
                 validationAttempt,
             });

@@ -8,7 +8,7 @@ const EMBEDDED_YEARS_PATTERN = /\b(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/i;
 const PLACEHOLDER_OPTION_PATTERN = /^(select an option|choose an option|choose one|please select|please choose|select\s*\.\.\.?|--)$/i;
 const AGE_STATEMENT_PATTERN = /(?:^(?:i am|i'm)\s*(\d{1,3})\b|\b(\d{1,3})\s*(?:years?|yrs?)\s*old\b)/i;
 const OVER_AGE_QUESTION_PATTERN = /\b(?:over|above|at least|older than)\s+(?:the\s+)?age\s+of\s+(\d{1,3})\b|\b(\d{1,3})\s*\+\s*(?:years?\s+old)?\b/i;
-const CHOICE_FIELD_TYPES = new Set(['select', 'radio', 'checkbox']);
+export const CHOICE_FIELD_TYPES = new Set(['select', 'radio', 'checkbox']);
 
 export function isYearsExperienceQuestion(label) {
     const text = String(label || '').replace(/\s+/g, ' ').trim();
@@ -244,6 +244,45 @@ export function normalizeChoiceAnswerForQuestion(label, answer, options = {}) {
     }
 
     return findYesNoOption(choiceOptions, booleanToken) || trimmed;
+}
+
+export function isStructuredChoiceField(field) {
+    const fieldType = String(field?.field_type || '').toLowerCase();
+    const role = String(field?.dom?.role || '').toLowerCase();
+    const isChoiceType = CHOICE_FIELD_TYPES.has(fieldType) || role === 'combobox';
+
+    if (!isChoiceType) {
+        return false;
+    }
+
+    return filterMeaningfulChoiceOptions(field?.options).length >= 2;
+}
+
+export function findExactChoiceOptionMatch(answer, options) {
+    const normalizedAnswer = normalizeOptionText(answer);
+
+    if (!normalizedAnswer) {
+        return null;
+    }
+
+    return filterMeaningfulChoiceOptions(options).find(
+        (option) => normalizeOptionText(option) === normalizedAnswer,
+    ) || null;
+}
+
+export function resolveDeterministicChoiceAnswer(label, answer, field) {
+    const options = field?.options || null;
+    const fieldType = field?.field_type || null;
+    const normalized = normalizeFieldAnswerForQuestion(label, answer, {
+        fieldType,
+        options,
+    });
+
+    if (findExactChoiceOptionMatch(normalized, options)) {
+        return normalized;
+    }
+
+    return null;
 }
 
 export function normalizeFieldAnswerForQuestion(label, answer, options = {}) {

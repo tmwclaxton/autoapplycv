@@ -234,6 +234,10 @@ copyFileSync(
     join(DIST, 'answer-normalization.js'),
 );
 copyFileSync(
+    join(SRC, 'shared/clarifying-fill.js'),
+    join(DIST, 'clarifying-fill.js'),
+);
+copyFileSync(
     join(SRC, 'shared/profile-value-polish.js'),
     join(DIST, 'profile-value-polish.js'),
 );

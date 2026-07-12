@@ -286,6 +286,7 @@ export async function applyDraftAnswerToTab(tabId, label, answer, options = {}) 
         ref: options.ref || null,
         dom: options.dom || null,
         field_type: options.field_type || null,
+        options: options.options || null,
         data_field_path: options.data_field_path || options.dom?.data_field_path || null,
     }, resolvedFrameId);
 }

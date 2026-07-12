@@ -314,17 +314,28 @@ class ApplicationAssistantController extends Controller
 
         $validated = $request->validated();
         $field = $validated['field'];
+        $clarifyingAnswer = isset($validated['clarifying_answer']) && is_string($validated['clarifying_answer'])
+            ? trim($validated['clarifying_answer'])
+            : '';
+
+        $question = [
+            'label' => $field['label'],
+            'field_type' => $field['field_type'] ?? 'text',
+            'max_chars' => $field['max_chars'] ?? null,
+            'options' => $field['options'] ?? null,
+        ];
+
+        if ($clarifyingAnswer !== '') {
+            $question['clarifying_answer'] = $clarifyingAnswer;
+        }
+
+        $settings = $validated['settings'] ?? [];
 
         $answers = $this->assistant->answerQuestions(
             $profile,
             $validated['job'],
-            [[
-                'label' => $field['label'],
-                'field_type' => $field['field_type'] ?? 'text',
-                'max_chars' => $field['max_chars'] ?? null,
-                'options' => $field['options'] ?? null,
-            ]],
-            $validated['settings'] ?? [],
+            [$question],
+            $settings,
         );
 
         if ($answers === null) {

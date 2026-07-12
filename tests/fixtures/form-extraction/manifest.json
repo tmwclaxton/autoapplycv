@@ -77552,12 +77552,12 @@
     {
       "id": "https-job-boards-greenhouse-io-axon-jobs-6576640003",
       "category": "captured",
-      "source": "bridge-oracle",
-      "status": "pending",
+      "source": "bridge",
+      "status": "draft",
       "html_file": "https-job-boards-greenhouse-io-axon-jobs-6576640003.html",
       "page_url": "https://job-boards.greenhouse.io/axon/jobs/6576640003",
       "page_title": "Job Application for Staff Embedded Application Software Engineer at Axon",
-      "notes": "curated dual-oracle agree",
+      "notes": "Axon Staff Embedded SWE Seattle/Boston 4-day onsite relocate; export compliance non-US person; UK profile gates",
       "vet_issues": []
     },
     {
@@ -86715,6 +86715,28 @@
       "page_url": "https://job-boards.greenhouse.io/nutrabolt/jobs/2254789",
       "page_title": "Job Application for Career Interest Form at Nutrabolt",
       "notes": "pass_with_notes: identity/location/why/LinkedIn OK; department checkbox group unfilled; resume pending",
+      "vet_issues": []
+    },
+    {
+      "id": "https-job-boards-greenhouse-io-formhealth-jobs-5248852008",
+      "category": "captured",
+      "source": "bridge",
+      "status": "draft",
+      "html_file": "https-job-boards-greenhouse-io-formhealth-jobs-5248852008.html",
+      "page_url": "https://job-boards.greenhouse.io/formhealth/jobs/5248852008",
+      "page_title": "Job Application for Regional Medical Director at Form Health",
+      "notes": "Axon Staff Embedded SWE - Boston/Seattle 4-day onsite relocate gate wrongly filled Yes for UK profile; export compliance Yes; EEO deferred",
+      "vet_issues": []
+    },
+    {
+      "id": "https-job-boards-greenhouse-io-remotecom-jobs-7789831003",
+      "category": "captured",
+      "source": "bridge",
+      "status": "draft",
+      "html_file": "https-job-boards-greenhouse-io-remotecom-jobs-7789831003.html",
+      "page_url": "https://job-boards.greenhouse.io/remotecom/jobs/7789831003",
+      "page_title": "Job Application for Senior People Business Partner at Remote",
+      "notes": "Remote.com PBP form - Greenhouse react-select option harvest; work eligibility + EEO deferred",
       "vet_issues": []
     }
   ]

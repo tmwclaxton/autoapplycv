@@ -3,9 +3,9 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T14:55:00+01:00",
+  "updated_at": "2026-07-12T15:15:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
-  "extension_version": "2.25.36",
+  "extension_version": "2.25.41",
   "incident": {
     "at": "2026-07-11T08:24:00+01:00",
     "severity": "Teamtailor Aignostics Draft All post-validation clicked Apply/Submit and created a real application (thanks URL).",
@@ -1121,6 +1121,63 @@
         "LinkedIn + availability date filled; resume pending",
         "Corpus: https-job-boards-greenhouse-io-formhealth-jobs-5025215008"
       ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/formhealth/jobs/5239441008",
+      "ats": "greenhouse",
+      "title": "Form Health Regional Medical Director (redirect)",
+      "result": "pass_with_notes",
+      "fields_filled": 8,
+      "reviewed_at": "2026-07-12T15:05:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-formhealth-jobs-5248852008",
+      "notes": [
+        "Queue URL 5239441008 redirected to 5248852008 Regional Medical Director",
+        "US auth/sponsorship No PASS; clinical/MD fields empty for UK SWE profile (correct)",
+        "PST hours unfilled; resume pending",
+        "Corpus: https-job-boards-greenhouse-io-formhealth-jobs-5248852008"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/axon/jobs/6576640003",
+      "ats": "greenhouse",
+      "title": "Axon Staff Embedded Application Software Engineer",
+      "result": "pass_after_fix",
+      "fields_filled": 18,
+      "reviewed_at": "2026-07-12T15:10:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-axon-jobs-6576640003",
+      "notes": [
+        "Boston/Seattle 4-day onsite relocate was wrongly Yes; fixed location_clarify for UK profiles",
+        "Export compliance deferred to screening_clarify for UK (was optimistic Yes)",
+        "US auth/sponsorship/identity verification No PASS; EEO deferred; resume pending",
+        "Corpus: https-job-boards-greenhouse-io-axon-jobs-6576640003"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/remotecom",
+      "ats": "greenhouse",
+      "title": "Remote.com job board listing",
+      "result": "pass_with_notes",
+      "reviewed_at": "2026-07-12T15:12:00+01:00",
+      "notes": [
+        "Board-level URL: search/department filters only, not an apply form",
+        "Reviewed representative job 7789831003 for apply-form Draft All loop"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/remotecom/jobs/7789831003",
+      "ats": "greenhouse",
+      "title": "Remote Senior People Business Partner",
+      "result": "pass_with_notes",
+      "fields_filled": 21,
+      "inventory_count": 26,
+      "reviewed_at": "2026-07-12T15:15:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-remotecom-jobs-7789831003",
+      "notes": [
+        "Combobox option harvest now returns per-field allowed answers (Yes/No, country list, hear-about sources)",
+        "Identity/UK country/work eligibility filled; pronouns/brighthire/consent/EEO pending",
+        "Resume/cover letter attached from prior session; GDPR demographic checkbox pending",
+        "Corpus: https-job-boards-greenhouse-io-remotecom-jobs-7789831003"
+      ]
     }
   ],
   "fixes": [
@@ -1287,6 +1344,18 @@
     {
       "id": "us-employment-auth-basis-screening-clarify",
       "summary": "UK profiles defer US employment-authorization basis text/combobox to screening_clarify instead of LLM yes"
+    },
+    {
+      "id": "axon-relocate-location-clarify",
+      "summary": "UK profiles defer Boston/Seattle 4-day onsite relocate combobox to location_clarify without willing_to_relocate=yes"
+    },
+    {
+      "id": "us-export-compliance-screening-clarify",
+      "summary": "UK/non-US profiles defer US export-administration/trade-compliance questions to screening_clarify"
+    },
+    {
+      "id": "combobox-option-harvest-inventory",
+      "summary": "Lazy per-combobox option harvest during inventory; scoped aria-controls listbox; options flow to Draft All LLM schema"
     }
   ],
   "remaining_gaps": [
@@ -1328,7 +1397,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 63,
+    "forms_tested_count": 67,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1381,7 +1450,10 @@
         "https-job-boards-greenhouse-io-hark-jobs-4201692009",
         "https-job-boards-greenhouse-io-gitlabcrm-jobs-8099334002",
         "https-apply-workable-com-rocketams-j-263c4a5e95-apply",
-        "https-job-boards-greenhouse-io-trueanomalyinc-jobs-5107218007"
+        "https-job-boards-greenhouse-io-trueanomalyinc-jobs-5107218007",
+        "https-job-boards-greenhouse-io-formhealth-jobs-5248852008",
+        "https-job-boards-greenhouse-io-axon-jobs-6576640003",
+        "https-job-boards-greenhouse-io-remotecom-jobs-7789831003"
       ]
     }
   },

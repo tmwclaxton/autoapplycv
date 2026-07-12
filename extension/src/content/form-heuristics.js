@@ -1740,6 +1740,124 @@ const AutoCVApplyFormHeuristics = (() => {
         dispatchPointerClick(element);
     }
 
+    function pauseMs(ms) {
+        return new Promise((resolve) => {
+            setTimeout(resolve, ms);
+        });
+    }
+
+    function dispatchReactSelectOptionMouseDown(option) {
+        if (!option) {
+            return;
+        }
+
+        const view = elementDefaultView(option);
+        const eventInit = {
+            bubbles: true,
+            cancelable: true,
+            view,
+            button: 0,
+            buttons: 1,
+        };
+
+        option.dispatchEvent(new MouseEvent('mousedown', eventInit));
+        option.dispatchEvent(new MouseEvent('mouseup', eventInit));
+        option.dispatchEvent(new MouseEvent('click', eventInit));
+    }
+
+    function comboboxSelectionMatches(element, expected, optionText) {
+        return valueMatchesAnswer(readReactSelectValue(element), expected)
+            || valueMatchesAnswer(readReactSelectValue(element), optionText)
+            || valueMatchesAnswer(element.value, expected)
+            || valueMatchesAnswer(element.value, optionText);
+    }
+
+    async function commitComboboxOptionSelection(element, option, answerText) {
+        if (!element || !option) {
+            return false;
+        }
+
+        const stringValue = String(answerText ?? '').trim();
+        const optionText = (option.textContent || option.getAttribute('aria-label') || '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        const expected = stringValue || optionText;
+
+        const selectionCommitted = () => comboboxSelectionMatches(element, expected, optionText);
+
+        const finalizeCommittedSelection = async () => {
+            element.setAttribute('aria-expanded', 'false');
+            element.blur();
+            clearValidationState(element);
+            await pauseMs(120);
+
+            return selectionCommitted();
+        };
+
+        option.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+
+        for (const attempt of [0, 1]) {
+            if (attempt === 1) {
+                element.focus();
+                openReactSelectDropdown(element);
+                await pauseMs(60);
+            }
+
+            dispatchReactSelectOptionMouseDown(option);
+            await pauseMs(80);
+
+            if (await finalizeCommittedSelection()) {
+                return true;
+            }
+
+            nativeClick(option);
+            await pauseMs(80);
+
+            if (await finalizeCommittedSelection()) {
+                return true;
+            }
+
+            element.focus();
+            element.dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'Enter',
+                code: 'Enter',
+                bubbles: true,
+                cancelable: true,
+            }));
+            element.dispatchEvent(new KeyboardEvent('keyup', {
+                key: 'Enter',
+                code: 'Enter',
+                bubbles: true,
+            }));
+            await pauseMs(80);
+
+            if (await finalizeCommittedSelection()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    async function typeComboboxFilterText(element, value) {
+        const stringValue = String(value).trim();
+
+        if (!stringValue) {
+            return false;
+        }
+
+        element.focus();
+        fillTextControlInstant(element, stringValue);
+        element.dispatchEvent(new InputEvent('input', {
+            bubbles: true,
+            cancelable: true,
+            inputType: 'insertFromPaste',
+            data: stringValue,
+        }));
+
+        return true;
+    }
+
     function clearValidationState(element) {
         if (!element) {
             return;
@@ -1956,29 +2074,289 @@ const AutoCVApplyFormHeuristics = (() => {
         }
     }
 
+    function resolveComboboxListbox(doc, element) {
+        if (!element) {
+            return null;
+        }
+
+        const controlsId = element.getAttribute('aria-controls');
+
+        if (controlsId) {
+            const byId = doc.getElementById(controlsId);
+
+            if (byId) {
+                return byId;
+            }
+        }
+
+        if (element.id) {
+            const byPattern = doc.getElementById(`react-select-${element.id}-listbox`);
+
+            if (byPattern) {
+                return byPattern;
+            }
+        }
+
+        if (element.getAttribute('aria-expanded') === 'true') {
+            const menus = Array.from(doc.querySelectorAll('.select__menu, [role="listbox"]'))
+                .filter(isVisible);
+
+            for (const menu of menus) {
+                if (controlsId && menu.id === controlsId) {
+                    return menu;
+                }
+
+                const labelledBy = menu.getAttribute('aria-labelledby');
+
+                if (labelledBy && element.id) {
+                    const labelNode = labelledBy
+                        .split(/\s+/)
+                        .map((id) => doc.getElementById(id))
+                        .find(Boolean);
+                    const labelFor = labelNode?.getAttribute('for') || labelNode?.htmlFor;
+
+                    if (labelFor === element.id) {
+                        return menu;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
     function collectComboboxOptions(doc, element) {
-        const listboxId = element.getAttribute('aria-controls');
+        const questionLabel = getQuestionLabel(element);
         let options = [];
+        const listbox = resolveComboboxListbox(doc, element);
 
-        if (listboxId) {
-            const listbox = doc.getElementById(listboxId);
+        if (listbox && !isIncidentalListbox(listbox, questionLabel)) {
+            options = Array.from(listbox.querySelectorAll('[role="option"], .select__option'));
+        }
 
-            if (listbox) {
-                options = Array.from(listbox.querySelectorAll('[role="option"]'));
+        if (options.length === 0) {
+            const indeedScope = getIndeedQuestionFieldRoot(element);
+
+            if (indeedScope) {
+                options = Array.from(indeedScope.querySelectorAll('[role="option"]'));
             }
         }
 
         if (options.length === 0) {
-            options = Array.from(doc.querySelectorAll('[role="listbox"] [role="option"]'))
-                .filter(isVisible);
+            const fieldWrapper = element.closest(
+                '.field-wrapper, .select__container, .select, [data-field-path], .application-question, .application-field, li.application-question',
+            );
+
+            if (fieldWrapper) {
+                options = Array.from(fieldWrapper.querySelectorAll('[role="option"], .select__option'))
+                    .filter(isVisible);
+            }
         }
 
-        if (options.length === 0) {
+        if (options.length === 0 && element.getAttribute('aria-expanded') === 'true') {
             options = Array.from(doc.querySelectorAll('.basic-typeahead__selectable, [data-test-typeahead-result]'))
                 .filter(isVisible);
         }
 
-        return options;
+        return options.filter(isVisible);
+    }
+
+    function isInventoryPlaceholderOption(text) {
+        const normalized = normalize(text);
+
+        return PLACEHOLDER_SELECT_OPTION_PATTERN.test(normalized)
+            || /^select\.{0,3}$/i.test(normalized)
+            || /^choose\b/i.test(normalized);
+    }
+
+    function optionElementsToLabels(optionElements, limit = 50) {
+        const labels = [];
+        const seen = new Set();
+
+        for (const option of optionElements || []) {
+            const text = (option.textContent || option.getAttribute?.('aria-label') || option.value || '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (text.length === 0 || isInventoryPlaceholderOption(text)) {
+                continue;
+            }
+
+            const key = text.toLowerCase();
+
+            if (seen.has(key)) {
+                continue;
+            }
+
+            seen.add(key);
+            labels.push(text);
+
+            if (labels.length >= limit) {
+                break;
+            }
+        }
+
+        return labels;
+    }
+
+    function shouldSkipComboboxOptionHarvest(element) {
+        if (!element || element.getAttribute?.('role') !== 'combobox') {
+            return true;
+        }
+
+        return isIndeedApplyComboboxFilterInput(element)
+            || isGreenhousePhoneCountryCombobox(element)
+            || isReactPhoneCountrySelect(element)
+            || isGreenhouseLocationCombobox(element);
+    }
+
+    function collectStaticComboboxOptionLabels(element, doc = null) {
+        const ownerDoc = doc || element?.ownerDocument || document;
+
+        if (!element || element.getAttribute?.('role') !== 'combobox') {
+            return [];
+        }
+
+        const questionLabel = getQuestionLabel(element);
+        const fieldWrapper = element.closest(
+            '.field-wrapper, .select__container, .select, [data-field-path], .application-question, .application-field, li.application-question',
+        );
+
+        if (fieldWrapper) {
+            const nativeSelect = fieldWrapper.querySelector('select');
+
+            if (nativeSelect) {
+                const nativeLabels = optionElementsToLabels(Array.from(nativeSelect.options));
+
+                if (nativeLabels.length >= 2) {
+                    return nativeLabels;
+                }
+            }
+        }
+
+        const indeedScope = getIndeedQuestionFieldRoot(element);
+
+        if (indeedScope) {
+            const indeedLabels = optionElementsToLabels(Array.from(indeedScope.querySelectorAll('[role="option"]')));
+
+            if (indeedLabels.length >= 2) {
+                return indeedLabels;
+            }
+        }
+
+        const listboxId = element.getAttribute('aria-controls');
+
+        if (listboxId) {
+            const listbox = ownerDoc.getElementById(listboxId);
+
+            if (listbox && !isIncidentalListbox(listbox, questionLabel)) {
+                const listboxLabels = optionElementsToLabels(Array.from(listbox.querySelectorAll('[role="option"]')));
+
+                if (listboxLabels.length >= 2) {
+                    return listboxLabels;
+                }
+            }
+        }
+
+        const leverRoot = element.closest('li.application-question, .application-question');
+
+        if (leverRoot) {
+            const leverLabels = optionElementsToLabels(
+                Array.from(leverRoot.querySelectorAll('[role="option"], .application-answer-alternative label')),
+            );
+
+            if (leverLabels.length >= 2) {
+                return leverLabels;
+            }
+        }
+
+        const ashbyEntry = getAshbyFieldEntry(element);
+
+        if (ashbyEntry) {
+            const ashbyLabels = optionElementsToLabels(
+                Array.from(ashbyEntry.querySelectorAll('[class*="_option_"], [role="option"]')),
+            );
+
+            if (ashbyLabels.length >= 2) {
+                return ashbyLabels;
+            }
+        }
+
+        const generalLabels = optionElementsToLabels(collectComboboxOptions(ownerDoc, element));
+
+        return generalLabels.length >= 2 ? generalLabels : [];
+    }
+
+    async function closeOpenComboboxMenus(doc) {
+        const active = doc.activeElement;
+
+        if (active?.getAttribute?.('role') === 'combobox') {
+            active.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            active.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }));
+            active.blur();
+        }
+
+        doc.body?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        doc.body?.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+
+        await new Promise((resolve) => {
+            setTimeout(resolve, 60);
+        });
+    }
+
+    async function harvestLazyComboboxOptionLabels(element) {
+        if (shouldSkipComboboxOptionHarvest(element)) {
+            return [];
+        }
+
+        const doc = element.ownerDocument || document;
+        const staticLabels = collectStaticComboboxOptionLabels(element, doc);
+
+        if (staticLabels.length >= 2) {
+            return staticLabels;
+        }
+
+        const beforeValue = readReactSelectValue(element) || String(element.value || '').trim();
+
+        await closeOpenComboboxMenus(doc);
+
+        element.focus();
+        openReactSelectDropdown(element);
+
+        let optionElements = [];
+
+        for (let attempt = 0; attempt < 12 && optionElements.length < 2; attempt += 1) {
+            optionElements = collectComboboxOptions(doc, element);
+
+            if (optionElements.length >= 2) {
+                break;
+            }
+
+            await new Promise((resolve) => {
+                setTimeout(resolve, 80);
+            });
+        }
+
+        if (optionElements.length === 0) {
+            optionElements = await waitForComboboxOptions(doc, element, 900);
+        }
+
+        const labels = optionElementsToLabels(optionElements);
+
+        await closeOpenComboboxMenus(doc);
+
+        const afterValue = readReactSelectValue(element) || String(element.value || '').trim();
+
+        if (beforeValue && afterValue && beforeValue !== afterValue) {
+            heuristicsLog('debug', 'inventory.options', 'Combobox value changed during option harvest; restoring', {
+                beforeValue: beforeValue.slice(0, 80),
+                afterValue: afterValue.slice(0, 80),
+                fieldId: element.id || null,
+            });
+            await setAshbyComboboxValue(element, beforeValue);
+        }
+
+        return labels.length >= 2 ? labels : staticLabels;
     }
 
     function waitForComboboxOptions(doc, element, timeoutMs = 800) {
@@ -2387,28 +2765,16 @@ const AutoCVApplyFormHeuristics = (() => {
 
             if (optionMatchesAnswer(optionText, stringValue) || normalizeOption(optionText).includes(normalizedAnswer.slice(0, 24))) {
                 heuristicsLog('info', 'apply.combobox', 'Indeed resume combobox option matched', { optionText });
-                dispatchPointerClick(option);
-                option.setAttribute('aria-selected', 'true');
-                element.setAttribute('aria-expanded', 'false');
-                element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
-                clearValidationState(element);
 
-                return valueMatchesAnswer(element.value, optionText)
-                    || valueMatchesAnswer(element.value, typedValue)
-                    || valueMatchesAnswer(element.value, stringValue);
+                return commitComboboxOptionSelection(element, option, stringValue);
             }
         }
 
         if (options.length > 0) {
             const fallbackText = (options[0].textContent || '').replace(/\s+/g, ' ').trim();
             heuristicsLog('warn', 'apply.combobox', 'Indeed resume combobox using first option fallback', { fallbackText });
-            dispatchPointerClick(options[0]);
-            element.setAttribute('aria-expanded', 'false');
-            element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
-            clearValidationState(element);
 
-            return valueMatchesAnswer(element.value, fallbackText)
-                || valueMatchesAnswer(element.value, typedValue);
+            return commitComboboxOptionSelection(element, options[0], stringValue || fallbackText);
         }
 
         element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -2470,24 +2836,8 @@ const AutoCVApplyFormHeuristics = (() => {
 
         if (bestOption) {
             const selectedText = (bestOption.textContent || '').replace(/\s+/g, ' ').trim();
-            dispatchPointerClick(bestOption);
-            bestOption.setAttribute('aria-selected', 'true');
-            scope?.querySelectorAll('[role="option"]').forEach((candidate) => {
-                candidate.setAttribute('aria-selected', candidate === bestOption ? 'true' : 'false');
-            });
 
-            const display = element.querySelector('[class*="ew4qyo"]');
-
-            if (display) {
-                display.textContent = selectedText;
-            }
-
-            element.setAttribute('aria-expanded', 'false');
-            clearValidationState(element);
-
-            return valueMatchesAnswer(readIndeedApplyComboboxValue(element), selectedText)
-                || valueMatchesAnswer(readIndeedApplyComboboxValue(element), typedValue)
-                || valueMatchesAnswer(readIndeedApplyComboboxValue(element), stringValue);
+            return commitComboboxOptionSelection(element, bestOption, selectedText || stringValue);
         }
 
         return false;
@@ -2542,13 +2892,8 @@ const AutoCVApplyFormHeuristics = (() => {
 
         if (bestOption) {
             const selectedText = (bestOption.textContent || '').replace(/\s+/g, ' ').trim();
-            dispatchPointerClick(bestOption);
-            element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
-            clearValidationState(element);
 
-            return valueMatchesAnswer(element.value, selectedText)
-                || valueMatchesAnswer(element.value, typedValue)
-                || valueMatchesAnswer(element.value, stringValue);
+            return commitComboboxOptionSelection(element, bestOption, selectedText || stringValue);
         }
 
         element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
@@ -2671,14 +3016,18 @@ const AutoCVApplyFormHeuristics = (() => {
         const doc = element.ownerDocument || document;
         const stringValue = String(value);
 
+        await closeOpenComboboxMenus(doc);
+
         element.focus();
         openReactSelectDropdown(element);
+        await pauseMs(60);
 
         const isYesNoAnswer = /^(yes|no)\b/i.test(stringValue.trim());
         const canType = !element.readOnly && !element.disabled;
 
         if (!isYesNoAnswer && canType) {
-            await fillReactTextControl(element, stringValue);
+            await typeComboboxFilterText(element, stringValue);
+            await pauseMs(120);
         }
 
         const normalizedAnswer = normalizeOption(stringValue);
@@ -2723,28 +3072,17 @@ const AutoCVApplyFormHeuristics = (() => {
 
             if (optionMatchesAnswer(optionText, stringValue) || normalizeOption(optionText).includes(normalizedAnswer.slice(0, 24))) {
                 heuristicsLog('info', 'apply.combobox', 'Combobox option matched', { optionText });
-                dispatchPointerClick(option);
-                element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
+                const committed = await commitComboboxOptionSelection(element, option, stringValue);
 
-                const matched = valueMatchesAnswer(readReactSelectValue(element), stringValue)
-                    || valueMatchesAnswer(element.value, stringValue);
-
-                if (matched) {
-                    clearValidationState(element);
-                }
-
-                return matched;
+                return committed;
             }
         }
 
         if (options.length > 0) {
             const fallbackText = (options[0].textContent || '').replace(/\s+/g, ' ').trim();
             heuristicsLog('warn', 'apply.combobox', 'Combobox using first option fallback', { fallbackText });
-            dispatchPointerClick(options[0]);
-            element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
 
-            return valueMatchesAnswer(readReactSelectValue(element), fallbackText)
-                || valueMatchesAnswer(readReactSelectValue(element), stringValue);
+            return commitComboboxOptionSelection(element, options[0], stringValue || fallbackText);
         }
 
         if (isGreenhouseLocationCombobox(element)) {
@@ -2758,18 +3096,12 @@ const AutoCVApplyFormHeuristics = (() => {
             return committed;
         }
 
-        const committed = commitReactSelectStaticValue(element, stringValue);
-        heuristicsLog(committed ? 'info' : 'warn', 'apply.combobox', committed
-            ? 'Combobox static value committed'
-            : 'Combobox fill failed', {
+        heuristicsLog('warn', 'apply.combobox', 'Combobox fill failed - option click did not persist', {
             typedValue: element.value?.slice(0, 80),
+            optionCount: options.length,
         });
 
-        if (committed) {
-            clearValidationState(element);
-        }
-
-        return committed;
+        return false;
     }
 
     function getOptionLabel(input) {
@@ -3071,6 +3403,12 @@ const AutoCVApplyFormHeuristics = (() => {
             return getGroupInputs(element)
                 .map((input) => getOptionLabel(input))
                 .filter((label) => label.length > 0);
+        }
+
+        if (element.getAttribute?.('role') === 'combobox') {
+            const labels = collectStaticComboboxOptionLabels(element);
+
+            return labels.length > 0 ? labels : undefined;
         }
 
         return getSelectOptions(element);
@@ -4123,12 +4461,7 @@ const AutoCVApplyFormHeuristics = (() => {
 
             seen.add(dedupeKey);
 
-            const scope = getIndeedQuestionFieldRoot(combobox);
-            const optionLabels = scope
-                ? Array.from(scope.querySelectorAll('[role="option"]'))
-                    .map((option) => (option.textContent || '').replace(/\s+/g, ' ').trim())
-                    .filter((text) => text.length > 0)
-                : [];
+            const optionLabels = collectStaticComboboxOptionLabels(combobox, doc);
 
             fields.push({
                 combobox,
@@ -6016,10 +6349,9 @@ const AutoCVApplyFormHeuristics = (() => {
             return undefined;
         }
 
-        return Array.from(element.options)
-            .map((option) => option.textContent.trim())
-            .filter((text) => text.length > 0)
-            .slice(0, 30);
+        const labels = optionElementsToLabels(Array.from(element.options), 30);
+
+        return labels.length > 0 ? labels : undefined;
     }
 
     function hasVisibleValidationError(element) {
@@ -6705,9 +7037,11 @@ const AutoCVApplyFormHeuristics = (() => {
         applyAnswerForTarget,
         collectAllDraftableFields,
         collectDraftableFields,
+        collectStaticComboboxOptionLabels,
         countDraftableFields,
         eachDraftableField,
         forEachIframeDocument,
+        harvestLazyComboboxOptionLabels,
         frameHasApplicationForm,
         getFieldLabel,
         getFieldType,

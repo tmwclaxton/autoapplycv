@@ -16,6 +16,7 @@ import {
     isOnSiteCommuteQuestionLabel,
     isSecurityClearanceQuestionLabel,
     isItarEligibilityQuestionLabel,
+    isUsExportComplianceQuestionLabel,
     isVisaSponsorshipQuestionLabel,
     isEeoQuestionLabel,
     isEducationQuestionLabel,
@@ -1476,6 +1477,51 @@ assert(
     starfaceInterestBatch.toApply.length === 1
         && /product development/i.test(starfaceInterestBatch.toApply[0].answer),
     'empty LLM answer on interest checkbox group must fall back to profile-matched option',
+);
+
+const axonRelocateLabel = 'the role requires you to be in boston, seattle and work in our office 4 days a week. if not in one of those cities, can you confirm your willingness to relocate to one of them, and work in office tuesday through friday?';
+
+assert(
+    isOnSiteCommuteQuestionLabel(axonRelocateLabel),
+    'Axon Boston/Seattle 4-day office relocate question must classify as on-site commute gate',
+);
+
+const axonRelocatePartition = partitionCitySpecificRelocateFields(
+    [{ ref: 'f11', label: axonRelocateLabel, field_type: 'select' }],
+    { profile: { country: 'United Kingdom', city: 'London' } },
+);
+
+assert(
+    axonRelocatePartition.pendingFields.length === 1
+        && axonRelocatePartition.pendingFields[0].reason === 'location_clarify',
+    'UK profile Axon relocate must defer to location_clarify without willing_to_relocate=yes',
+);
+
+assert(
+    shouldClarifyLocationCommute(
+        { label: axonRelocateLabel },
+        'Yes',
+        { profile: { country: 'United Kingdom', city: 'London' } },
+    ),
+    'shouldClarifyLocationCommute must block Yes on Axon Boston/Seattle relocate for UK profile',
+);
+
+const axonExportLabel = 'if your scope of work requires exposure to u.s. export administration controlled technology and you are a non-us person as defined below, will you be able to coordinate with axon trade compliance on obtaining u.s. department of commerce licensing as needed?';
+
+assert(
+    isUsExportComplianceQuestionLabel(axonExportLabel),
+    'Axon export compliance question must classify as US export compliance gate',
+);
+
+const axonExportPartition = partitionScreeningTrapFields(
+    [{ ref: 'f16', label: axonExportLabel, field_type: 'select' }],
+    { profile: { country: 'United Kingdom', city: 'London' } },
+);
+
+assert(
+    axonExportPartition.pendingFields.length === 1
+        && axonExportPartition.pendingFields[0].reason === 'screening_clarify',
+    'UK profile Axon export compliance must defer to screening_clarify',
 );
 
 console.log('test-pending-fields: all assertions passed');

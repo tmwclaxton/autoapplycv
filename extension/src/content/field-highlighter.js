@@ -47,7 +47,12 @@ const AutoCVApplyFieldHighlighter = (() => {
         } else if (target?.getAttribute?.('role') === 'listbox') {
             scope = target;
         } else if (target?.getAttribute?.('role') === 'combobox') {
-            scope = target.closest('[data-field-path], .ashby-application-form-field-entry') || target;
+            // Greenhouse / react-select: outline .select__container (label +
+            // control). The combobox itself is a 2px-wide input.
+            scope = target.closest('.select__container')
+                || target.closest('.select__control, .select-shell')
+                || target.closest('[data-field-path], .ashby-application-form-field-entry')
+                || target;
         } else if (target?.type === 'radio' || target?.type === 'checkbox') {
             scope = target.closest(
                 'fieldset, [role="radiogroup"], [role="group"], [data-field-path], .ashby-application-form-field-entry',

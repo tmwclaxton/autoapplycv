@@ -1107,7 +1107,7 @@ async function collectDraftContext(injectedProfile = null) {
 
     const settings = getAutofillSettings();
     const snapshot = typeof AutoCVApplyFieldInventory !== 'undefined'
-        ? AutoCVApplyFieldInventory.buildSnapshotAllFrames(document, profileData.profile, settings, {})
+        ? await AutoCVApplyFieldInventory.buildSnapshotAllFramesAsync(document, profileData.profile, settings, {})
         : null;
     const fields = typeof AutoCVApplyFieldInventory !== 'undefined' && snapshot
         ? AutoCVApplyFieldInventory.fieldsFromInventory(snapshot.elements)
@@ -1511,6 +1511,7 @@ const contentMessageListener = (message, sender, sendResponse) => {
             const normalizedAnswer = typeof AutoCVApplyAnswerNormalization !== 'undefined'
                 ? AutoCVApplyAnswerNormalization.normalizeFieldAnswerForQuestion(label, message.answer, {
                     fieldType: message.field_type || null,
+                    options: message.options || null,
                 })
                 : String(message.answer ?? '').trim();
 
