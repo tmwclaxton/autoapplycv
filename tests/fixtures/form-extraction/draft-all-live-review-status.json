@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T19:05:00+01:00",
+  "updated_at": "2026-07-12T19:35:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.44",
   "incident": {
@@ -1332,10 +1332,27 @@
         "Identity name/email/phone PASS; CV upload PASS; required privacy checkbox f14 checked PASS",
         "Future-jobs opt-in f15 unchecked PASS (marketing consent decline)",
         "LLM screening: interest/tools/social text filled; English Yes, Swedish No PASS",
-        "Gothenburg relocate f7 Yes WRONG for UK/London profile (should be No via city-relocate gate)",
+        "Gothenburg relocate f7 auto No PASS after office-city commute fix (v2.25.44 retest)",
         "B2B inhouse checkbox selected; graphic assets Yes",
         "No validation errors; submit not clicked",
         "Corpus: https-vekst-teamtailor-com-jobs-6665183-applications-new"
+      ]
+    },
+    {
+      "url": "https://umsskeldarab.teamtailor.com/jobs/6952995-systemsakerhetsingenjor/applications/new",
+      "ats": "teamtailor",
+      "title": "UMS Skeldar Systemsäkerhetsingenjör",
+      "result": "pass_with_notes",
+      "fields_filled": 6,
+      "inventory_count": 8,
+      "reviewed_at": "2026-07-12T19:35:00+01:00",
+      "fixture_id": "https-umsskeldarab-teamtailor-com-jobs-6952995-systemsakerhetsingenjor-applicati",
+      "notes": [
+        "Minimal Teamtailor: identity first/last/email PASS; CV upload PASS",
+        "Phone empty after Draft All (Teamtailor tel timeout pattern); privacy f6 checked PASS",
+        "Future-jobs f7 unchecked PASS; no screening questions; Swedish job title only",
+        "No validation errors; submit not clicked",
+        "Corpus: https-umsskeldarab-teamtailor-com-jobs-6952995-systemsakerhetsingenjor-applicati"
       ]
     }
   ],
@@ -1562,6 +1579,10 @@
     {
       "id": "batch-apply-skip-select-preclick",
       "summary": "APPLY_DRAFT_BATCH skips clickRefAllFrames before native select/radio/checkbox fills so Personio future-jobs No persists (v2.25.44)"
+    },
+    {
+      "id": "office-city-commute-decline",
+      "summary": "UK profiles auto No on Yes/No office-in-city commute radios (Gothenburg Teamtailor); parse office cities from label; block willing_to_relocate bleed"
     }
   ],
   "remaining_gaps": [
@@ -1604,7 +1625,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 76,
+    "forms_tested_count": 77,
     "ats_covered": [
       "ashby",
       "greenhouse",
@@ -1666,7 +1687,8 @@
         "web-boards-greenhouse-io-block-jobs-5243410008",
         "https-securitas-teamtailor-com-jobs-7676694-senior-data-scientist-applications-n",
         "https-spotted-teamtailor-com-jobs-7850888-projektleiter-buehnen-80-100-m-w-d-app",
-        "https-vekst-teamtailor-com-jobs-6665183-applications-new"
+        "https-vekst-teamtailor-com-jobs-6665183-applications-new",
+        "https-umsskeldarab-teamtailor-com-jobs-6952995-systemsakerhetsingenjor-applicati"
       ]
     }
   },

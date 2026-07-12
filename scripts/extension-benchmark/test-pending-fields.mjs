@@ -47,6 +47,7 @@ import {
     resolveConciseLocationValue,
     resolveProfileMappingForLabel,
     resolvePreferenceProfileAnswer,
+    resolveOfficeCommuteDeclineAnswer,
     resolveIdentityProfileAnswer,
     resolveSalaryPeriodPath,
     shouldDeferFieldToAiDraft,
@@ -1163,6 +1164,55 @@ assert(
 );
 
 assert(tactacamRelocateRemaining.length === 0, 'city-specific relocate mismatch should not reach LLM');
+
+const vekstGothenburgLabel = 'the role is based at our office in gothenburg. do you currently live in the area, or are you willing to relocate so you can work from our office? of course, there is flexibility and the option to work from home one day a week.';
+const vekstGothenburgField = {
+    ref: 'f7',
+    label: vekstGothenburgLabel,
+    field_type: 'radio',
+    options: ['Yes', 'No'],
+};
+
+assert(
+    isOnSiteCommuteQuestionLabel(vekstGothenburgLabel),
+    'Vekst Gothenburg office relocate question must classify as on-site commute',
+);
+
+assert(
+    resolveOfficeCommuteDeclineAnswer(vekstGothenburgField, ukRelocateProfile) === 'No',
+    'UK profile must auto-decline Gothenburg office commute Yes/No radio',
+);
+
+assert(
+    resolvePreferenceProfileAnswer(vekstGothenburgField, ukRelocateProfile) === 'No',
+    'UK profile willing_to_relocate Yes must not bleed to Gothenburg Teamtailor radio',
+);
+
+const vekstGothenburgPartition = partitionCitySpecificRelocateFields(
+    [vekstGothenburgField],
+    ukRelocateProfile,
+);
+
+assert(
+    vekstGothenburgPartition.pendingFields.length === 0,
+    'Gothenburg Yes/No radio should not become location_clarify when auto No applies',
+);
+
+assert(
+    vekstGothenburgPartition.remainingFields.length === 1,
+    'Gothenburg commute field should stay for preference No apply',
+);
+
+const vekstGothenburgBatch = partitionBatchAnswers(
+    [{ ref: 'f7', label: vekstGothenburgLabel, answer: 'Yes', field_type: 'radio', options: ['Yes', 'No'] }],
+    new Map([['f7', vekstGothenburgField]]),
+    ukRelocateProfile,
+);
+
+assert(
+    vekstGothenburgBatch.toApply.length === 1 && vekstGothenburgBatch.toApply[0].answer === 'No',
+    'LLM Yes on Gothenburg commute must be overridden to No for UK profile',
+);
 
 const helloRacheTrainingField = {
     ref: 'f21',

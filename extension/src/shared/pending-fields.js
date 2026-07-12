@@ -489,8 +489,116 @@ function profileInPhilippines(profileData) {
     return /philippines|manila|filipino|quezon|cebu/.test(profileLocation);
 }
 
+function profileLocationMatchesOfficeCity(cityToken, profileLocation) {
+    const city = normalizeQuestionLabel(cityToken);
+
+    if (!city) {
+        return false;
+    }
+
+    if (profileLocation.includes(city)) {
+        return true;
+    }
+
+    const cityCountryHints = {
+        gothenburg: ['sweden', 'goteborg', 'göteborg'],
+        goteborg: ['sweden', 'gothenburg'],
+        stockholm: ['sweden'],
+        malmo: ['sweden', 'malmö'],
+        warsaw: ['poland', 'polska', 'warszaw', 'mazowieck'],
+        warszaw: ['poland', 'polska', 'warsaw'],
+        berlin: ['germany', 'deutschland'],
+        paris: ['france'],
+        amsterdam: ['netherlands', 'holland'],
+        copenhagen: ['denmark'],
+        oslo: ['norway'],
+    };
+
+    for (const hint of cityCountryHints[city] || []) {
+        if (profileLocation.includes(hint)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function extractOfficeCitiesFromLabel(normalized) {
+    const cities = new Set();
+
+    for (const match of normalized.matchAll(/\boffice in\s+([a-z\u00e0-\u00ff-]+)/g)) {
+        cities.add(match[1].trim());
+    }
+
+    const basedMatch = normalized.match(/\bbased at our office in\s+([a-z\u00e0-\u00ff-]+)/);
+
+    if (basedMatch) {
+        cities.add(basedMatch[1].trim());
+    }
+
+    const slashMatch = normalized.match(/(?:from our|in)\s+([a-z\u00e0-\u00ff-]+(?:\s*\/\s*[a-z\u00e0-\u00ff-]+)+)\s+office/);
+
+    if (slashMatch) {
+        for (const part of slashMatch[1].split('/')) {
+            const city = part.trim();
+
+            if (city) {
+                cities.add(city);
+            }
+        }
+    }
+
+    return [...cities];
+}
+
+function profileNearOfficeCities(cities, profileLocation) {
+    if (cities.length === 0) {
+        return null;
+    }
+
+    return cities.some((city) => profileLocationMatchesOfficeCity(city, profileLocation));
+}
+
+function fieldHasYesNoOptions(field) {
+    const options = Array.isArray(field?.options) ? field.options : [];
+    const hasYes = options.some((option) => /^yes$/i.test(String(option).trim()));
+    const hasNo = options.some((option) => /^no$/i.test(String(option).trim()));
+
+    if (hasYes && hasNo) {
+        return true;
+    }
+
+    return field?.field_type === 'radio' && options.length >= 2;
+}
+
+export function resolveOfficeCommuteDeclineAnswer(field, profileData) {
+    const label = field?.label || field?.question || '';
+
+    if (!isOnSiteCommuteQuestionLabel(label)) {
+        return '';
+    }
+
+    const profileLocation = profileLocationTokens(profileData);
+    const profileInUk = /london|england|united kingdom|uk\b|britain/.test(profileLocation);
+
+    if (!profileInUk || profileNearRelocateDestination(label, profileLocation)) {
+        return '';
+    }
+
+    if (!fieldHasYesNoOptions(field)) {
+        return '';
+    }
+
+    return 'No';
+}
+
 function profileNearRelocateDestination(label, profileLocation) {
     const normalized = normalizeQuestionLabel(label);
+    const officeCities = extractOfficeCitiesFromLabel(normalized);
+
+    if (officeCities.length > 0) {
+        return profileNearOfficeCities(officeCities, profileLocation);
+    }
 
     if (/billings/.test(normalized) || /,\s*mt\b/.test(normalized)) {
         return /billings|montana|\bmt\b/.test(profileLocation);
@@ -504,6 +612,11 @@ function profileNearRelocateDestination(label, profileLocation) {
 
     if (!match) {
         if (US_OFFICE_METRO_PATTERN.test(normalized)
+            && /london|united kingdom|england|uk\b|britain/.test(profileLocation)) {
+            return false;
+        }
+
+        if (/(?:office in|based at our office|live in the area|willing to relocate)/.test(normalized)
             && /london|united kingdom|england|uk\b|britain/.test(profileLocation)) {
             return false;
         }
@@ -2466,6 +2579,12 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
         return sponsorshipAnswer;
     }
 
+    const officeCommuteDecline = resolveOfficeCommuteDeclineAnswer(field, profileData);
+
+    if (isMeaningfulAnswer(officeCommuteDecline)) {
+        return officeCommuteDecline;
+    }
+
     const mapping = resolveProfileMappingForLabel(
         label,
         profileData,
@@ -2494,6 +2613,10 @@ export function resolvePreferenceProfileAnswer(field, profileData) {
         const profileLocation = profileLocationTokens(profileData);
 
         if (isAffirmativeRelocateAnswer(normalized) && !profileNearRelocateDestination(label, profileLocation)) {
+            if (fieldHasYesNoOptions(field)) {
+                return 'No';
+            }
+
             return '';
         }
     }
@@ -2516,6 +2639,11 @@ export function partitionCitySpecificRelocateFields(fields, profileData) {
         const label = field?.label || field?.question || '';
 
         if (!isCitySpecificRelocateQuestion(label)) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        if (resolveOfficeCommuteDeclineAnswer(field, profileData)) {
             remainingFields.push(field);
             continue;
         }
@@ -2548,6 +2676,11 @@ export function partitionOnSiteCommuteFields(fields, profileData) {
         const label = field?.label || field?.question || '';
 
         if (!isOnSiteCommuteQuestionLabel(label) || isCitySpecificRelocateQuestion(label)) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        if (resolveOfficeCommuteDeclineAnswer(field, profileData)) {
             remainingFields.push(field);
             continue;
         }
@@ -2786,12 +2919,18 @@ export function partitionBatchAnswers(answers, fieldsByRef, profileData) {
         }
 
         if (isMeaningfulAnswer(resolvedAnswer) && shouldClarifyLocationCommute(field, resolvedAnswer, profileData)) {
-            pending.push(createPendingField(
-                field,
-                resolvePendingProfileMapping(field, profileData),
-                'location_clarify',
-            ));
-            continue;
+            const officeCommuteDecline = resolveOfficeCommuteDeclineAnswer(field, profileData);
+
+            if (isMeaningfulAnswer(officeCommuteDecline)) {
+                resolvedAnswer = officeCommuteDecline;
+            } else {
+                pending.push(createPendingField(
+                    field,
+                    resolvePendingProfileMapping(field, profileData),
+                    'location_clarify',
+                ));
+                continue;
+            }
         }
 
         if (isMeaningfulAnswer(resolvedAnswer) && shouldRejectPhoneAnswerOnField(field, resolvedAnswer)) {
