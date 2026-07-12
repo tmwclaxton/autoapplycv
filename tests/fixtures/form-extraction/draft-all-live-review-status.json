@@ -2995,6 +2995,21 @@
         "Six tailored essays (wildfire, decarbonization, values, AI, interest) PASS",
         "Salary align pending missing_answer; how-heard radio unfilled; already-applied banner"
       ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/cision/jobs/4818344101",
+      "ats": "greenhouse",
+      "title": "Cision Senior Full Stack Engineer (form 178)",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "inventory_count": 13,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T20:59:00+01:00",
+      "notes": [
+        "Form 178: GH EU Cision Hungary .NET/React 13-field (Hungary residents only per JD)",
+        "Identity + London + LinkedIn + salary 50000 + notice 2 weeks PASS",
+        "Sponsorship/how-heard comboboxes empty in MCP; resume pending"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3326,7 +3341,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 175,
+    "forms_tested_count": 177,
     "ats_covered": [
       "ashby",
       "greenhouse",
