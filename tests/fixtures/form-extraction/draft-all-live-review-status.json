@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T20:26:00+01:00",
+  "updated_at": "2026-07-12T20:44:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.56",
   "campaign_status": "resumed",
@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 168,
-    "forms_reviewed_july_12": 44,
+    "forms_tested_count": 173,
+    "forms_reviewed_july_12": 49,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -2875,6 +2875,66 @@
         "Identity + degree No + ESL cert No + no teaching experience PASS",
         "DOB/residence/languages unfilled; already applied banner"
       ]
+    },
+    {
+      "url": "https://augustinetherapeuticsnv.recruitee.com/o/spontaneous-application/c/new",
+      "ats": "recruitee",
+      "title": "Augustine Therapeutics Spontaneous (form 170)",
+      "result": "pass_with_notes",
+      "fields_filled": 3,
+      "inventory_count": 5,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:38:00+01:00",
+      "notes": [
+        "Form 170: Recruitee Augustine Belgian open app 5-field",
+        "Identity 3/3 MCP perfect; CV/cover letter pending",
+        "Already applied banner"
+      ]
+    },
+    {
+      "url": "https://bettercollective.recruitee.com/o/video-editor-producer-partnerships/c/new",
+      "ats": "recruitee",
+      "title": "Better Collective Video Editor (form 171)",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "inventory_count": 15,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:40:00+01:00",
+      "notes": [
+        "Form 171: Recruitee Better Collective video 15-field strong",
+        "LinkedIn + GitHub portfolio + USD 65000 + English native + US auth No PASS",
+        "Legal name empty; gender decline; terms checked; CV pending"
+      ]
+    },
+    {
+      "url": "https://ballysintralotsa.recruitee.com/o/application-security-engineer/c/new",
+      "ats": "recruitee",
+      "title": "Ballys Application Security Engineer (form 172)",
+      "result": "pass_with_notes",
+      "fields_filled": 5,
+      "inventory_count": 7,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:42:00+01:00",
+      "notes": [
+        "Form 172: Recruitee Ballys Greece AppSec 7-field",
+        "Identity + Greece No + privacy consent PASS",
+        "CV pending; already applied"
+      ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/jjfr/jobs/4793156101",
+      "ats": "greenhouse",
+      "title": "Joe & the Juice Juicer Paris (form 173)",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 19,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:44:00+01:00",
+      "notes": [
+        "Form 173: GH EU Joe & Juice French juicer 19-field strong",
+        "18/19 drafted; checkbox groups Mon/25-37hrs/full-time/permanent/other PASS",
+        "Comboboxes empty in MCP read (work auth, 18+, privacy); resume pending"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3206,7 +3266,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 168,
+    "forms_tested_count": 169,
     "ats_covered": [
       "ashby",
       "greenhouse",
