@@ -513,7 +513,11 @@ function findResumeFileInput() {
             }
         }
 
-        fileInput = doc.querySelector('input[type="file"][name="candidate.cv"]:not([disabled])')
+        fileInput = doc.querySelector('input[type="file"][data-field-path="_systemfield_resume"]:not([disabled])')
+            || doc.querySelector('input[type="file"]#_systemfield_resume:not([disabled])')
+            || doc.querySelector('input[type="file"][name="documents.cv"]:not([disabled])')
+            || doc.querySelector('input[type="file"]#doc-input-cv:not([disabled])')
+            || doc.querySelector('input[type="file"][name="candidate.cv"]:not([disabled])')
             || doc.querySelector('input[type="file"][id*="candidate.cv" i]:not([disabled])')
             || doc.querySelector('input[type="file"]#resume-upload-input:not([disabled])')
             || doc.querySelector('input[type="file"][name="resume"]:not([disabled])')

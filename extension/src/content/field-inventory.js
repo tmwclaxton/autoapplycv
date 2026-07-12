@@ -363,6 +363,11 @@ const AutoCVApplyFieldInventory = (() => {
             return false;
         }
 
+        if (typeof AutoCVApplyFormHeuristics?.isInactiveConditionalField === 'function'
+            && AutoCVApplyFormHeuristics.isInactiveConditionalField(anchor)) {
+            return false;
+        }
+
         if (anchor.required === true || anchor.getAttribute('aria-required') === 'true') {
             return true;
         }

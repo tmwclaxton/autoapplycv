@@ -719,6 +719,94 @@ const AutoCVApplyFormHeuristics = (() => {
         }
     }
 
+    function getWorkableFieldDataUi(element) {
+        return element?.closest?.('[data-ui]')?.getAttribute?.('data-ui') || null;
+    }
+
+    function getWorkableFieldLabelText(element) {
+        const dataUi = getWorkableFieldDataUi(element);
+        const doc = element?.ownerDocument || document;
+        const fromLabelId = dataUi ? doc.getElementById(`${dataUi}_label`)?.textContent : '';
+        const fromQuestion = getWorkableQuestionLabel(element);
+
+        return normalize(fromLabelId || fromQuestion || '');
+    }
+
+    function isWorkableWashingtonCountyField(element) {
+        if (!element || !isWorkableApplyHost(element.ownerDocument || document)) {
+            return false;
+        }
+
+        const label = getWorkableFieldLabelText(element);
+
+        return /if you live in washington state.*county/i.test(label)
+            || (getWorkableFieldDataUi(element) === 'CA_45368');
+    }
+
+    function isWorkableWashingtonResidencyDeclined(doc = document) {
+        if (!isWorkableApplyHost(doc)) {
+            return false;
+        }
+
+        for (const input of doc.querySelectorAll('input[type="radio"][name="CA_45367"]')) {
+            if (!input.checked) {
+                continue;
+            }
+
+            const labelEl = doc.getElementById(`radio_label_${input.id}`);
+            const text = normalize(labelEl?.textContent
+                || input.closest('label')?.textContent
+                || '');
+
+            if (/do not live in wa|not live in wa state/i.test(text)) {
+                return true;
+            }
+        }
+
+        for (const label of doc.querySelectorAll('[id^="radio_label_"]')) {
+            const text = normalize(label.textContent || '');
+
+            if (!/do not live in wa|not live in wa state/i.test(text)) {
+                continue;
+            }
+
+            const wrapper = label.previousElementSibling;
+
+            if (wrapper?.getAttribute?.('aria-checked') === 'true') {
+                return true;
+            }
+
+            if (label.closest('label')?.getAttribute?.('data-checked') === 'true') {
+                return true;
+            }
+
+            const inputId = label.id.replace(/^radio_label_/, '');
+            const input = doc.getElementById(inputId);
+
+            if (input?.checked) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function isWorkableInactiveConditionalField(element) {
+        if (!element) {
+            return false;
+        }
+
+        if (isWorkableWashingtonCountyField(element)) {
+            return isWorkableWashingtonResidencyDeclined(element.ownerDocument || document);
+        }
+
+        return false;
+    }
+
+    function isInactiveConditionalField(element) {
+        return isWorkableInactiveConditionalField(element);
+    }
+
     /**
      * Workable apply fields often wrap controls in SVG-only <label for> nodes while the
      * real question lives on `{token}_label` (aria-labelledby / sibling span).
@@ -1675,6 +1763,21 @@ const AutoCVApplyFormHeuristics = (() => {
 
             if (/^(firstname|lastname|email|phone)$/i.test(name)
                 || /^(firstname|lastname|email)$/i.test(id)) {
+                return false;
+            }
+        }
+
+        if (getAshbyFieldEntry(element)) {
+            const fieldPath = String(element.getAttribute?.('data-field-path') || element.id || '');
+
+            if (/^_systemfield_(name|email|phone|location|resume)/i.test(fieldPath)
+                || element.type === 'email'
+                || element.type === 'tel'
+                || element.type === 'url') {
+                return false;
+            }
+
+            if (element.tagName?.toLowerCase() === 'textarea') {
                 return false;
             }
         }
@@ -3991,13 +4094,36 @@ const AutoCVApplyFormHeuristics = (() => {
         return Boolean(input.checked);
     }
 
+    async function dismissWorkableWashingtonCountyWhenNotResident(doc = document) {
+        if (!isWorkableWashingtonResidencyDeclined(doc)) {
+            return false;
+        }
+
+        const combobox = doc.querySelector('#input_CA_45368_input')
+            || doc.querySelector('[data-ui="CA_45368"] [role="combobox"]');
+
+        if (!combobox) {
+            return false;
+        }
+
+        return setAshbyComboboxValue(combobox, 'None of the above');
+    }
+
     function setRadioGroupValue(element, answer) {
         for (const radio of getGroupInputs(element)) {
             const optionText = getOptionLabel(radio);
             const optionValue = String(radio.value || '');
 
             if (optionMatchesAnswer(optionText, answer) || optionMatchesAnswer(optionValue, answer)) {
-                return markInputChecked(radio);
+                const applied = markInputChecked(radio);
+
+                if (applied
+                    && String(element.name || radio.name || '') === 'CA_45367'
+                    && /do not live in wa|not live in wa state|^no\b/i.test(normalize(optionText))) {
+                    void dismissWorkableWashingtonCountyWhenNotResident(element.ownerDocument || document);
+                }
+
+                return applied;
             }
 
             if (isMicro1YesNoRadio(radio)) {
@@ -7307,6 +7433,10 @@ const AutoCVApplyFormHeuristics = (() => {
     }
 
     function elementNeedsDraft(element) {
+        if (isWorkableInactiveConditionalField(element)) {
+            return false;
+        }
+
         const styledChoice = isAshbyStyledChoiceInput(element) || isOracleApplyFlowStyledChoiceInput(element);
         const recruiteeFormControl = isRecruiteeApplicationFormControl(element);
         const leverSurveyControl = isLeverDeferredSurveyControl(element);
@@ -7497,6 +7627,10 @@ const AutoCVApplyFormHeuristics = (() => {
             const identity = draftableIdentityKey(element, label);
 
             if (label.length < 3 || seen.has(identity)) {
+                continue;
+            }
+
+            if (isWorkableInactiveConditionalField(element)) {
                 continue;
             }
 
@@ -7968,6 +8102,7 @@ const AutoCVApplyFormHeuristics = (() => {
         getFieldLabel,
         getFieldType,
         getQuestionLabel,
+        isInactiveConditionalField,
         isQuickDraftEligible,
         isTargetConnected,
         looksLikeApplicationForm,
