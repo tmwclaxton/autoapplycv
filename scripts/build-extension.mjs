@@ -267,6 +267,10 @@ copyFileSync(
     join(DIST, 'cover-letter-pdf.js'),
 );
 copyFileSync(
+    join(SRC, 'shared/pdf-win-ansi.js'),
+    join(DIST, 'pdf-win-ansi.js'),
+);
+copyFileSync(
     join(SRC, 'shared/extension-context.js'),
     join(DIST, 'extension-context.js'),
 );

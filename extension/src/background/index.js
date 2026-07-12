@@ -282,7 +282,7 @@ async function deleteProfileDocument(documentId) {
     return data;
 }
 
-async function downloadProfileDocument(documentId) {
+async function fetchProfileDocument(documentId) {
     const profileData = await getProfile();
     const document = (profileData.documents || []).find((item) => item.id === documentId);
 
@@ -294,12 +294,12 @@ async function downloadProfileDocument(documentId) {
     const response = await fetch(document.download_url, {
         headers: {
             Authorization: `Bearer ${apiToken}`,
-            Accept: 'application/octet-stream',
+            Accept: document.mime_type || 'application/octet-stream',
         },
     });
 
     if (!response.ok) {
-        throw new Error('Failed to download file.');
+        throw new Error('Failed to load file.');
     }
 
     const buffer = await response.arrayBuffer();
@@ -309,6 +309,12 @@ async function downloadProfileDocument(documentId) {
         fileName: document.original_filename || document.title || 'document',
         mimeType: document.mime_type || 'application/octet-stream',
     };
+}
+
+async function downloadProfileDocument(documentId) {
+    const payload = await fetchProfileDocument(documentId);
+
+    return payload;
 }
 
 function configureSidePanel() {
@@ -575,6 +581,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     if (message.type === 'DOWNLOAD_PROFILE_DOCUMENT') {
         downloadProfileDocument(message.documentId).then(sendResponse).catch((err) => sendResponse({ error: err.message }));
+
+        return true;
+    }
+
+    if (message.type === 'PREVIEW_PROFILE_DOCUMENT') {
+        fetchProfileDocument(message.documentId).then(sendResponse).catch((err) => sendResponse({ error: err.message }));
 
         return true;
     }

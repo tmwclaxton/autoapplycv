@@ -42,6 +42,8 @@ class ProfileDocument extends Model
      */
     public function toFrontendArray(string $downloadRoute = 'profile.documents.download'): array
     {
+        $previewRoute = str_replace('.download', '.preview', $downloadRoute);
+
         return [
             'id' => $this->id,
             'category' => $this->category->value,
@@ -55,7 +57,7 @@ class ProfileDocument extends Model
             'created_at' => $this->created_at?->toIso8601String(),
             'download_url' => route($downloadRoute, $this),
             'preview_url' => $this->canPreviewInBrowser()
-                ? route($downloadRoute, $this)
+                ? route($previewRoute, $this)
                 : null,
         ];
     }

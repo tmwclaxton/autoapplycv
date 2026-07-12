@@ -57,7 +57,7 @@ class CoverLetterDocumentServiceTest extends TestCase
             'company' => 'Example Ltd',
             'link' => 'https://jobs.example.com/platform-engineer',
         ];
-        $text = 'Dear hiring manager, I am excited to apply for this platform engineering role at Example Ltd.';
+        $text = 'Candidatura à vaga. Salary expectation: £85k. Équipe Form Health.';
 
         $first = $service->saveFromText($user, $job, $text);
         $second = $service->saveFromText($user, $job, $text.' Updated paragraph.');
@@ -68,6 +68,11 @@ class CoverLetterDocumentServiceTest extends TestCase
         $this->assertSame(ProfileDocumentCategory::CoverLetter, $first['document']->category);
         $this->assertSame('application/pdf', $first['document']->mime_type);
         Storage::disk('local')->assertExists($first['document']->stored_path);
+
+        $storedPdf = Storage::disk('local')->get($first['document']->stored_path);
+        $this->assertStringContainsString('Candidatura '.chr(0xE0).' vaga.', $storedPdf);
+        $this->assertStringContainsString(chr(0xA3).'85k.', $storedPdf);
+        $this->assertStringNotContainsString("\xC3\xA0", $storedPdf);
 
         $this->assertFalse($second['saved']);
         $this->assertTrue($second['duplicate']);
