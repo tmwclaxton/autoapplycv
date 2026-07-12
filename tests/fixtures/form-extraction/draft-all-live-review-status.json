@@ -18,7 +18,7 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 130,
+    "forms_tested_count": 131,
     "forms_reviewed_july_12": 33,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
@@ -2282,6 +2282,22 @@
         "GH react-select batch (UK work right, notice, certifications) empty in MCP read; 16 DA reported",
         "EEO gender/veteran eeo_clarify sidebar; resume pending; submit not clicked"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/hatzfeld-care/j/1E4DD231F5/apply",
+      "ats": "workable",
+      "title": "Hatzfeld Senior Support Worker Nights (form 131)",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 56,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T21:35:00+01:00",
+      "notes": [
+        "Form 131: Workable Hatzfeld 56-field UK care worker application",
+        "Identity + summary + nationality UK + GDPR PASS; gender prefer-not-to-say",
+        "NI number, birthplace, availability grid, DBS/covid screening radios unfilled",
+        "Validation error This field is required; resume pending; submit not clicked"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -2613,7 +2629,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 130,
+    "forms_tested_count": 131,
     "ats_covered": [
       "ashby",
       "greenhouse",
