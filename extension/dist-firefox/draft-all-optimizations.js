@@ -1,0 +1,516 @@
+const CHOICE_FIELD_TYPES = new Set(['radio', 'checkbox', 'select']);
+const TEXT_LIKE_FIELD_TYPES = new Set(['text', 'email', 'tel', 'url', 'number', 'textarea']);
+
+import { normalizeFieldAnswerForQuestion } from './answer-normalization.js';
+import { isMeaningfulAnswer } from './draft-all/answer-utils.js';
+import { isMarketingOrFutureConsentField, isAgreementCheckboxField } from './draft-all/consent-fields.js';
+import {
+    isEmployerScreeningTrapLabel,
+    resolvePreferenceProfileAnswer,
+    shouldRejectPhoneAnswerOnField,
+} from './pending-fields.js';
+
+const ATS_URL_PATTERNS = [
+    { pattern: /jobs\.ashbyhq\.com\/([^/?#]+)/i, source: 'ashby' },
+    { pattern: /(?:^|\.)ashbyhq\.com\/([^/?#]+)/i, source: 'ashby' },
+    { pattern: /boards\.greenhouse\.io\/([^/?#]+)/i, source: 'greenhouse' },
+    { pattern: /job-boards\.greenhouse\.io\/([^/?#]+)/i, source: 'greenhouse' },
+    { pattern: /jobs\.lever\.co\/([^/?#]+)/i, source: 'lever' },
+    { pattern: /(?:^|\.)teamtailor\.com\/jobs/i, source: 'teamtailor' },
+    { pattern: /jobs\.smartrecruiters\.com/i, source: 'smartrecruiters' },
+];
+
+const MIN_SINGLE_PAGE_FIELD_COUNT = 5;
+const MIN_INFERRED_JOB_TEXT_LENGTH = 200;
+
+function formatCompanySlug(slug) {
+    if (!slug || typeof slug !== 'string') {
+        return null;
+    }
+
+    return slug
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, (char) => char.toUpperCase())
+        .trim();
+}
+
+function parseJobTitleFromPageTitle(pageTitle, company) {
+    const title = String(pageTitle || '').trim();
+
+    if (title === '') {
+        return null;
+    }
+
+    const separators = [' | ', ' - ', ' \u2014 ', ' \u2013 ', ' at '];
+
+    for (const separator of separators) {
+        const parts = title.split(separator).map((part) => part.trim()).filter(Boolean);
+
+        if (parts.length < 2) {
+            continue;
+        }
+
+        const companyLower = company?.toLowerCase();
+
+        for (const part of parts) {
+            if (companyLower && part.toLowerCase() === companyLower) {
+                continue;
+            }
+
+            if (/^(careers|jobs|apply|application)$/i.test(part)) {
+                continue;
+            }
+
+            if (part.length >= 3) {
+                return part.slice(0, 255);
+            }
+        }
+    }
+
+    if (/apply|application|careers|jobs/i.test(title) && title.length < 40) {
+        return null;
+    }
+
+    return title.slice(0, 255);
+}
+
+export function normalizeQuestionLabel(label) {
+    return String(label || '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .replace(/(\p{L})(required|optional)\b/giu, '$1 $2')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+export function isJobSpecificMemoField(field) {
+    const label = normalizeQuestionLabel(field?.label || field?.question || '');
+
+    return /\bcover letter\b/.test(label);
+}
+
+export function matchMemoAnswer(questionMemo, fieldLabel) {
+    if (!questionMemo || typeof questionMemo !== 'object') {
+        return null;
+    }
+
+    const answer = questionMemo[fieldLabel];
+
+    if (typeof answer === 'string' && answer.trim() !== '') {
+        return answer;
+    }
+
+    const normalizedLabel = normalizeQuestionLabel(fieldLabel);
+
+    if (!normalizedLabel) {
+        return null;
+    }
+
+    for (const [memoLabel, memoAnswer] of Object.entries(questionMemo)) {
+        if (typeof memoAnswer !== 'string' || memoAnswer.trim() === '') {
+            continue;
+        }
+
+        if (normalizeQuestionLabel(memoLabel) === normalizedLabel) {
+            return memoAnswer;
+        }
+    }
+
+    return null;
+}
+
+export function partitionFieldsByQuestionMemo(fields, questionMemo, profileData = null) {
+    const memoAnswers = [];
+    const remainingFields = [];
+
+    for (const field of fields || []) {
+        const label = field.label || field.question || '';
+
+        if (isEmployerScreeningTrapLabel(label)) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        if (isMeaningfulAnswer(resolvePreferenceProfileAnswer(field, profileData))) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        if (isMarketingOrFutureConsentField(field)) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        if (isAgreementCheckboxField(field)) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        if (isJobSpecificMemoField(field)) {
+            remainingFields.push(field);
+            continue;
+        }
+
+        const answer = matchMemoAnswer(questionMemo, label);
+
+        if (answer && !shouldRejectPhoneAnswerOnField(field, answer)) {
+            memoAnswers.push({
+                id: field.id,
+                ref: field.ref,
+                label,
+                field_type: field.field_type,
+                dom: field.dom || null,
+                answer,
+            });
+        } else {
+            remainingFields.push(field);
+        }
+    }
+
+    return { memoAnswers, remainingFields };
+}
+
+export function compactSnapshotForInventory(snapshot) {
+    if (!snapshot || typeof snapshot !== 'object') {
+        return snapshot;
+    }
+
+    const compact = {
+        page_url: snapshot.page_url,
+        page_title: snapshot.page_title,
+        elements: (snapshot.elements || []).map((element) => ({
+            ref: element.ref,
+            question: element.question,
+            field_type: element.field_type,
+            max_chars: element.max_chars,
+            options: element.options,
+            required: element.required,
+            context: element.context,
+        })),
+    };
+
+    const controls = snapshot.controls || [];
+
+    if (controls.length > 0) {
+        compact.controls = controls;
+    }
+
+    return compact;
+}
+
+export function enrichFieldsWithSnapshotDom(fields, snapshot) {
+    const domByRef = new Map(
+        (snapshot?.elements || [])
+            .filter((element) => element?.ref)
+            .map((element) => [element.ref, element.dom ?? null]),
+    );
+
+    return (fields || []).map((field) => ({
+        ...field,
+        dom: field.dom || domByRef.get(field.ref) || null,
+    }));
+}
+
+export function compactFieldsForDraft(fields) {
+    return (fields || []).map((field, index) => {
+        const fieldType = field.field_type || 'text';
+        const compact = {
+            id: field.id ?? index,
+            ref: field.ref,
+            label: field.label,
+            field_type: fieldType,
+        };
+
+        if (field.max_chars) {
+            compact.max_chars = field.max_chars;
+        }
+
+        if (CHOICE_FIELD_TYPES.has(fieldType) && Array.isArray(field.options) && field.options.length > 0) {
+            compact.options = field.options;
+        }
+
+        if (field.dom && typeof field.dom === 'object') {
+            const dom = {};
+
+            for (const key of ['id', 'name']) {
+                if (typeof field.dom[key] === 'string' && field.dom[key].trim() !== '') {
+                    dom[key] = field.dom[key].trim();
+                }
+            }
+
+            if (Object.keys(dom).length > 0) {
+                compact.dom = dom;
+            }
+        }
+
+        if (typeof field.context === 'string' && field.context.trim() !== '') {
+            compact.context = field.context.trim().slice(0, 240);
+        }
+
+        return compact;
+    });
+}
+
+export function snapshotFingerprint(snapshot) {
+    const elements = snapshot?.elements || [];
+    const controls = snapshot?.controls || [];
+
+    return [
+        elements.length,
+        controls.length,
+        elements.map((element) => `${element.ref}:${element.question}`).join('|'),
+        controls.map((control) => control.ref).join('|'),
+    ].join('::');
+}
+
+/**
+ * Lightweight DOM signature for SPA step changes where the URL stays the same.
+ * Used by the content mutation observer and to invalidate draft-all snapshot cache.
+ */
+export function computeFormContentSignature(rootDocument) {
+    const doc = rootDocument || (typeof document !== 'undefined' ? document : null);
+
+    if (!doc) {
+        return '';
+    }
+
+    const heading = doc.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 80) || '';
+    const form = doc.querySelector('form');
+
+    return `${heading}|${form?.querySelectorAll('input, textarea, select').length || 0}|${form?.textContent?.length || 0}`;
+}
+
+export function shouldReuseCachedDraftAllSnapshot(cachedFingerprint, freshFingerprint) {
+    return Boolean(cachedFingerprint)
+        && Boolean(freshFingerprint)
+        && cachedFingerprint === freshFingerprint;
+}
+
+export function shouldForceInventoryComplete(snapshot, inventory) {
+    const controls = snapshot?.controls || [];
+    const elementCount = snapshot?.elements?.length || 0;
+    const fieldCount = inventory?.fields?.length || 0;
+
+    if (controls.length > 0 || elementCount < MIN_SINGLE_PAGE_FIELD_COUNT || fieldCount === 0) {
+        return false;
+    }
+
+    return true;
+}
+
+const GENERIC_QUESTION_PATTERNS = [
+    /^field\b/u,
+    /^input\b/u,
+    /^select\b/u,
+    /^choose one\b/u,
+    /^click here\b/u,
+];
+
+function isGenericQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    if (!normalized || normalized.length < 2) {
+        return true;
+    }
+
+    return GENERIC_QUESTION_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
+export function buildMechanicalInventoryFields(snapshot) {
+    const elements = snapshot?.elements || [];
+
+    return elements
+        .filter((element) => element?.ref && element?.question && element.field_type !== 'file')
+        .map((element) => ({
+            ref: element.ref,
+            question: element.question,
+            field_type: element.field_type || 'text',
+            max_chars: element.max_chars ?? null,
+            options: element.options ?? null,
+            dom: element.dom ?? null,
+            context: element.context ?? null,
+            job_posting_location: element.job_posting_location ?? null,
+        }));
+}
+
+export function canUseMechanicalInventory(snapshot) {
+    const elements = snapshot?.elements || [];
+    const controls = snapshot?.controls || [];
+    const fields = buildMechanicalInventoryFields(snapshot);
+
+    if (fields.length === 0) {
+        return false;
+    }
+
+    if (controls.length > 0) {
+        return false;
+    }
+
+    const refs = new Set();
+
+    for (const field of fields) {
+        if (refs.has(field.ref)) {
+            return false;
+        }
+
+        refs.add(field.ref);
+
+        if (isGenericQuestionLabel(field.question)) {
+            return false;
+        }
+    }
+
+    return elements.length >= 3;
+}
+
+export function isTextLikeFieldType(fieldType) {
+    if (!fieldType || fieldType === 'text') {
+        return true;
+    }
+
+    return TEXT_LIKE_FIELD_TYPES.has(fieldType);
+}
+
+export function partitionBatchAnswersForApply(answers) {
+    const sequential = [];
+    const parallel = [];
+
+    for (const answer of answers || []) {
+        if (isTextLikeFieldType(answer.field_type)) {
+            parallel.push(answer);
+        } else {
+            sequential.push(answer);
+        }
+    }
+
+    return { parallel, sequential };
+}
+
+export function enrichApplyAnswers(answers, fieldsByRef, options = {}) {
+    const profileYears = options.profileYears ?? null;
+
+    return (answers || []).map((answer) => {
+        const field = fieldsByRef?.get?.(answer.ref);
+        const label = answer.label || field?.label || field?.question || '';
+        const fieldType = answer.field_type || field?.field_type || null;
+        const fieldOptions = answer.options || field?.options || null;
+        const normalizedAnswer = normalizeFieldAnswerForQuestion(label, answer.answer, {
+            profileYears,
+            fieldType,
+            options: fieldOptions,
+        });
+
+        if (!field) {
+            return {
+                ...answer,
+                answer: normalizedAnswer,
+            };
+        }
+
+        return {
+            ...answer,
+            answer: normalizedAnswer,
+            field_type: fieldType || 'text',
+            options: fieldOptions,
+            dom: answer.dom || field.dom || null,
+            data_field_path: answer.data_field_path || field.dom?.data_field_path || null,
+        };
+    });
+}
+
+export function parseGreenhouseBoardJobFromUrl(url) {
+    try {
+        const parsed = new URL(String(url || ''));
+        const host = parsed.hostname.toLowerCase();
+
+        if (!host.includes('greenhouse.io')) {
+            return null;
+        }
+
+        const embedBoard = parsed.searchParams.get('for');
+        const embedToken = parsed.searchParams.get('token');
+
+        if (embedBoard && embedToken) {
+            return { board: embedBoard, jobId: embedToken };
+        }
+
+        const pathMatch = parsed.pathname.match(/\/([^/]+)\/jobs\/(\d+)/i);
+
+        if (pathMatch?.[1] && pathMatch?.[2] && pathMatch[1] !== 'embed') {
+            return { board: pathMatch[1], jobId: pathMatch[2] };
+        }
+
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+export async function fetchGreenhouseJobPostingLocation(url) {
+    const parsed = parseGreenhouseBoardJobFromUrl(url);
+
+    if (!parsed) {
+        return '';
+    }
+
+    try {
+        const response = await fetch(
+            `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(parsed.board)}/jobs/${encodeURIComponent(parsed.jobId)}`,
+        );
+
+        if (!response.ok) {
+            return '';
+        }
+
+        const data = await response.json();
+        const locationName = data?.location?.name;
+
+        return typeof locationName === 'string' ? locationName.trim().slice(0, 200) : '';
+    } catch {
+        return '';
+    }
+}
+
+export function tryInferJobContextFromPage(pagePayload, tabTitle = '') {
+    const pageUrl = pagePayload?.page_url || '';
+    const pageTitle = pagePayload?.page_title || tabTitle || '';
+    const pageText = pagePayload?.page_text || '';
+
+    if (!pageUrl && !pageTitle) {
+        return null;
+    }
+
+    let company = null;
+    let source = null;
+
+    for (const entry of ATS_URL_PATTERNS) {
+        const match = pageUrl.match(entry.pattern);
+
+        if (match) {
+            company = formatCompanySlug(match[1]) || company;
+            source = entry.source;
+            break;
+        }
+    }
+
+    const title = parseJobTitleFromPageTitle(pageTitle, company);
+    const jobDescription = pageText.length >= MIN_INFERRED_JOB_TEXT_LENGTH
+        ? pageText.slice(0, 20000)
+        : null;
+
+    if (!title && !company && !jobDescription) {
+        return null;
+    }
+
+    return {
+        title: title || pageTitle || 'Job application',
+        company: company || 'Unknown company',
+        link: pageUrl,
+        job_description: jobDescription,
+        source: source || 'page_metadata',
+    };
+}
+
+export function estimatePayloadBytes(value) {
+    return new TextEncoder().encode(JSON.stringify(value)).length;
+}

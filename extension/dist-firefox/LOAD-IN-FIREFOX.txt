@@ -1,0 +1,13 @@
+Firefox temporary install (about:debugging)
+
+1. Open about:debugging -> This Firefox
+2. Remove any old AutoCVApply add-on
+3. Click Load Temporary Add-on
+4. Select THIS file's sibling manifest.json:
+   /Users/toby.claxton/Projects/autocvapply/extension/dist-firefox/manifest.json
+
+DO NOT load extension/dist/manifest.json (Chrome build with service_worker).
+
+This build must have:
+  background.scripts = ["background.js"]
+  NO background.service_worker

@@ -1,0 +1,99 @@
+{
+    "manifest_version": 3,
+    "name": "AutoCVApply",
+    "version": "2.25.61",
+    "description": "Auto-fill job application forms on any site and draft answers, cover letters, and tailored resumes from the sidebar.",
+    "permissions": [
+        "storage",
+        "tabs",
+        "windows",
+        "contextMenus",
+        "webNavigation",
+        "alarms"
+    ],
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "action": {
+        "default_title": "AutoCVApply",
+        "default_icon": {
+            "16": "icons/icon16.png",
+            "32": "icons/icon32.png",
+            "48": "icons/icon48.png",
+            "128": "icons/icon128.png"
+        }
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "32": "icons/icon32.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
+    "background": {
+        "scripts": [
+            "background.js"
+        ],
+        "type": "module"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "exclude_matches": [
+                "https://autocvapply.com/*",
+                "http://localhost:8000/*"
+            ],
+            "js": [
+                "extension-context.js",
+                "debug-log-client.js",
+                "form-content-signature.js",
+                "answer-normalization-content.js",
+                "form-heuristics.js",
+                "field-inventory.js",
+                "form-validation-errors.js",
+                "linkedin-parser.js",
+                "linkedin-page-health.js",
+                "linkedin-easy-apply-fields.js",
+                "linkedin-auto-apply.js",
+                "indeed-auto-apply.js",
+                "totaljobs-auto-apply.js",
+                "glassdoor-auto-apply.js",
+                "simplyhired-auto-apply.js",
+                "reed-auto-apply.js",
+                "cv-library-auto-apply.js",
+                "focus-tracker.js",
+                "field-highlighter.js",
+                "portal-bar.js",
+                "content.js"
+            ],
+            "all_frames": true,
+            "run_at": "document_idle"
+        },
+        {
+            "matches": [
+                "http://localhost/extension/login/complete*",
+                "http://127.0.0.1/extension/login/complete*",
+                "https://autocvapply.com/extension/login/complete*",
+                "http://localhost:8000/extension/login/complete*"
+            ],
+            "js": [
+                "extension-auth-bridge.js"
+            ],
+            "run_at": "document_start"
+        }
+    ],
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "autocvapply@autocvapply.com",
+            "strict_min_version": "121.0"
+        }
+    },
+    "sidebar_action": {
+        "default_panel": "sidepanel.html",
+        "default_title": "AutoCVApply"
+    },
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' ws://127.0.0.1:7432 ws://localhost:7432 http://127.0.0.1:8000 http://localhost:8000 https:;"
+    }
+}
