@@ -3,9 +3,86 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T22:35:00+01:00",
+  "updated_at": "2026-07-12T23:00:00+01:00",
   "deadline_local": "2026-07-12T23:00:00+01:00",
   "extension_version": "2.25.51",
+  "final_wrap": {
+    "completed_at": "2026-07-12T23:00:00+01:00",
+    "staging_head": "4aa67d85",
+    "extension_version": "2.25.51",
+    "profile_filter": "e4ad56ed",
+    "forms_tested_count": 96,
+    "forms_reviewed_july_12": 33,
+    "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
+    "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
+    "fixes_shipped_tonight": [
+      {
+        "version": "2.25.46-47",
+        "commit": "4de5efb4",
+        "summary": "Workable combobox live commit; SR phone apply-by-ref shadow walk; Personio hidden file inventory (documents.cv/cover letter)"
+      },
+      {
+        "version": "2.25.48",
+        "commit": "2ccc8437",
+        "summary": "Workable WA county conditional skip + None of the above on WA No; Ashby instant identity fill; resume discovery (_systemfield_resume, documents.cv); MCP Draft All 600s"
+      },
+      {
+        "version": "2.25.49",
+        "commit": "742b5801",
+        "summary": "Ashby LinkedIn/portfolio/github/website URL instant fill (label-based)"
+      },
+      {
+        "version": "2.25.50",
+        "commit": "8f3f4cf0",
+        "summary": "Checkbox/radio group inventory, sidebar highlighting, and option fill"
+      },
+      {
+        "version": "2.25.51",
+        "commit": "4aa67d85",
+        "summary": "Real Ashby phone/SMS target split when data-field-path shared; tel guard against consent prose; bridge Draft All min timeout 900s"
+      },
+      {
+        "version": "bridge",
+        "commit": "b7c1bc18",
+        "summary": "Bridge HTTP floors start_draft_all at 600s then 900s even when MCP client sends 180s"
+      }
+    ],
+    "unit_tests_added_tonight": [
+      "scripts/extension-test/workable-wa-county-conditional.test.mjs",
+      "scripts/extension-test/ashby-instant-identity-fill.test.mjs",
+      "scripts/extension-test/ashby-real-phone-sms-consent.test.mjs",
+      "scripts/extension-test/choice-group-inventory.test.mjs"
+    ],
+    "highlights": [
+      "96 live forms reviewed (Jul 11-12); extension v2.25.46 -> v2.25.51 on staging",
+      "Kindred Ashby 19/20 with full identity + URLs after instant fill + 600s Draft All",
+      "Inatai Workable WA=No auto-clears county to None of the above (live verified)",
+      "Real Ashby 28-field: 4/45 at 180s -> 20/45 at 600s; phone/SMS bleed fixed in v2.25.51",
+      "Personio Fairfood 14 fields incl hidden CV/cover letter; Motocol SR phone by ref",
+      "SmartRecruiters read_field_values shadow-root traversal shipped v2.25.45"
+    ],
+    "open_gaps": [
+      "Resume file attach still pending on most Ashby/Greenhouse/Lever forms despite discovery helpers - FILL_RESUME/GET_CV_DOCUMENT live path not verified end-to-end",
+      "Real Ashby 28-field full Draft All at 900s not completed (partial 20/45); employment/relationship textareas and notice period truncation remain",
+      "Greenhouse get_field_inventory hangs (Remote 7789831003, Axon 6576640003) at 30-120s after extension reload - content-script or DOM scan perf issue",
+      "Greenhouse multi-checkbox department interest groups often unfilled (Blip, Discord, GiveDirectly pattern)",
+      "Teamtailor/Hively/Lever: phone empty after Draft All; languages combobox sidebar pending",
+      "Workable Flosum cover letter template bleed from prior form; GH French diploma combobox needs option select",
+      "MCP server process may need Cursor restart to pick up 900s start_draft_all timeout (bridge HTTP enforces floor regardless)",
+      "Cursor MCP get_field_inventory still 30s default - consider raising for heavy GH pages"
+    ],
+    "corpus_fixtures_added_july_12": [
+      "https-apply-workable-com-inatai-j-4ad1565987-apply",
+      "https-jobs-smartrecruiters-com-oneclick-ui-company-motocol-publication-402e763c-",
+      "https-fairfood-freiburg-jobs-personio-de-job-270216",
+      "https-jobs-ashbyhq-com-real-5adabcd7-4084-49b9-9f82-9c6e30fcab68-application",
+      "https-jobs-ashbyhq-com-kindred-8868c144-1909-47f2-9c1c-e59a9e4ddce0-application",
+      "https-jobs-ashbyhq-com-litmus-9608b815-8da1-4b34-91c8-ca1b0eca6cec-application",
+      "https-job-boards-greenhouse-io-remotecom-jobs-7789831003",
+      "https-apply-workable-com-flosum-j-c5eab26a9d-apply"
+    ],
+    "verdict": "Campaign complete at 23:00 London. Staging 4aa67d85 / v2.25.51 ships meaningful Draft All quality fixes across Workable, Ashby, Personio, SmartRecruiters, and choice groups. Resume attach and GH inventory hang are the top follow-ups before next live batch."
+  },
   "incident": {
     "at": "2026-07-11T08:24:00+01:00",
     "severity": "Teamtailor Aignostics Draft All post-validation clicked Apply/Submit and created a real application (thanks URL).",
@@ -1671,7 +1748,7 @@
       "notes": [
         "Form 96 attempt: get_field_inventory timed out at 30s MCP and 120s bridge after extension reload",
         "Page HTML loads; likely content-script reinjection or heavy GH DOM scan - retry after tab hard reload",
-        "Axon GH 6576640003 queued as alternate"
+        "Axon GH 6576640003 retry at wrap also timed out at 30s MCP"
       ]
     }
   ],
@@ -1691,6 +1768,26 @@
     ]
   },
   "fixes": [
+    {
+      "id": "ashby-real-phone-sms-split",
+      "summary": "Real Ashby phone tel vs communicationConsent radio resolve separately when data-field-path shared; tel refuses SMS prose (4aa67d85, v2.25.51)"
+    },
+    {
+      "id": "draft-all-bridge-timeout-900s",
+      "summary": "Bridge/MCP start_draft_all timeout raised to 900s for 28+ field Ashby forms (4aa67d85, v2.25.51)"
+    },
+    {
+      "id": "choice-group-inventory-fill",
+      "summary": "Checkbox/radio group inventory, highlighting, and option fill for Lever/Greenhouse interest groups (8f3f4cf0, v2.25.50)"
+    },
+    {
+      "id": "ashby-url-instant-fill",
+      "summary": "Ashby custom URL fields (LinkedIn, portfolio, github, website) use instant fill by label (742b5801, v2.25.49)"
+    },
+    {
+      "id": "draft-all-bridge-timeout-floor",
+      "summary": "Bridge HTTP floors start_draft_all timeout at 600s+ even when legacy MCP sends 180s (b7c1bc18)"
+    },
     {
       "id": "smartrecruiters-read-field-values-shadow",
       "summary": "read_field_values traverses SR oneclick open shadow roots and reads spl-/oc- host value properties (9541efe5, v2.25.45)"
@@ -1994,9 +2091,10 @@
       "teamtailor",
       "workable"
     ],
-    "verdict": "43 forms reviewed (11:45 BST); onsite/sponsorship/clearance fixes shipped; Greenhouse queue continues until 20:00 London wrap.",
+    "verdict": "23:00 London wrap complete. 96 forms reviewed; staging 4aa67d85 / v2.25.51. Top follow-ups: resume attach E2E, GH inventory hang, Real 28-field full Draft All at 900s.",
     "queue_pending": 4208,
     "queue_tested": 29,
+    "staging_head": "4aa67d85",
     "discipline": "extension-e2e-mcp-testing + corpus capture on every edge case (save_fixture, manifest, expected, fill-verify)",
     "corpus_capture": {
       "mandatory": true,
