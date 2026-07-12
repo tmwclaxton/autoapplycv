@@ -83379,12 +83379,12 @@
     {
       "id": "https-jobs-smartrecruiters-com-oneclick-ui-company-fortunebrands-publication-54e",
       "category": "captured",
-      "source": "bridge-oracle",
+      "source": "bridge",
       "status": "draft",
       "html_file": "https-jobs-smartrecruiters-com-oneclick-ui-company-fortunebrands-publication-54e.html",
       "page_url": "https://jobs.smartrecruiters.com/oneclick-ui/company/FortuneBrands/publication/54ee55cb-5ff7-4284-bf2d-ca71875bf720",
       "page_title": "Easy apply - ATM Application - Moen (Internal Opportunity Program)",
-      "notes": "oracle_disagree ai_only=Resume | First name | Last name | Confirm your email | City | X (fka Twitter) | Resume | Let the company know about your interest working there - fix detector then re-run",
+      "notes": "SR oneclick-ui ATM: split name, email confirm, phone E.164, message LLM",
       "vet_issues": []
     },
     {
