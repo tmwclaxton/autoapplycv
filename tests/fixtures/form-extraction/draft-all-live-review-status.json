@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 166,
-    "forms_reviewed_july_12": 42,
+    "forms_tested_count": 167,
+    "forms_reviewed_july_12": 43,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -2830,6 +2830,36 @@
         "Identity + Spain auth No + payroll No + privacy consent PASS",
         "Second data-retention checkbox unfilled; CV pending; already applied"
       ]
+    },
+    {
+      "url": "https://apply.workable.com/crewbloom/j/5612FD042A/apply",
+      "ats": "workable",
+      "title": "CrewBloom Data Entry Specialist (form 167)",
+      "result": "pass_with_notes",
+      "fields_filled": 24,
+      "inventory_count": 36,
+      "pending_count": 1,
+      "reviewed_at": "2026-07-12T20:30:00+01:00",
+      "notes": [
+        "Form 167: Workable CrewBloom 36-field contractor mega-form",
+        "Identity + skills/tools essays + USD rates 30/35 + screening radios PASS",
+        "4 device/speedtest uploads + video intro pending; WhatsApp field malformed"
+      ]
+    },
+    {
+      "url": "https://job-boards.eu.greenhouse.io/isaraerospace/jobs/4814866101",
+      "ats": "greenhouse",
+      "title": "Isar Aerospace Production Mechanic (form 168)",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "inventory_count": 17,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:32:00+01:00",
+      "notes": [
+        "Form 168: GH EU Isar German aerospace 17-field",
+        "Identity + LinkedIn PASS; German comboboxes mostly empty in MCP read",
+        "Work-auth field bleed (United Kingdom); EUR salary unfilled; resume pending"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3161,7 +3191,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 166,
+    "forms_tested_count": 167,
     "ats_covered": [
       "ashby",
       "greenhouse",
