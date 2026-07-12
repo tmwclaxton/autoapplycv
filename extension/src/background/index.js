@@ -82,6 +82,7 @@ import {
     filterPendingFieldsForInventory,
     formatProfileSaveValue,
     isMeaningfulAnswer,
+    isMarketingOrFutureConsentField,
     mergePendingFields,
     pendingFieldsStorageKey,
     resolveIdentityProfileAnswer,
@@ -1048,6 +1049,10 @@ async function saveLocalMemo(answers, fieldsByRef = null, profileData = null) {
             };
 
             if (isMeaningfulAnswer(resolveIdentityProfileAnswer(field, profileData))) {
+                continue;
+            }
+
+            if (isMarketingOrFutureConsentField(field)) {
                 continue;
             }
         }
@@ -2051,6 +2056,7 @@ async function runDraftAll(tabId, e2eOptions = null) {
             agreement: (count) => `Applying ${count} agreement checkbox(es)…`,
             signature: (count) => `Applying ${count} electronic signature field(s)…`,
             eeo: (count) => `Applying ${count} voluntary EEO field(s)…`,
+            marketing_consent: (count) => `Applying ${count} optional consent field(s)…`,
         };
 
         for (const stage of draftPlan.applyStages) {
@@ -2089,7 +2095,9 @@ async function runDraftAll(tabId, e2eOptions = null) {
                         ? 'apply.agreement'
                         : stage.type === 'signature'
                             ? 'apply.signature'
-                            : 'apply.identity';
+                            : stage.type === 'marketing_consent'
+                                ? 'apply.marketing_consent'
+                                : 'apply.identity';
 
             perf.start(perfPhase);
             const applyResult = await applyDraftBatchToTab(
@@ -2111,7 +2119,9 @@ async function runDraftAll(tabId, e2eOptions = null) {
                             ? 'draft-all.agreement'
                             : stage.type === 'signature'
                                 ? 'draft-all.signature'
-                                : 'draft-all.identity';
+                                : stage.type === 'marketing_consent'
+                                    ? 'draft-all.marketing-consent'
+                                    : 'draft-all.identity';
 
             logInfo('background', logPhase, `Applied ${stage.type} profile fields`, {
                 count: stageCount,

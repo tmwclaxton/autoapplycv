@@ -225,6 +225,33 @@ test('buildDraftAllApplyPlan auto-fills electronic certification signature from 
     assert.equal(plan.llmFields[0].ref, 'f2');
 });
 
+test('buildDraftAllApplyPlan auto-declines Personio data retention consent before LLM', () => {
+    const plan = buildDraftAllApplyPlan({
+        fields: [
+            { id: 0, ref: 'f0', label: 'First name', field_type: 'text' },
+            {
+                id: 1,
+                ref: 'f1',
+                label: 'I would like Cenosco to store my data for 12 months and contact me about future job opportunities.',
+                field_type: 'select',
+                options: ['Please select', 'Yes', 'No'],
+                required: true,
+            },
+            { id: 2, ref: 'f2', label: 'Why do you want this role?', field_type: 'textarea' },
+        ],
+        profileData,
+        questionMemo: {},
+    });
+
+    assert.equal(plan.applyStages.some((stage) => stage.type === 'marketing_consent'), true);
+    const marketingConsent = plan.applyStages.find((stage) => stage.type === 'marketing_consent');
+    assert.equal(marketingConsent.answers[0].ref, 'f1');
+    assert.equal(marketingConsent.answers[0].answer, 'No');
+    assert.equal(plan.pendingFields.some((field) => field.ref === 'f1'), false);
+    assert.equal(plan.llmFields.length, 1);
+    assert.equal(plan.llmFields[0].ref, 'f2');
+});
+
 test('partitionDraftAllBatchAnswers keeps identity answers over null LLM output', () => {
     const fieldsByRef = new Map([
         ['f1', { ref: 'f1', label: 'First name', field_type: 'text' }],

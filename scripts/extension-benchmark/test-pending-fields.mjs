@@ -8,6 +8,7 @@ import {
     partitionMarketingConsentFields,
     resolveElectronicSignatureAnswer,
     resolveFullLegalNameFromProfile,
+    resolveMarketingConsentAnswer,
 } from '../../extension/src/shared/draft-all/consent-fields.js';
 import { partitionFieldsByQuestionMemo, parseGreenhouseBoardJobFromUrl } from '../../extension/src/shared/draft-all-optimizations.js';
 import {
@@ -1342,6 +1343,83 @@ assert(
 assert(
     partitionMarketingConsentFields([coalfireMarketingField, { ref: 'f1', label: 'full name', field_type: 'text' }]).remainingFields.length === 1,
     'marketing consent must be excluded from LLM field list',
+);
+
+const cenoscoRetentionField = {
+    ref: 'f32',
+    label: 'i would like cenosco to store my data for 12 months and contact me about future job opportunities.',
+    field_type: 'select',
+    options: ['Please select', 'Yes', 'No'],
+    required: true,
+};
+
+assert(
+    isMarketingOrFutureConsentField(cenoscoRetentionField),
+    'Cenosco Personio data retention select must be classified as marketing consent',
+);
+
+assert(
+    resolveMarketingConsentAnswer(cenoscoRetentionField) === 'No',
+    'Cenosco Personio retention select must default to No',
+);
+
+const cenoscoMarketingPartition = partitionMarketingConsentFields([
+    cenoscoRetentionField,
+    { ref: 'f1', label: 'full name', field_type: 'text' },
+]);
+
+assert(
+    cenoscoMarketingPartition.marketingConsentAnswers.length === 1
+        && cenoscoMarketingPartition.marketingConsentAnswers[0].answer === 'No',
+    'Cenosco retention select must be auto-declined in marketing consent partition',
+);
+
+assert(
+    cenoscoMarketingPartition.remainingFields.length === 1
+        && cenoscoMarketingPartition.remainingFields[0].ref === 'f1',
+    'Cenosco retention select must be removed from LLM field list',
+);
+
+assert(
+    !shouldPromptUserForMissingDraftAnswer(cenoscoRetentionField, tobyProfile),
+    'Cenosco retention select must not become a clarifying question',
+);
+
+assert(
+    !shouldSaveToApplicationAnswers(cenoscoRetentionField, null),
+    'Cenosco retention select must not save to application Q&A memos',
+);
+
+const cenoscoPendingSnapshot = buildPendingFieldsFromUnfilledSnapshot(
+    [{
+        ref: 'f32',
+        question: cenoscoRetentionField.label,
+        field_type: 'select',
+        required: true,
+    }],
+    tobyProfile,
+);
+
+assert(
+    cenoscoPendingSnapshot.length === 0,
+    'buildPendingFieldsFromUnfilledSnapshot should skip Cenosco retention select',
+);
+
+const cenoscoLlmBatch = partitionBatchAnswers(
+    [{
+        ref: 'f32',
+        label: cenoscoRetentionField.label,
+        answer: 'Yes',
+        field_type: 'select',
+        options: cenoscoRetentionField.options,
+    }],
+    new Map([['f32', cenoscoRetentionField]]),
+    tobyProfile,
+);
+
+assert(
+    cenoscoLlmBatch.toApply.length === 0 && cenoscoLlmBatch.pending.length === 0,
+    'LLM Yes on Cenosco retention select must not be auto-applied or prompted',
 );
 
 const gitlabSponsorshipLabel = 'will you now or in the future require sponsorship for a visa to remain in your current location?';

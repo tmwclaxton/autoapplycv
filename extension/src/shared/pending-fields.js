@@ -12,6 +12,8 @@ import {
 } from './draft-all/consent-fields.js';
 import { normalizeQuestionLabel } from './draft-all-optimizations.js';
 
+export { isMarketingOrFutureConsentField } from './draft-all/consent-fields.js';
+
 export { isMeaningfulAnswer } from './draft-all/answer-utils.js';
 
 function looksLikePhoneAnswer(answer) {
@@ -2057,6 +2059,10 @@ export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
         return false;
     }
 
+    if (isMarketingOrFutureConsentField(field)) {
+        return false;
+    }
+
     if (isMeaningfulAnswer(resolveIdentityProfileAnswer(field, profileData))) {
         return false;
     }
@@ -2074,6 +2080,10 @@ export function shouldPromptUserForMissingDraftAnswer(field, profileData) {
 
 export function shouldSaveToApplicationAnswers(field, mapping) {
     if (isElectronicSignatureField(field)) {
+        return false;
+    }
+
+    if (isMarketingOrFutureConsentField(field)) {
         return false;
     }
 
@@ -2889,6 +2899,10 @@ export function buildPendingFieldsFromUnfilledSnapshot(elements, profileData, ex
         }
 
         if (isElectronicSignatureField(field)) {
+            continue;
+        }
+
+        if (isMarketingOrFutureConsentField(field)) {
             continue;
         }
 

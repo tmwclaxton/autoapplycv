@@ -89,7 +89,8 @@ export function buildDraftAllApplyPlan({
     remainingFields = priorEmployerPartition.remainingFields;
     pendingFields = mergePendingFields(pendingFields, priorEmployerPartition.pendingFields);
 
-    remainingFields = partitionMarketingConsentFields(remainingFields).remainingFields;
+    const marketingConsentPartition = partitionMarketingConsentFields(remainingFields);
+    remainingFields = marketingConsentPartition.remainingFields;
 
     const screeningPartition = partitionScreeningTrapFields(remainingFields, profileData);
     remainingFields = screeningPartition.remainingFields;
@@ -123,6 +124,10 @@ export function buildDraftAllApplyPlan({
 
     if (eeoPartition.eeoAnswers.length > 0) {
         applyStages.push({ type: 'eeo', answers: eeoPartition.eeoAnswers });
+    }
+
+    if (marketingConsentPartition.marketingConsentAnswers.length > 0) {
+        applyStages.push({ type: 'marketing_consent', answers: marketingConsentPartition.marketingConsentAnswers });
     }
 
     return {

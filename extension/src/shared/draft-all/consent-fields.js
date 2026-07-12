@@ -18,7 +18,57 @@ export function isMarketingOrFutureConsentField(field) {
         return false;
     }
 
-    return /\b(sms|text messages?|newsletter|marketing|promotional emails?|future job opportunities|contact me about|future recruitment|przyszł(?:ych|ym|e)\b.*rekrut)/i.test(text);
+    return /\b(sms|text messages?|newsletter|marketing|promotional emails?|future job opportunities|contact me about|future recruitment|store (?:my|your) data|would like\b.*\bstore\b.*\b(?:contact|future|data)|(?:\d+|twelve|six|three)\s*months?\b.*\b(?:contact|future|opportunit|store)|keep (?:my|your) (?:data|details|information)|talent (?:pool|community)|future contact|przyszł(?:ych|ym|e)\b.*rekrut)/i.test(text);
+}
+
+function marketingConsentFieldOptions(field) {
+    return (Array.isArray(field?.options) ? field.options : [])
+        .map((option) => String(option ?? '').trim())
+        .filter((option) => option !== '');
+}
+
+function findMarketingConsentDeclineOption(options) {
+    return options.find((option) => (
+        /^(no|n|false)\b/i.test(option)
+        || /^(i )?(?:do not|don't) (?:consent|wish|want)/i.test(option)
+        || /\bdecline\b/i.test(option)
+        || /\bopt[- ]?out\b/i.test(option)
+    )) || '';
+}
+
+/**
+ * Default voluntary marketing / future-jobs / data-retention opt-ins to decline.
+ * Single affirmative checkboxes stay unchecked (no apply answer).
+ */
+export function resolveMarketingConsentAnswer(field) {
+    if (!isMarketingOrFutureConsentField(field)) {
+        return '';
+    }
+
+    const fieldType = String(field?.field_type || '').toLowerCase();
+    const options = marketingConsentFieldOptions(field);
+    const declineOption = findMarketingConsentDeclineOption(options);
+
+    if (declineOption) {
+        return declineOption;
+    }
+
+    const hasYes = options.some((option) => /^yes\b/i.test(option));
+    const hasNo = options.some((option) => /^no\b/i.test(option));
+
+    if (hasYes && hasNo) {
+        return 'No';
+    }
+
+    if (fieldType === 'checkbox' && options.length <= 1) {
+        return '';
+    }
+
+    if (fieldType === 'select' || fieldType === 'radio' || field?.dom?.role === 'combobox') {
+        return 'No';
+    }
+
+    return '';
 }
 
 export function isAgreementCheckboxField(field) {
@@ -83,18 +133,33 @@ export function partitionAgreementCheckboxFields(fields) {
 }
 
 /**
- * Drop voluntary marketing / future-jobs opt-ins from LLM and memo apply paths.
+ * Auto-decline voluntary marketing / future-jobs opt-ins before LLM and memo paths.
  */
 export function partitionMarketingConsentFields(fields) {
+    const marketingConsentAnswers = [];
     const remainingFields = [];
 
     for (const field of fields || []) {
         if (!isMarketingOrFutureConsentField(field)) {
             remainingFields.push(field);
+            continue;
+        }
+
+        const answer = resolveMarketingConsentAnswer(field);
+
+        if (isMeaningfulAnswer(answer)) {
+            marketingConsentAnswers.push({
+                ref: field.ref,
+                label: field.label || field.question || '',
+                field_type: field.field_type,
+                options: field.options ?? null,
+                dom: field.dom || null,
+                answer,
+            });
         }
     }
 
-    return { remainingFields };
+    return { marketingConsentAnswers, remainingFields };
 }
 
 const ELECTRONIC_SIGNATURE_FIELD_TYPES = new Set(['text', 'textarea', '']);
