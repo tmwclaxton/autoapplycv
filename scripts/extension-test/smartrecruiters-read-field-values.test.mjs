@@ -95,6 +95,41 @@ function testSyntheticShadowFixture() {
     assert(consent?.checked === true, 'noPolicy checkbox should read as checked');
 }
 
+function testResolveSmartRecruitersPhoneByDataTest() {
+    const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>', {
+        url: 'https://jobs.smartrecruiters.com/oneclick-ui/company/Motocol/publication/402e763c-f9a0-485c-ba48-ca0ea68e2eb4',
+    });
+    const { document } = dom.window;
+    document.body.innerHTML = `
+        <div data-test="personal-info-phone">
+            <spl-phone-field id="spl-form-element_5"></spl-phone-field>
+        </div>
+        <div data-test="personal-info-location">
+            <input type="text" id="spl-form-element_10" />
+        </div>
+    `;
+    const phoneHost = document.querySelector('spl-phone-field');
+    const shadow = phoneHost.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<input type="tel" id="phone-inner" />';
+
+    const heuristics = bootHeuristics(dom);
+    const phoneTarget = heuristics.resolveTargetFromDom(document, {
+        id: 'spl-form-element_5',
+        type: 'tel',
+        sr_data_test: 'personal-info-phone',
+    }, 'tel');
+
+    assert(phoneTarget?.type === 'tel', 'phone ref should resolve to tel input');
+
+    const locationTarget = heuristics.resolveTargetFromDom(document, {
+        id: 'spl-form-element_10',
+        type: 'text',
+        sr_data_test: 'personal-info-location',
+    }, 'text');
+
+    assert(locationTarget?.id === 'spl-form-element_10', 'location ref should stay on location input');
+}
+
 function testMotocolFixtureHtml() {
     const fixturePath = join(
         HTML_DIR,
@@ -105,7 +140,6 @@ function testMotocolFixtureHtml() {
     const heuristics = bootHeuristics(dom);
     const deepControls = heuristics.collectReadableFieldValueControls(dom.window.document);
 
-    // Static HTML captures omit hydrated open-shadow controls; synthetic test covers that path.
     assert(Array.isArray(deepControls), 'collectReadableFieldValueControls should return an array');
 }
 
@@ -142,6 +176,7 @@ function testSmartRecruitersPhoneFill() {
 }
 
 testSyntheticShadowFixture();
+testResolveSmartRecruitersPhoneByDataTest();
 testMotocolFixtureHtml();
 testSmartRecruitersPhoneFill().then(() => {
     console.log('smartrecruiters-read-field-values.test.mjs: ok');

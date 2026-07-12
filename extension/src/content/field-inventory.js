@@ -57,6 +57,29 @@ const AutoCVApplyFieldInventory = (() => {
         return ref;
     }
 
+    function findSrDataTest(element) {
+        let current = element;
+
+        while (current) {
+            const match = current.closest?.('[data-test^="personal-info-"]');
+
+            if (match?.getAttribute?.('data-test')) {
+                return match.getAttribute('data-test');
+            }
+
+            const root = current.getRootNode?.();
+
+            if (root instanceof ShadowRoot && root.host) {
+                current = root.host;
+                continue;
+            }
+
+            break;
+        }
+
+        return null;
+    }
+
     function buildDomMetadata(target, roleRadios) {
         let rep = roleRadios?.[0] || target;
         let scope = rep;
@@ -98,12 +121,21 @@ const AutoCVApplyFieldInventory = (() => {
             }
         }
 
+        const srHost = rep?.closest?.(
+            '[data-test^="personal-info-"], spl-phone-field, oc-phone-number, oc-location-autocomplete, spl-form-field, oc-input',
+        );
+        const srDataTest = findSrDataTest(rep)
+            || srHost?.closest?.('[data-test]')?.getAttribute?.('data-test')
+            || srHost?.getAttribute?.('data-test')
+            || null;
+
         return {
             tag,
             type,
             id: scope?.id || rep?.id || null,
             name: rep?.name || rep?.getAttribute?.('name') || scope?.getAttribute?.('name') || null,
             data_testid: scope?.getAttribute?.('data-testid') || rep?.getAttribute?.('data-testid') || null,
+            sr_data_test: srDataTest,
             role: (tag === 'input' || tag === 'textarea' || tag === 'select')
                 ? (rep?.getAttribute?.('role') || null)
                 : (scope?.getAttribute?.('role') || rep?.getAttribute?.('role') || null),

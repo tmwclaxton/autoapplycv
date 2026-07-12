@@ -3,9 +3,9 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T21:05:00+01:00",
+  "updated_at": "2026-07-12T17:25:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
-  "extension_version": "2.25.45",
+  "extension_version": "2.25.46",
   "incident": {
     "at": "2026-07-11T08:24:00+01:00",
     "severity": "Teamtailor Aignostics Draft All post-validation clicked Apply/Submit and created a real application (thanks URL).",
@@ -1483,18 +1483,34 @@
       "url": "https://apply.workable.com/inatai/j/4AD1565987/apply",
       "ats": "workable",
       "title": "Inatai Foundation Candidate Interest",
-      "result": "fail",
-      "fields_filled": 9,
+      "result": "pass_with_notes",
+      "fields_filled": 12,
       "inventory_count": 15,
-      "reviewed_at": "2026-07-12T21:05:00+01:00",
+      "reviewed_at": "2026-07-12T17:20:00+01:00",
       "fixture_id": "https-apply-workable-com-inatai-j-4ad1565987-apply",
       "notes": [
-        "Identity name/email/phone PASS; address London PASS; WA state No PASS; willing to relocate Yes",
-        "Interest summary f11 LLM filled PASS; how hear f10 Other PASS",
-        "Position types f12 textarea EMPTY (required); learn about f13 combobox not committed",
-        "County combobox f6 empty with hidden CA_45368 required (conditional WA path)",
-        "0 sidebar pending; validation This field is required; submit not clicked",
+        "v2.25.46 re-verify: identity/phone/address PASS; WA No + relocate Yes PASS",
+        "Interest f11 + position types f12 LLM PASS after manual f12 apply",
+        "Learn about f13: listbox option click commits numeric QA_1223184 hidden value when opened manually; Draft All apply_answer still flaky",
+        "County f6 hidden CA_45368 still required when WA=No (conditional field bug)",
+        "0 sidebar pending; submit not clicked",
         "Corpus: https-apply-workable-com-inatai-j-4ad1565987-apply"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/flosum/j/C5EAB26A9D/apply",
+      "ats": "workable",
+      "title": "Flosum Online Social Media Manager",
+      "result": "pass_with_notes",
+      "fields_filled": 15,
+      "inventory_count": 19,
+      "reviewed_at": "2026-07-12T17:25:00+01:00",
+      "fixture_id": "https-apply-workable-com-flosum-j-c5eab26a9d-apply",
+      "notes": [
+        "Identity/headline/phone/address/LinkedIn PASS; 6 social screening textareas LLM filled",
+        "Salary expectations CA_39500 filled 50000; total compensation QA_11778263 empty",
+        "Resume file required not attached; cover letter optional filled with wrong Aignostics template bleed",
+        "0 sidebar pending; validation clean; submit not clicked"
       ]
     }
   ],
@@ -1517,6 +1533,18 @@
     {
       "id": "smartrecruiters-read-field-values-shadow",
       "summary": "read_field_values traverses SR oneclick open shadow roots and reads spl-/oc- host value properties (9541efe5, v2.25.45)"
+    },
+    {
+      "id": "workable-select-combobox-commit",
+      "summary": "Workable readonly select combobox opens listbox, clicks option, syncs numeric hidden QA_/CA_ value (d24024dd, v2.25.46)"
+    },
+    {
+      "id": "smartrecruiters-phone-json-fill",
+      "summary": "setSmartRecruitersPhoneValue sets spl-phone-field JSON plus inner tel for oneclick-ui (d24024dd, v2.25.46)"
+    },
+    {
+      "id": "personio-file-inventory",
+      "summary": "Personio documents.* hidden file inputs inventory as cv resume and work sample (d24024dd, v2.25.46)"
     },
     {
       "id": "lever-yesno-checkbox-exclusive",
@@ -1771,7 +1799,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 85,
+    "forms_tested_count": 86,
     "ats_covered": [
       "ashby",
       "greenhouse",

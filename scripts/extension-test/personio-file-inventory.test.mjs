@@ -66,3 +66,24 @@ test('Personio hidden document uploads are inventoried with labels', () => {
         'expected work sample file field',
     );
 });
+
+test('Personio Fairfood hidden CV and cover letter uploads are inventoried', () => {
+    const html = readFileSync(
+        join(HTML_DIR, 'https-fairfood-freiburg-jobs-personio-de-job-270216.html'),
+        'utf8',
+    );
+    const dom = new JSDOM(html, {
+        url: 'https://fairfood-freiburg.jobs.personio.de/job/270216?apply',
+    });
+    const heuristics = loadHeuristics(dom);
+    const fields = heuristics.collectAllDraftableFields(dom.window.document, {}, {});
+
+    assert.ok(
+        fields.some((field) => field.label === 'cv resume' && field.field_type === 'file'),
+        `expected cv resume file field, got ${fields.map((field) => `${field.field_type}:${field.label}`).join(', ')}`,
+    );
+    assert.ok(
+        fields.some((field) => field.label === 'cover letter' && field.field_type === 'file'),
+        'expected cover letter file field',
+    );
+});

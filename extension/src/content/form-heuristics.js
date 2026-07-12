@@ -1939,7 +1939,7 @@ const AutoCVApplyFormHeuristics = (() => {
             await pauseMs(120);
             syncWorkableHiddenSelectValue(element, optionText, option);
 
-            return finalizeCommittedSelection();
+            return workableSelectIsCommitted(element, expected) || finalizeCommittedSelection();
         }
 
         for (const attempt of [0, 1]) {
@@ -2353,21 +2353,78 @@ const AutoCVApplyFormHeuristics = (() => {
         return candidates[0] || String(optionText || '').trim();
     }
 
-    function clickWorkableListboxOption(doc, combobox, optionElement, optionText) {
+    function collectLiveWorkableComboboxOptions(doc, combobox) {
+        if (!isWorkableSelectCombobox(combobox)) {
+            return [];
+        }
+
         const controlsId = combobox.getAttribute('aria-controls');
         const listbox = controlsId ? doc.getElementById(controlsId) : null;
-        let target = optionElement;
 
         if (listbox) {
-            const liveMatch = Array.from(listbox.querySelectorAll('[role="option"], li, [data-index], [data-value]'))
-                .find((node) => optionMatchesAnswer(
-                    normalize(node.textContent || node.getAttribute?.('aria-label') || ''),
-                    optionText,
-                ));
+            return Array.from(listbox.querySelectorAll('[role="option"], li, [data-index], [data-value]'));
+        }
 
-            if (liveMatch) {
-                target = liveMatch;
+        const root = combobox.closest('[data-input-type="select"]');
+
+        return Array.from(root?.querySelectorAll('[role="option"], li, [data-index], [data-value]') || []);
+    }
+
+    function clickWorkableListboxOptionByKeyboard(combobox, optionText) {
+        if (!combobox || !optionText) {
+            return false;
+        }
+
+        combobox.focus();
+
+        for (let step = 0; step < 40; step += 1) {
+            const current = String(readReactSelectValue(combobox) || combobox.value || '').trim();
+
+            if (current && optionMatchesAnswer(current, optionText)) {
+                return true;
             }
+
+            combobox.dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'ArrowDown',
+                code: 'ArrowDown',
+                bubbles: true,
+                cancelable: true,
+            }));
+            combobox.dispatchEvent(new KeyboardEvent('keyup', {
+                key: 'ArrowDown',
+                code: 'ArrowDown',
+                bubbles: true,
+            }));
+        }
+
+        combobox.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            bubbles: true,
+            cancelable: true,
+        }));
+        combobox.dispatchEvent(new KeyboardEvent('keyup', {
+            key: 'Enter',
+            code: 'Enter',
+            bubbles: true,
+        }));
+
+        const committed = String(readReactSelectValue(combobox) || combobox.value || '').trim();
+
+        return committed.length >= 2 && optionMatchesAnswer(committed, optionText);
+    }
+
+    function clickWorkableListboxOption(doc, combobox, optionElement, optionText) {
+        const listboxOptions = collectLiveWorkableComboboxOptions(doc, combobox);
+        let target = optionElement;
+
+        const liveMatch = listboxOptions.find((node) => optionMatchesAnswer(
+            normalize(node.textContent || node.getAttribute?.('aria-label') || ''),
+            optionText,
+        ));
+
+        if (liveMatch) {
+            target = liveMatch;
         }
 
         const clickTargets = [
@@ -2382,6 +2439,27 @@ const AutoCVApplyFormHeuristics = (() => {
             nativeClick(node);
             dispatchPointerClick(node);
         }
+
+        if (!clickWorkableListboxOptionByKeyboard(combobox, optionText)) {
+            return;
+        }
+    }
+
+    function workableSelectIsCommitted(combobox, answer) {
+        if (!isWorkableSelectCombobox(combobox)) {
+            return false;
+        }
+
+        const root = combobox.closest('[data-input-type="select"]');
+        const hidden = resolveWorkableHiddenSelectInput(root, combobox);
+        const visible = String(readReactSelectValue(combobox) || combobox.value || '').trim();
+        const hiddenValue = String(hidden?.value || '').trim();
+
+        if (visible && valueMatchesAnswer(visible, answer)) {
+            return true;
+        }
+
+        return Boolean(hiddenValue);
     }
 
     function syncWorkableHiddenSelectValue(combobox, optionText, optionElement) {
@@ -3340,10 +3418,18 @@ const AutoCVApplyFormHeuristics = (() => {
         }
 
         const normalizedAnswer = normalizeOption(stringValue);
-        let options = collectComboboxOptions(doc, element);
+        let options = isWorkableSelectCombobox(element)
+            ? collectLiveWorkableComboboxOptions(doc, element)
+            : collectComboboxOptions(doc, element);
 
         if (options.length === 0) {
             options = await waitForComboboxOptions(doc, element, 250);
+        }
+
+        if (options.length === 0 && isWorkableSelectCombobox(element)) {
+            openWorkableSelectDropdown(element);
+            await pauseMs(180);
+            options = collectLiveWorkableComboboxOptions(doc, element);
         }
 
         if (options.length === 0 && !isYesNoAnswer) {
@@ -3387,6 +3473,10 @@ const AutoCVApplyFormHeuristics = (() => {
             if (optionMatchesAnswer(optionText, stringValue) || normalizeOption(optionText).includes(normalizedAnswer.slice(0, 24))) {
                 heuristicsLog('info', 'apply.combobox', 'Combobox option matched', { optionText });
                 const committed = await commitComboboxOptionSelection(element, option, stringValue);
+
+                if (committed || workableSelectIsCommitted(element, stringValue)) {
+                    return true;
+                }
 
                 return committed;
             }
@@ -5371,9 +5461,84 @@ const AutoCVApplyFormHeuristics = (() => {
         return null;
     }
 
+    function resolveSmartRecruitersControlFromDom(doc, dom, fieldType) {
+        if (!dom || !doc) {
+            return null;
+        }
+
+        const dataTest = dom.sr_data_test;
+
+        if (dataTest) {
+            const scope = doc.querySelector(`[data-test="${escapeSelectorValue(dataTest)}"]`);
+
+            if (scope) {
+                if (fieldType === 'tel' || /phone/i.test(dataTest)) {
+                    const phoneHost = scope.querySelector('spl-phone-field, oc-phone-number')
+                        || scope.closest?.('spl-phone-field, oc-phone-number');
+
+                    if (phoneHost) {
+                        return findSmartRecruitersPhoneTelInput(phoneHost) || phoneHost;
+                    }
+
+                    const tel = querySelectorAllDeep(scope, 'input[type="tel"]')[0];
+
+                    if (tel) {
+                        return tel;
+                    }
+                }
+
+                if (/location/i.test(dataTest)) {
+                    const locationHost = scope.querySelector('oc-location-autocomplete, spl-autocomplete')
+                        || scope.closest?.('oc-location-autocomplete, spl-autocomplete');
+                    const locationInput = locationHost
+                        ? querySelectorAllDeep(locationHost, 'input:not([type="hidden"])')[0]
+                        : scope.querySelector('input:not([type="hidden"])');
+
+                    if (locationInput) {
+                        return locationInput;
+                    }
+                }
+
+                const scopedInput = scope.querySelector('input, textarea, select');
+
+                if (scopedInput) {
+                    return scopedInput;
+                }
+            }
+        }
+
+        if (dom.id && /^spl-form-element_/i.test(dom.id)) {
+            const phoneHost = doc.querySelector(`spl-phone-field#${escapeSelectorValue(dom.id)}`);
+
+            if (phoneHost && fieldType === 'tel') {
+                return findSmartRecruitersPhoneTelInput(phoneHost) || phoneHost;
+            }
+
+            const deepMatches = querySelectorAllDeep(doc, `#${escapeSelectorValue(dom.id)}`);
+
+            for (const candidate of deepMatches) {
+                if (fieldType === 'tel' && (candidate.type === 'tel' || isSmartRecruitersPhoneInput(candidate))) {
+                    return candidate;
+                }
+
+                if (fieldType !== 'tel' && candidate.type !== 'tel' && candidate.type !== 'hidden') {
+                    return candidate;
+                }
+            }
+        }
+
+        return null;
+    }
+
     function resolveElementFromDom(doc, dom, fieldType) {
         if (!dom || !doc) {
             return null;
+        }
+
+        const smartRecruitersTarget = resolveSmartRecruitersControlFromDom(doc, dom, fieldType);
+
+        if (smartRecruitersTarget) {
+            return smartRecruitersTarget;
         }
 
         const isChoiceField = fieldType === 'radio' || fieldType === 'checkbox';
@@ -5477,8 +5642,18 @@ const AutoCVApplyFormHeuristics = (() => {
         }
 
         if (fieldType === 'tel' && dom.type === 'tel') {
+            if (dom.id) {
+                const deepTel = querySelectorAllDeep(doc, `#${escapeSelectorValue(dom.id)}`)
+                    .find((candidate) => candidate.type === 'tel' || isSmartRecruitersPhoneInput(candidate));
+
+                if (deepTel) {
+                    return deepTel;
+                }
+            }
+
             return doc.querySelector('input[type="tel"].PhoneInputInput')
                 || doc.querySelector('.PhoneInput input[type="tel"]')
+                || querySelectorAllDeep(doc, 'input[type="tel"]').find((candidate) => isSmartRecruitersPhoneInput(candidate))
                 || doc.querySelector('input[type="tel"]');
         }
 
@@ -6157,6 +6332,16 @@ const AutoCVApplyFormHeuristics = (() => {
             return phoneCountryOptionMatches(readGreenhousePhoneCountryValue(target), answer);
         }
 
+        if (target?.getAttribute?.('role') === 'combobox' && isWorkableSelectCombobox(target)) {
+            return workableSelectIsCommitted(target, answer);
+        }
+
+        if (isSmartRecruitersPhoneInput(target)) {
+            const readback = readSmartRecruitersControlValue(target);
+
+            return valueMatchesAnswer(readback || target.value, answer);
+        }
+
         return valueMatchesAnswer(actual, answer);
     }
 
@@ -6733,6 +6918,10 @@ const AutoCVApplyFormHeuristics = (() => {
             return filled && verifyFieldApplied(element, 'select', value);
         }
 
+        if (isSmartRecruitersPhoneInput(element)) {
+            return setSmartRecruitersPhoneValue(element, value);
+        }
+
         if (element.type === 'tel' && isSmartRecruitersPhoneInput(element)) {
             return setSmartRecruitersPhoneValue(element, value);
         }
@@ -7298,7 +7487,9 @@ const AutoCVApplyFormHeuristics = (() => {
                 && !isOracleApplyFlowStyledChoiceInput(element)
                 && !isRecruiteeApplicationFormControl(element)
                 && !isLeverDeferredSurveyControl(element)
-                && !isChosenEnhancedSelect(element)) {
+                && !isChosenEnhancedSelect(element)
+                && !isPersonioApplicationFileInput(element)
+                && !isLabeledApplicationFileInput(element)) {
                 continue;
             }
 
@@ -7699,6 +7890,8 @@ const AutoCVApplyFormHeuristics = (() => {
                 Array.from(target.querySelectorAll('[role="checkbox"]')).filter(isVisible),
                 answer,
             );
+        } else if (isSmartRecruitersPhoneInput(target)) {
+            applied = await setSmartRecruitersPhoneValue(target, answer);
         } else {
             applied = await setFieldValue(target, answer);
         }
