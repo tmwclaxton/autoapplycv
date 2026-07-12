@@ -84710,12 +84710,12 @@
     {
       "id": "https-jobs-ashbyhq-com-n8n-0a5380eb-dab4-4324-8869-8d81e19e5784-application",
       "category": "captured",
-      "source": "bridge-oracle",
+      "source": "bridge",
       "status": "draft",
       "html_file": "https-jobs-ashbyhq-com-n8n-0a5380eb-dab4-4324-8869-8d81e19e5784-application.html",
       "page_url": "https://jobs.ashbyhq.com/n8n/0a5380eb-dab4-4324-8869-8d81e19e5784/application",
       "page_title": "Senior Support Engineer | Remote | US @ n8n",
-      "notes": "oracle_disagree ai_only=Autofill from resume - fix detector then re-run",
+      "notes": "Draft All form 70 - 22/25 filled; UK profile on US role; skill matrix + EEO declines PASS",
       "vet_issues": []
     },
     {
@@ -86748,6 +86748,28 @@
       "page_url": "https://jobs.ashbyhq.com/synthesia/eb06b813-b691-45fa-884e-abc06c674390/application",
       "page_title": "Product Designer, Growth (Senior/Staff-Level) @ Synthesia",
       "notes": "Draft All live review form 68 - Ashby Synthesia Growth Designer; work-auth Yes/No buttons not committing",
+      "vet_issues": []
+    },
+    {
+      "id": "web-boards-greenhouse-io-figma-jobs-6104505004",
+      "category": "captured",
+      "source": "bridge",
+      "status": "draft",
+      "html_file": "web-boards-greenhouse-io-figma-jobs-6104505004.html",
+      "page_url": "https://job-boards.greenhouse.io/figma/jobs/6104505004",
+      "page_title": "Job Application for Senior Product Counsel at Figma",
+      "notes": "Form 71 Figma - combobox commit OK; pronouns prose literal via MCP apply (clarifying sidebar manual-only)",
+      "vet_issues": []
+    },
+    {
+      "id": "web-boards-greenhouse-io-block-jobs-5243410008",
+      "category": "captured",
+      "source": "bridge",
+      "status": "draft",
+      "html_file": "web-boards-greenhouse-io-block-jobs-5243410008.html",
+      "page_url": "https://job-boards.greenhouse.io/embed/job_app",
+      "page_title": "Job Application for Principal Engineer, AI Systems at Block",
+      "notes": "Form 72 Block embed - education combobox PASS; work auth Yes wrong for UK; many consent/screening pending",
       "vet_issues": []
     }
   ]

@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-12T16:05:00+01:00",
+  "updated_at": "2026-07-12T16:45:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.41",
   "incident": {
@@ -1213,7 +1213,73 @@
         "Clarifying mapping not tested - pronouns are checkboxes not sidebar clarifying dropdown",
         "Corpus: https-jobs-lever-co-matchgroup-83ecb51f-033d-4c9b-8fcb-81a7052ff4dd-apply"
       ]
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/n8n/0a5380eb-dab4-4324-8869-8d81e19e5784/application",
+      "ats": "ashby",
+      "title": "n8n Senior Support Engineer US",
+      "result": "pass_with_notes",
+      "fields_filled": 22,
+      "inventory_count": 25,
+      "reviewed_at": "2026-07-12T16:25:00+01:00",
+      "fixture_id": "https-jobs-ashbyhq-com-n8n-0a5380eb-dab4-4324-8869-8d81e19e5784-application",
+      "notes": [
+        "22/25 filled; skill-matrix checkboxes + EEO prefer-not-answer PASS; motivation/salary LLM PASS",
+        "US contract location checkboxes empty (UK profile on US role); resume pending; name partial (Claxton only)",
+        "Optional skills exercise Yes/No Ashby button filled; data consent unchecked",
+        "Corpus: https-jobs-ashbyhq-com-n8n-0a5380eb-dab4-4324-8869-8d81e19e5784-application"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/figma/jobs/6104505004",
+      "ats": "greenhouse",
+      "title": "Figma Senior Product Counsel",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 18,
+      "reviewed_at": "2026-07-12T16:35:00+01:00",
+      "fixture_id": "web-boards-greenhouse-io-figma-jobs-6104505004",
+      "notes": [
+        "Identity/UK country/phone/London/LinkedIn/LLM why-Figma PASS; resume attached",
+        "Work auth No + prior Figma employment No PASS; intended work location London England PASS",
+        "Pronouns combobox: MCP apply_answer pasted prose literally (I use he/him pronouns) - NOT mapped to he/him/his",
+        "EEO gender/veteran/disability pending sidebar eeo_clarify; clarifying Save & fill is manual-only via MCP",
+        "Corpus: web-boards-greenhouse-io-figma-jobs-6104505004"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=block&token=5243410008",
+      "ats": "greenhouse",
+      "title": "Block Principal Engineer AI Systems",
+      "result": "pass_with_notes",
+      "fields_filled": 17,
+      "inventory_count": 30,
+      "reviewed_at": "2026-07-12T16:45:00+01:00",
+      "fixture_id": "web-boards-greenhouse-io-block-jobs-5243410008",
+      "notes": [
+        "Use embed URL (block.xyz iframe) for inventory; 17/30 filled",
+        "Education school/degree/discipline combobox commit PASS (Queen's Belfast BSc CS)",
+        "Sponsorship No PASS; work auth Yes WRONG for UK profile - needs country-specific resolver",
+        "Arbitration accept, e-signature, Block employment history, interview policy, EEO pending",
+        "Corpus: web-boards-greenhouse-io-block-jobs-5243410008"
+      ]
+    }
   ],
+  "clarifying_sidebar_test": {
+    "status": "manual_only",
+    "tested_at": "2026-07-12T16:35:00+01:00",
+    "mcp_apply_result": "Figma pronouns f8: prose pasted literally into combobox (I use he/him pronouns), not he/him/his option",
+    "manual_steps": [
+      "Open Figma or Remote form with pending pronouns/screening dropdown in sidebar",
+      "Type prose answer (e.g. I use he/him pronouns) in sidebar pending field",
+      "Click Save & fill (not MCP apply_answer)",
+      "read_field_values should show exact option he/him/his, not prose"
+    ],
+    "unit_tests_pass": [
+      "scripts/extension-test/clarifying-fill.test.mjs",
+      "ApplicationDraftTest::test_extension_can_map_clarifying_answer_to_dropdown_option"
+    ]
+  },
   "fixes": [
     {
       "id": "lever-yesno-checkbox-exclusive",
@@ -1443,7 +1509,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 69,
+    "forms_tested_count": 72,
     "ats_covered": [
       "ashby",
       "greenhouse",
