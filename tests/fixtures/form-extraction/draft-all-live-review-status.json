@@ -18,8 +18,8 @@
     "staging_head": "4aa67d85",
     "extension_version": "2.25.51",
     "profile_filter": "e4ad56ed",
-    "forms_tested_count": 173,
-    "forms_reviewed_july_12": 49,
+    "forms_tested_count": 174,
+    "forms_reviewed_july_12": 50,
     "discipline": "inventory -> draft all -> read_field_values -> validation -> notes -> fix+reverify -> corpus -> status JSON -> push staging. No real submits.",
     "incident": "Teamtailor Aignostics real submit on 2026-07-11; validation trigger fixed to reportValidity-only. No submits this session.",
     "fixes_shipped_tonight": [
@@ -2935,6 +2935,20 @@
         "18/19 drafted; checkbox groups Mon/25-37hrs/full-time/permanent/other PASS",
         "Comboboxes empty in MCP read (work auth, 18+, privacy); resume pending"
       ]
+    },
+    {
+      "url": "https://brainsquare.recruitee.com/o/open-application-technical-roles/c/new",
+      "ats": "recruitee",
+      "title": "Brainsquare Open Application Technical (form 174)",
+      "result": "pass_with_notes",
+      "fields_filled": 3,
+      "inventory_count": 5,
+      "pending_count": 0,
+      "reviewed_at": "2026-07-12T20:46:00+01:00",
+      "notes": [
+        "Form 174: Recruitee Brainsquare Belgian tech open app 5-field",
+        "Identity 3/3 MCP perfect; CV pending; already applied"
+      ]
     }
   ],
   "clarifying_sidebar_test": {
@@ -3266,7 +3280,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 169,
+    "forms_tested_count": 174,
     "ats_covered": [
       "ashby",
       "greenhouse",
