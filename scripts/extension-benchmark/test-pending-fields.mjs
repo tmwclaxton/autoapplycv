@@ -1430,6 +1430,27 @@ assert(
     'UK profile ITAR eligibility must defer to screening_clarify',
 );
 
+const zone5OnsiteLabel = 'we operate with an on-site work model at our san luis obispo, ca office. this setup fosters a culture of collaboration, ownership, and rapid development. we recognize the power of face-to-face interac';
+
+assert(
+    isOnSiteCommuteQuestionLabel(zone5OnsiteLabel),
+    'Zone5 San Luis Obispo on-site work model must be classified as on-site commute gate',
+);
+
+const zone5OnsitePartition = partitionOnSiteCommuteFields(
+    [{ ref: 'f11', label: zone5OnsiteLabel, field_type: 'select' }],
+    {
+        profile: { country: 'United Kingdom', city: 'London' },
+        application_settings: { willing_to_relocate: 'yes' },
+    },
+);
+
+assert(
+    zone5OnsitePartition.pendingFields.length === 1
+        && zone5OnsitePartition.pendingFields[0].reason === 'location_clarify',
+    'Zone5 onsite work model must defer to location_clarify for UK profile',
+);
+
 const starfaceInterestField = {
     ref: 'f10',
     label: 'can you tell us what interests you out of the options below?',

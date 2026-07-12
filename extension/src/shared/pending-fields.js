@@ -422,7 +422,7 @@ export function isStructuredSalaryFormatPrompt(label) {
         || (/kwota/.test(normalized) && /(miesi[eę]czna|roczna)/.test(normalized));
 }
 
-const US_OFFICE_METRO_PATTERN = /los angeles|\bla\b area|boston|seattle|atlanta|scottsdale|san francisco|new york|chicago|denver|austin|hawthorne|billings|montana|\bmt\b|el segundo|dallas|\btx\b|austin,\s*tx/;
+const US_OFFICE_METRO_PATTERN = /los angeles|\bla\b area|boston|seattle|atlanta|scottsdale|san francisco|new york|chicago|denver|austin|hawthorne|billings|montana|\bmt\b|el segundo|dallas|\btx\b|austin,\s*tx|san luis obispo/;
 
 /** Visa / immigration sponsorship Yes-No gates (not country or city fields). */
 export function isVisaSponsorshipQuestionLabel(label) {
@@ -446,7 +446,7 @@ export function isOnSiteCommuteQuestionLabel(label) {
     }
 
     if (/\bon[- ]?site\b/.test(normalized)
-        && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite)\b/.test(normalized)) {
+        && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite|work model|collaborate onsite|available to collaborate)\b/.test(normalized)) {
         return true;
     }
 
@@ -536,6 +536,12 @@ export function isItarEligibilityQuestionLabel(label) {
     return /\bitar\b/.test(normalized) || /international traffic in arms/.test(normalized);
 }
 
+export function isUsEmploymentAuthorizationBasisQuestionLabel(label) {
+    const normalized = normalizeQuestionLabel(label);
+
+    return /basis for employment authorization/.test(normalized);
+}
+
 export function isEmployerScreeningTrapLabel(label) {
     const normalized = normalizeQuestionLabel(label);
 
@@ -556,6 +562,10 @@ export function shouldClarifyScreeningTrap(field, answer, profileData = null) {
     }
 
     if (isItarEligibilityQuestionLabel(label) && profileData && !profileInUnitedStates(profileData)) {
+        return isMeaningfulAnswer(answer);
+    }
+
+    if (isUsEmploymentAuthorizationBasisQuestionLabel(label) && profileData && !profileInUnitedStates(profileData)) {
         return isMeaningfulAnswer(answer);
     }
 
@@ -604,7 +614,7 @@ export function shouldClarifyLocationCommute(field, answer, profileData) {
         const willingRaw = readProfileValue(profileData, 'application_settings.willing_to_relocate');
         const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
         const isStrictOnsiteRequirement = /\bon[- ]?site\b/.test(normalizedLabel)
-            && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite)\b/.test(normalizedLabel);
+            && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite|work model|collaborate onsite|available to collaborate)\b/.test(normalizedLabel);
 
         if (wouldApplyYes
             && (isStrictOnsiteRequirement || !profileNearRelocateDestination(label, profileLocation))) {
@@ -2382,7 +2392,7 @@ export function partitionOnSiteCommuteFields(fields, profileData) {
         const wouldApplyYes = willingRaw === true || isAffirmativeRelocateAnswer(willingRaw);
         const normalized = normalizeQuestionLabel(label);
         const isStrictOnsiteRequirement = /\bon[- ]?site\b/.test(normalized)
-            && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite)\b/.test(normalized);
+            && /\b(?:\d+\s+days?|five days|5 days|tuesday through friday|in the office|100\s*%?\s*onsite|work model|collaborate onsite|available to collaborate)\b/.test(normalized);
 
         if (profileInUk && wouldApplyYes
             && (isStrictOnsiteRequirement || !profileNearRelocateDestination(label, profileLocation))) {
@@ -2498,7 +2508,8 @@ export function partitionScreeningTrapFields(fields, profileData) {
 
         if (isEmployerScreeningTrapLabel(label)
             || (isSecurityClearanceQuestionLabel(label) && !profileInUnitedStates(profileData))
-            || (isItarEligibilityQuestionLabel(label) && !profileInUnitedStates(profileData))) {
+            || (isItarEligibilityQuestionLabel(label) && !profileInUnitedStates(profileData))
+            || (isUsEmploymentAuthorizationBasisQuestionLabel(label) && !profileInUnitedStates(profileData))) {
             pendingFields.push(createPendingField(
                 field,
                 resolvePendingProfileMapping(field, profileData),

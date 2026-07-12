@@ -3,7 +3,7 @@
   "campaign": "draft-all-live-quality",
   "profile_email": "tmwclaxton@gmail.com",
   "started_at": "2026-07-11T07:56:00+01:00",
-  "updated_at": "2026-07-11T12:20:00+01:00",
+  "updated_at": "2026-07-12T14:55:00+01:00",
   "deadline_local": "2026-07-11T20:00:00+01:00",
   "extension_version": "2.25.36",
   "incident": {
@@ -929,6 +929,198 @@
       "result": "skipped_closed",
       "reviewed_at": "2026-07-11T12:19:00+01:00",
       "notes": ["Redirected to ?error=true closed job board"]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/zone5technologies/jobs/5032964008",
+      "ats": "greenhouse",
+      "title": "Embedded Software Engineer III/IV - Zone 5 Technologies",
+      "result": "pass_after_fix",
+      "fields_filled": 14,
+      "reviewed_at": "2026-07-11T11:35:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-zone5technologies-jobs-5032964008",
+      "notes": [
+        "US citizen No PASS; employment basis screening_clarify empty; onsite San Luis Obispo location_clarify empty",
+        "Embedded experience Yes LLM; resume pending; EEO eeo_clarify"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/dispel/j/0EB183AFEE/apply",
+      "ats": "workable",
+      "title": "Senior Staff Software Engineer - Dispel",
+      "result": "pass_with_notes",
+      "fields_filled": 11,
+      "reviewed_at": "2026-07-11T11:36:00+01:00",
+      "fixture_id": "https-apply-workable-com-dispel-j-0eb183afee-apply",
+      "notes": [
+        "Sponsorship No PASS; salary/LinkedIn/GitHub OK",
+        "Cover letter wrong role (Aignostics PM); US-only remote no location gate"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/nutrabolt/jobs/2254789",
+      "ats": "greenhouse",
+      "title": "Career Interest Form - Nutrabolt",
+      "result": "pass_with_notes",
+      "fields_filled": 12,
+      "reviewed_at": "2026-07-11T11:37:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-nutrabolt-jobs-2254789",
+      "notes": [
+        "Identity/location/why/LinkedIn OK; department checkbox group unfilled; resume pending"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/seeq/j/A966C8897D/apply",
+      "ats": "workable",
+      "title": "Staff Software Engineer DevEx - Seeq",
+      "result": "pass_with_notes",
+      "fields_filled": 13,
+      "reviewed_at": "2026-07-11T11:38:00+01:00",
+      "fixture_id": "https-apply-workable-com-seeq-j-a966c8897d-apply",
+      "notes": [
+        "Screening radios OK (8yr devx No honest); references pending; cover letter wrong role; resume uploaded"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/openmined/j/0C52D130E3/apply",
+      "ats": "workable",
+      "title": "Staff Software Engineer - OpenMined",
+      "result": "pass_with_notes",
+      "fields_filled": 12,
+      "reviewed_at": "2026-07-11T11:38:00+01:00",
+      "fixture_id": "https-apply-workable-com-openmined-j-0c52d130e3-apply",
+      "notes": [
+        "Production systems hallucinated 710000; github/direct reports empty; cover letter wrong role"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/flosum/j/C5EAB26A9D/apply",
+      "ats": "workable",
+      "title": "Online Social Media Manager - Flosum",
+      "result": "pass_with_notes",
+      "fields_filled": 16,
+      "reviewed_at": "2026-07-11T11:39:00+01:00",
+      "fixture_id": "https-apply-workable-com-flosum-j-c5eab26a9d-apply",
+      "notes": [
+        "Social Q&A filled well; total comp empty; resume pending; cover letter wrong role"
+      ]
+    },
+    {
+      "url": "https://apply.workable.com/inatai/j/4AD1565987/apply",
+      "ats": "workable",
+      "title": "Candidate Interest Form - Inatai Foundation",
+      "result": "pass_with_notes",
+      "fields_filled": 10,
+      "reviewed_at": "2026-07-11T11:39:00+01:00",
+      "fixture_id": "https-apply-workable-com-inatai-j-4ad1565987-apply",
+      "notes": [
+        "Identity/summary OK; position types/how learned/pronouns empty; WA county N/A"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/tactacam/jobs/4242911009",
+      "ats": "greenhouse",
+      "title": "Sr. Embedded Engineer - Tactacam",
+      "result": "pass_after_fix",
+      "fields_filled": 13,
+      "reviewed_at": "2026-07-11T11:40:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-tactacam-jobs-4242911009",
+      "notes": [
+        "US auth No, sponsorship No, Billings MT location_clarify empty; portfolio/resume pending"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/discord/jobs/8571766002",
+      "ats": "greenhouse",
+      "title": "Director of Engineering Safety - Discord",
+      "result": "pass_after_fix",
+      "fields_filled": 16,
+      "reviewed_at": "2026-07-11T11:41:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-discord-jobs-8571766002",
+      "notes": [
+        "US auth No, located US No, Bay Area location_clarify empty; education/why Discord OK; resume/EEO pending"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/blip/jobs/4253389005",
+      "ats": "greenhouse",
+      "title": "Blip General Interest Form",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "reviewed_at": "2026-07-11T11:42:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-blip-jobs-4253389005",
+      "notes": [
+        "Identity/background/career/LinkedIn OK; interest checkbox group unfilled; resume pending"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/propublica/jobs/4053828006",
+      "ats": "greenhouse",
+      "title": "Freelance Pitch Form - ProPublica",
+      "result": "pass_with_notes",
+      "fields_filled": 22,
+      "reviewed_at": "2026-07-11T11:43:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-propublica-jobs-4053828006",
+      "notes": [
+        "US auth/sponsorship No; full pitch prose filled; hear-about checkboxes unfilled; ProPublica contact empty"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/givedirectly/jobs/4129255005",
+      "ats": "greenhouse",
+      "title": "General Interest - GiveDirectly",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "reviewed_at": "2026-07-11T11:44:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-givedirectly-jobs-4129255005",
+      "notes": [
+        "Function/impact/value prose OK; languages empty; resume pending; experience years 1-2"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/formhealth/jobs/5279128008",
+      "ats": "greenhouse",
+      "title": "Form Health (closed)",
+      "result": "skipped_closed",
+      "reviewed_at": "2026-07-11T11:44:00+01:00",
+      "notes": ["Redirected to ?error=true closed job board"]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/formhealth/jobs/5290202008",
+      "ats": "greenhouse",
+      "title": "IT Support Specialist - Form Health",
+      "result": "pass_with_notes",
+      "fields_filled": 7,
+      "reviewed_at": "2026-07-11T11:45:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-formhealth-jobs-5290202008",
+      "notes": ["Simple identity/location OK; resume pending"]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/julieproducts/jobs/4253390005",
+      "ats": "greenhouse",
+      "title": "Julie General Interest Form",
+      "result": "pass_with_notes",
+      "fields_filled": 9,
+      "reviewed_at": "2026-07-11T11:46:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-julieproducts-jobs-4253390005",
+      "notes": [
+        "Blip EOI template; background/career/LinkedIn OK; interest checkbox group unfilled; resume pending"
+      ]
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/formhealth/jobs/5025215008",
+      "ats": "greenhouse",
+      "title": "Nurse Practitioner Obesity Medicine - Form Health",
+      "result": "pass_with_notes",
+      "fields_filled": 14,
+      "inventory_count": 37,
+      "reviewed_at": "2026-07-11T11:50:00+01:00",
+      "fixture_id": "https-job-boards-greenhouse-io-formhealth-jobs-5025215008",
+      "notes": [
+        "US auth/sponsorship No PASS; US state empty for UK profile",
+        "NP clinical/license/insurance checkboxes unfilled (correct for SWE profile)",
+        "LinkedIn + availability date filled; resume pending",
+        "Corpus: https-job-boards-greenhouse-io-formhealth-jobs-5025215008"
+      ]
     }
   ],
   "fixes": [
@@ -1132,7 +1324,7 @@
     "cc9533a1"
   ],
   "summary": {
-    "forms_tested_count": 47,
+    "forms_tested_count": 63,
     "ats_covered": [
       "ashby",
       "greenhouse",
