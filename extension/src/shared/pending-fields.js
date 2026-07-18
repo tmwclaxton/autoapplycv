@@ -230,7 +230,7 @@ const PROFILE_FIELD_MAPPINGS = [
     { path: 'application_settings.affirm_local_commute', label: 'Commute to job location', dashboard_tab: 'preferences', dashboard_anchor: 'field-affirm-local-commute', keywords: ['comfortable commuting', 'commuting to this job', 'commute to this job', 'willing to commute'] },
     { path: 'application_settings.affirm_local_hybrid', label: 'Hybrid work setting', dashboard_tab: 'preferences', dashboard_anchor: 'field-affirm-local-hybrid', keywords: ['comfortable working in a hybrid', 'hybrid setting', 'work in a hybrid'] },
     { path: 'application_settings.willing_to_relocate', label: 'Willing to relocate', dashboard_tab: 'preferences', dashboard_anchor: 'field-willing-to-relocate', keywords: ['willing to relocate', 'open to relocation', 'relocate'] },
-    { path: 'application_settings.drivers_license', label: 'Driving licence', dashboard_tab: 'preferences', dashboard_anchor: 'field-drivers-license', keywords: ['driving licence', 'driving license', 'drivers license'] },
+    { path: 'application_settings.drivers_license', label: 'Driving licence', dashboard_tab: 'preferences', dashboard_anchor: 'field-drivers-license', keywords: ['driving licence', 'driving license', 'drivers license', "driver's license", 'valid driver', 'valid driving'] },
     { path: 'application_settings.notice_period', label: 'Notice period', dashboard_tab: 'preferences', dashboard_anchor: 'field-notice-period', keywords: ['notice period'] },
     { path: 'application_settings.job_preferences', label: 'Job preferences', dashboard_tab: 'preferences', dashboard_anchor: 'field-job-preferences', keywords: ['job preferences', 'job preference', 'role preferences', 'type of role'] },
 ];
